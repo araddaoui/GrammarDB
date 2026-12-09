@@ -330,3 +330,32 @@ test('quoted text is never corrected', () => {
   ]);
   assert.equal(candidates.length, 0);
 });
+
+test('phase 1 families leave ambiguous homographs and idioms alone', () => {
+  const texts = [
+    'I have no idea what happened.',
+    'They have little children at home.',
+    'The committee objected to change.',
+    'Prior to change, the team met.',
+    'According to plan, we started.',
+    'We did studies of the effect.',
+    'I practice to improve my writing.',
+    'She is used to working late.',
+    'The book which the committee gave to the students were long.',
+  ];
+  for (const text of texts) {
+    const candidates = analyzeBroadCoverage(text, []).filter((candidate) =>
+      /^(?:TNS|VAL|DET|BC-DOUBLE|PREP-TO)/.test(candidate.ruleId)
+    );
+    assert.deepEqual(
+      candidates.map((candidate) => `${candidate.ruleId}:${candidate.original}`),
+      []
+    );
+  }
+});
+
+test('"little" before a count plural is only a low-confidence suggestion', () => {
+  const [candidate] = candidatesFor('There was little errors.', 'DET-FEW-LITTLE-001');
+  assert.ok(candidate);
+  assert.ok(candidate.confidence < 0.95);
+});

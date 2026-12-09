@@ -1264,13 +1264,35 @@ function addInfinitiveCandidates(text: string): CorrectionCandidate[] {
 /** Prepositional "to" + base verb -> gerund ("look forward to meet" -> "meeting"). */
 function addPrepositionalToCandidates(text: string): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
+  // Only frames whose "to" is unambiguously prepositional. "Prior to",
+  // "according to", "subject to" and "in addition to" are excluded because the
+  // following word is very often a noun ("prior to change", "according to plan").
   const PREPOSITIONAL_TO =
-    /\b(look(?:s|ed|ing)?\s+forward|object(?:s|ed|ing)?|prior|in\s+addition|dedicated|committed|accustomed|opposed|prone|thanks|according|owing|subject|contrary|with\s+a\s+view)\s+to\s+([a-z]+)\b/gi;
+    /\b(look(?:s|ed|ing)?\s+forward|object(?:s|ed|ing)?|dedicated|committed|accustomed|opposed|prone|with\s+a\s+view)\s+to\s+([a-z]+)\b/gi;
+  // Verbs that strongly prefer a verbal reading; if the following word is not
+  // one of these, require an overt object/determiner so that a noun homograph
+  // ("object to change") is left alone.
+  const VERBAL_READING = new Set([
+    'meet', 'see', 'hear', 'join', 'discuss', 'attend', 'receive', 'work',
+    'travel', 'visit', 'learn', 'study', 'understand', 'participate',
+    'contribute', 'collaborate', 'present', 'submit', 'publish', 'write',
+    'read', 'speak', 'talk', 'help', 'improve', 'start', 'begin', 'continue',
+    'use', 'make', 'do', 'get', 'go', 'come', 'take', 'give', 'share',
+    'spend', 'celebrate', 'welcome', 'thank',
+  ]);
   let match: RegExpExecArray | null;
   while ((match = PREPOSITIONAL_TO.exec(text)) !== null) {
     const verb = match[2].toLowerCase();
     if (verb.endsWith('ing') || verb.length < 3) continue;
     if (!hasVerbReading(verb)) continue;
+    if (!VERBAL_READING.has(verb)) {
+      const after = text.slice(match.index + match[0].length);
+      const hasObject =
+        /^\s+(?:you|me|him|her|us|them|it|the|a|an|this|that|these|those|my|your|his|their|our|some|any)\b/i.test(
+          after
+        );
+      if (!hasObject) continue;
+    }
     const replacement = `${match[1]} to ${toGerund(verb)}`;
     candidates.push(
       makeTextCandidate(
@@ -1297,6 +1319,8 @@ function addAuxiliaryBaseCandidates(text: string): CorrectionCandidate[] {
   while ((match = AUX_BASE.exec(text)) !== null) {
     const info = presentVerbInfo(match[3]);
     if (!info || info.agreement !== 'third-singular') continue;
+    // Without "not", the word may be a plural noun ("we did studies of ...").
+    if (!match[2] && isCountPlural(match[3])) continue;
     // "do results matter": the word after the auxiliary is a subject, not a verb.
     if (!match[2]) {
       const after = text.slice(match.index + match[0].length);
@@ -1399,12 +1423,16 @@ function addNegationCandidates(text: string): CorrectionCandidate[] {
     nowhere: 'anywhere',
   };
   const DOUBLE_NEG =
-    /\b(do|does|did|don't|doesn't|didn't|can't|cannot|couldn't|won't|wouldn't|shouldn't|haven't|hasn't|hadn't|isn't|aren't|wasn't|weren't)\s+(not\s+)?(never|no|nothing|nobody|none|nowhere)\b/gi;
+    /\b(?:(do|does|did|have|has|had|is|are|was|were)\s+not|(don'?t|doesn'?t|didn'?t|can'?t|cannot|couldn'?t|won'?t|wouldn'?t|shouldn'?t|haven'?t|hasn'?t|hadn'?t|isn'?t|aren'?t|wasn'?t|weren'?t))\s+(never|no|nothing|nobody|none|nowhere)\b/gi;
   let match: RegExpExecArray | null;
   while ((match = DOUBLE_NEG.exec(text)) !== null) {
     const positive = NEGATIVE_WORD[match[3].toLowerCase()];
     if (!positive) continue;
-    const replacement = `${match[1]} ${match[2] ?? ''}${positive}`;
+    // Require an actual negative auxiliary. A bare "have/do/is" + "no" is the
+    // ordinary determiner construction ("have no idea") and is not a double
+    // negative.
+    const auxiliary = match[1] ? `${match[1]} not` : match[2];
+    const replacement = `${auxiliary} ${positive}`;
     candidates.push(
       makeTextCandidate(
         'BC-DOUBLE-NEG-001',
@@ -1526,7 +1554,7 @@ function addValencyCandidates(text: string): CorrectionCandidate[] {
 
   // "enjoys to read" -> "enjoys reading".
   const GERUND_VERBS =
-    /\b(enjoy|enjoys|enjoyed|finish|finishes|finished|avoid|avoids|avoided|mind|minds|minded|practise|practises|practised|practice|practices|practiced|imagine|imagines|imagined)\s+to\s+([a-z]+)\b/gi;
+    /\b(enjoy|enjoys|enjoyed|finish|finishes|finished|avoid|avoids|avoided|mind|minds|minded|imagine|imagines|imagined)\s+to\s+([a-z]+)\b/gi;
   while ((match = GERUND_VERBS.exec(text)) !== null) {
     const verb = match[2].toLowerCase();
     if (verb.endsWith('ing') || !hasVerbReading(verb)) continue;
@@ -1609,6 +1637,12 @@ const ARTICLE_VOWEL_EXCEPTIONS = [
 
 const ARTICLE_SILENT_H = ['hour', 'honest', 'honor', 'honour', 'heir', 'herb'];
 
+/** Plurals where "little" normally means small/young, not "few". */
+const LITTLE_SIZE_NOUNS = new Set([
+  'children', 'kids', 'boys', 'girls', 'babies', 'ones', 'things', 'dogs',
+  'cats', 'feet', 'hands', 'eyes', 'birds', 'animals', 'houses', 'towns',
+]);
+
 function expectedIndefiniteArticle(word: string): 'a' | 'an' {
   const lower = word.toLowerCase();
   if (ARTICLE_SILENT_H.some((prefix) => lower.startsWith(prefix))) return 'an';
@@ -1622,10 +1656,20 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
   let match: RegExpExecArray | null;
 
   // "little errors" -> "few errors"; "less errors" -> "fewer errors".
+  // "less errors" -> "fewer errors". "little + plural" is usually the size
+  // adjective ("little children", "little errors" = small errors), so that
+  // reading is only ever offered as a low-confidence suggestion.
   const LITTLE_PLURAL = /\b(little|less)\s+([a-z]+)\b/gi;
   while ((match = LITTLE_PLURAL.exec(text)) !== null) {
     if (!isCountPlural(match[2])) continue;
-    const replacement = `${match[1].toLowerCase() === 'less' ? 'fewer' : 'few'} ${match[2]}`;
+    const isLittle = match[1].toLowerCase() === 'little';
+    if (isLittle) {
+      if (LITTLE_SIZE_NOUNS.has(match[2].toLowerCase())) continue;
+      // Require a quantity context; "little children played" is not a count.
+      const before = text.slice(Math.max(0, match.index - 24), match.index);
+      if (!/\b(?:is|was|are|were|has|have|had|there)\s+$/i.test(before)) continue;
+    }
+    const replacement = `${isLittle ? 'few' : 'fewer'} ${match[2]}`;
     candidates.push(
       makeTextCandidate(
         'DET-FEW-LITTLE-001',
@@ -1633,7 +1677,7 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
         match.index + match[0].length,
         match[0],
         replacement,
-        0.98,
+        isLittle ? 0.72 : 0.98,
         'AGR',
         `"${match[2]}" is a count plural, so it takes "${replacement.split(' ')[0]}".`
       )
@@ -1641,7 +1685,7 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
   }
 
   // "There is several kinds" / "There was little errors" -> are / were.
-  const THERE_EXPLETIVE = /\bThere\s+(is|was)\s+(?:a\s+|an\s+|little\s+|much\s+)?([a-z]+)\b/gi;
+  const THERE_EXPLETIVE = /\bThere\s+(is|was)\s+(?:a\s+|an\s+|little\s+|less\s+|fewer\s+|few\s+|much\s+)?([a-z]+)\b/gi;
   const PLURAL_QUANTIFIERS = new Set([
     'several', 'many', 'few', 'numerous', 'multiple', 'various', 'both',
   ]);

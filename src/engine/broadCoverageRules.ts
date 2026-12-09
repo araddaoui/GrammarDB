@@ -517,8 +517,8 @@ function buildPhaseOneRules(): Rule[] {
       relation: 'quantifier_countability',
       confidence: 0.98,
       autoApply: true,
-      positive: ['There was little errors in the data.', 'There were few errors in the data.'],
-      negative: ['There was little water left.', 'There was little water left.'],
+      positive: ['There are less errors in the data.', 'There are fewer errors in the data.'],
+      negative: ['There is less water left.', 'There is less water left.'],
     },
     {
       id: 'AGR-THERE-EXPL-001',

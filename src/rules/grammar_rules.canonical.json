@@ -9532,14 +9532,14 @@
       "examples": {
         "positive": [
           {
-            "input": "There was little errors in the data.",
-            "expected": "There were few errors in the data."
+            "input": "There are less errors in the data.",
+            "expected": "There are fewer errors in the data."
           }
         ],
         "negative": [
           {
-            "input": "There was little water left.",
-            "expected": "There was little water left."
+            "input": "There is less water left.",
+            "expected": "There is less water left."
           }
         ]
       }
