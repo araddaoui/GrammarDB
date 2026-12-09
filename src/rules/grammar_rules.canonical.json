@@ -2,7 +2,7 @@
   "schemaVersion": "0.2.0",
   "packId": "idiomoptima.grammar.core",
   "packVersion": "0.2.0",
-  "generatedFrom": "rules.ts + conditionals.ts (engine 0.2.0)",
+  "generatedFrom": "rules.ts + conditionals.ts + broadCoverageRules.ts (engine 0.2.0)",
   "language": "en",
   "purpose": "IdiomOptima Universal Multi-Tier English Grammar Database.",
   "defaults": {
@@ -5763,8 +5763,8 @@
         "relation": "dangling_intransitive_perfect_participle"
       },
       "replacement": "After [Inferred Agent] [V_past] ...",
-      "confidence": 0.975,
-      "autoApply": false,
+      "confidence": 0.985,
+      "autoApply": true,
       "enabled": true,
       "requires": [
         "clause_analyzer",
@@ -7559,15 +7559,15 @@
       "priority": 87,
       "description": "Insert missing Oxford/serial comma before \"and/or\" in 3+ item parallel noun/adjective series (avoiding appositives and clause commas).",
       "match": {
-        "type": "dependency_pattern",
+        "type": "morphosyntactic_pattern",
         "relation": "serial_oxford_comma"
       },
-      "replacement": ", $1",
+      "replacement": "insert serial comma before the conjunction",
       "confidence": 0.98,
       "autoApply": true,
       "enabled": true,
       "requires": [
-        "clause_analyzer"
+        "serial_comma_analyzer"
       ],
       "guards": [
         "not_inside_protected_span"
@@ -8162,6 +8162,544 @@
           {
             "input": "A university in Tehran faced this challenge.",
             "expected": "A university in Tehran faced this challenge."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-SPELL-TYPO-001",
+      "category": "SPELL",
+      "tier": "tier1-local",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "Correct a word listed in the curated common-typo lexicon.",
+      "match": {
+        "type": "token_pattern",
+        "tag": "typo_lexicon"
+      },
+      "replacement": {
+        "type": "lexicon_lookup",
+        "source": "COMMON_TYPOS"
+      },
+      "confidence": 0.995,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "typo_lexicon"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Curated typo table (src/engine/lexicon.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He wrote woth a pen.",
+            "expected": "He wrote with a pen."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He wrote with a pen.",
+            "expected": "He wrote with a pen."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-SPELL-SUGGEST-001",
+      "category": "SPELL",
+      "tier": "tier1-local",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Suggest the nearest dictionary word for an unknown word (single edit only).",
+      "match": {
+        "type": "token_pattern",
+        "tag": "unknown_word"
+      },
+      "replacement": {
+        "type": "dictionary_suggestion",
+        "source": "an-array-of-english-words"
+      },
+      "confidence": 0.94,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "english_dictionary"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Bundled English dictionary + bounded edit-distance search.",
+      "examples": {
+        "positive": [
+          {
+            "input": "This is a teh test.",
+            "expected": "This is a the test."
+          }
+        ],
+        "negative": [
+          {
+            "input": "This is a test.",
+            "expected": "This is a test."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-SVA-COORD-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 95,
+      "description": "Agree a verb with a coordinated (and) subject.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "subject_verb_agreement",
+        "clauseType": "coordinate_subject"
+      },
+      "replacement": {
+        "type": "verb_number_agreement"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "POS analyser: coordinated NP subject -> plural verb.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The author and the athlete registers the gain.",
+            "expected": "The author and the athlete register the gain."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The author and the athlete register the gain.",
+            "expected": "The author and the athlete register the gain."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-SVA-PLURAL-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 94,
+      "description": "Agree a present-tense verb with a plural subject.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "subject_verb_agreement",
+        "clauseType": "plural_subject"
+      },
+      "replacement": {
+        "type": "verb_number_agreement"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "POS analyser: plural subject -> base-form present-tense verb.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The steroids renders the effect.",
+            "expected": "The steroids render the effect."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The steroids render the effect.",
+            "expected": "The steroids render the effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-SVA-SINGULAR-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 93,
+      "description": "Agree a present-tense verb with a singular subject.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "subject_verb_agreement",
+        "clauseType": "singular_subject"
+      },
+      "replacement": {
+        "type": "verb_number_agreement"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "POS analyser: singular subject -> third-person singular verb.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The athlete render the gain.",
+            "expected": "The athlete renders the gain."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The athlete renders the gain.",
+            "expected": "The athlete renders the gain."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-DET-COUNT-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Make a count noun plural after a plural-only quantifier (several, many, few, both).",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "determiner_noun_number"
+      },
+      "replacement": {
+        "type": "noun_number_agreement"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "morphology",
+        "countability_lexicon"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Quantifier + singular count noun -> plural count noun.",
+      "examples": {
+        "positive": [
+          {
+            "input": "It has several adverse effect.",
+            "expected": "It has several adverse effects."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It has several adverse effects.",
+            "expected": "It has several adverse effects."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-MASS-PLURAL-001",
+      "category": "NUM",
+      "tier": "tier1-local",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 95,
+      "description": "Remove a false plural from an uncountable (mass) noun.",
+      "match": {
+        "type": "lexical_frame",
+        "lexiconKey": "MASS_NOUN_PLURALS"
+      },
+      "replacement": {
+        "type": "mass_noun_singular"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "countability_lexicon"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Mass-noun table (src/engine/lexicon.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The musculatures grows.",
+            "expected": "The musculature grows."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The musculature grows.",
+            "expected": "The musculature grows."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-POSS-COMPOUND-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 91,
+      "description": "Add a possessive to a person + body-part compound (writer brain -> writer's brain).",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "noun_compound_possessive"
+      },
+      "replacement": {
+        "type": "possessive_marking"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "person_body_part_lexicon"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Person noun + body-part noun -> possessive compound.",
+      "examples": {
+        "positive": [
+          {
+            "input": "It rewires the writer brain.",
+            "expected": "It rewires the writer's brain."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It rewires the writer's brain.",
+            "expected": "It rewires the writer's brain."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-ADV-ADJ-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 91,
+      "description": "Use an adverb form when an adjective modifies another adjective.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adverb_modifier"
+      },
+      "replacement": {
+        "type": "adjective_to_adverb"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Adjective + adjective -> adverb + adjective.",
+      "examples": {
+        "positive": [
+          {
+            "input": "It is cognitive dysfunctional.",
+            "expected": "It is cognitively dysfunctional."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It is cognitively dysfunctional.",
+            "expected": "It is cognitively dysfunctional."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PRON-AGR-001",
+      "category": "PRON",
+      "tier": "tier3-discourse",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 88,
+      "description": "Match a possessive pronoun to a plural antecedent.",
+      "match": {
+        "type": "dependency_pattern",
+        "relation": "pronominal_possessive_agreement"
+      },
+      "replacement": {
+        "type": "pronoun_agreement"
+      },
+      "confidence": 0.9,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "discourse_antecedent"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Plural antecedent -> their (suggestion only; gender/meaning sensitive).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Athletes protect his joints.",
+            "expected": "Athletes protect their joints."
+          }
+        ],
+        "negative": [
+          {
+            "input": "An athlete protects his joints.",
+            "expected": "An athlete protects his joints."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PARALLEL-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 87,
+      "description": "Keep coordinated verb forms parallel with a preceding gerund.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "verb_coordination_parallelism"
+      },
+      "replacement": {
+        "type": "gerund_form"
+      },
+      "confidence": 0.9,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Gerund coordination -> parallel gerund (suggestion only).",
+      "examples": {
+        "positive": [
+          {
+            "input": "They are holding and inject the dose.",
+            "expected": "They are holding and injecting the dose."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They are holding and injecting the dose.",
+            "expected": "They are holding and injecting the dose."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-CONTRACTION-ITS-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Use the contraction \"it's\" when \"its\" is followed by a determiner, auxiliary, or predicate rather than a noun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "possessive_vs_contraction"
+      },
+      "replacement": {
+        "type": "contraction_form"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "POS analyser: possessive \"its\" + noun is preserved; determiner/verb followers require \"it's\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "Its a good day.",
+            "expected": "It's a good day."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The company protects its profits.",
+            "expected": "The company protects its profits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-COLLOC-001",
+      "category": "COLLOC",
+      "tier": "tier1-local",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 94,
+      "description": "Apply a lexical collocation or standard spelling from the collocation table.",
+      "match": {
+        "type": "contextual_lexical_pattern",
+        "lexiconKey": "COLLOCATION_CORRECTIONS"
+      },
+      "replacement": {
+        "type": "lexicon_lookup",
+        "source": "COLLOCATION_CORRECTIONS"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "collocation_lexicon"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Collocation table (src/engine/lexicon.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Open AI released a model.",
+            "expected": "OpenAI released a model."
+          }
+        ],
+        "negative": [
+          {
+            "input": "OpenAI released a model.",
+            "expected": "OpenAI released a model."
           }
         ]
       }

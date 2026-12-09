@@ -7,7 +7,7 @@
     "schemaVersion": "0.2.0",
     "packId": "idiomoptima.grammar.core",
     "packVersion": "0.2.0",
-    "generatedFrom": "rules.ts + conditionals.ts (engine 0.2.0)",
+    "generatedFrom": "rules.ts + conditionals.ts + broadCoverageRules.ts (engine 0.2.0)",
     "language": "en",
     "purpose": "IdiomOptima Universal Multi-Tier English Grammar Database.",
     "defaults": {
@@ -6475,16 +6475,29 @@
       "PRON-OBJ-CASE-001",
       "PREP-GERUND-001",
       "AUX-BE-PROG-001",
-      "CONCISE-ETC-PLEONASM-001"
+      "CONCISE-ETC-PLEONASM-001",
+      "BC-SPELL-TYPO-001",
+      "BC-SPELL-SUGGEST-001",
+      "BC-SVA-COORD-001",
+      "BC-SVA-PLURAL-001",
+      "BC-SVA-SINGULAR-001",
+      "BC-DET-COUNT-001",
+      "BC-MASS-PLURAL-001",
+      "BC-POSS-COMPOUND-001",
+      "BC-ADV-ADJ-001",
+      "BC-PRON-AGR-001",
+      "BC-PARALLEL-001",
+      "BC-CONTRACTION-ITS-001",
+      "BC-COLLOC-001"
     ],
     "counts": {
-      "total": 209,
+      "total": 222,
       "exported": 157,
-      "excluded": 52
+      "excluded": 65
     }
   },
   "manifest": {
-    "checksum": "c154e629",
+    "checksum": "99bdbc06",
     "algorithm": "fnv1a32"
   }
 }

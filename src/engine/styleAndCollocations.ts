@@ -898,12 +898,12 @@ export const STYLE_COLLOCATION_RULES: Rule[] = [
     tier: 'tier2-syntax',
     priority: 87,
     description: 'Insert missing Oxford/serial comma before "and/or" in 3+ item parallel noun/adjective series (avoiding appositives and clause commas).',
-    match: { type: 'dependency_pattern', relation: 'serial_oxford_comma' },
-    replacement: ', $1',
+    match: { type: 'morphosyntactic_pattern', relation: 'serial_oxford_comma' },
+    replacement: 'insert serial comma before the conjunction',
     confidence: 0.98,
     autoApply: true,
     enabled: true,
-    requires: ['clause_analyzer'],
+    requires: ['serial_comma_analyzer'],
     guards: ['not_inside_protected_span'],
     examples: {
       positive: [
@@ -1711,14 +1711,23 @@ export function analyzeStyleAndCollocations(fullText: string): CorrectionCandida
   {
     // Match ", <item2> (and|or) <item3>" and inspect preceding <item1> carefully
     const serialTailRx =
-      /,\s+([A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,3})\s+(and|or)\s+([A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,3})(?=(?:\s*[.,;!?)]|$))/g;
+      /,\s+([A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,3})\s+(and|or)\s+([A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,3})/g;
 
     let m: RegExpExecArray | null;
     while ((m = serialTailRx.exec(fullText)) !== null) {
       const commaIndex = m.index;
       const item2 = m[1].trim();
       const conj = m[2];
-      const item3 = m[3].trim();
+      // The regex greedily takes up to four words after the conjunction. Stop
+      // the third item at the next preposition/subordinator so a sentence
+      // continuation ("upper arms in the hope of...") is not treated as part
+      // of the list item.
+      const item3 = m[3]
+        .trim()
+        .replace(
+          /\s+(?:in|on|at|for|with|without|to|from|of|by|as|that|which|who|whom|whose|when|where|while|because|although|though|if|unless|after|before|during|is|are|was|were|am|be|been|being|has|have|had|will|would|shall|should|can|could|may|might|must|do|does|did)\b[\s\S]*$/i,
+          ''
+        );
 
       // Reject if item2 or item3 contains finite verb or looks like a clause
       if (containsFiniteVerb(item2) || containsFiniteVerb(item3)) continue;
@@ -1747,8 +1756,44 @@ export function analyzeStyleAndCollocations(fullText: string): CorrectionCandida
         /(?:^|\b(?:including|covered|reviewed|discussed|examined|analyzed|analysed|listed|provided|allocated|used|needed|required|tested|built|created|offered|shared|signed|read|wrote|found|saw|showed|has|have|had|is|are|was|were|will|would|can|could|may|might|must|of|for|with|from|to|in|on|at|by|among|between|like|such\s+as)|,)\s+([A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,3})$/i
       );
 
-      if (!boundaryMatch) continue;
-      const item1 = boundaryMatch[1].trim();
+      let item1: string;
+      if (boundaryMatch) {
+        item1 = boundaryMatch[1].trim();
+      } else {
+        // Proper-name lists ("We invited Alice, Bob and Carol") often have no
+        // verb in the fixed boundary vocabulary. Accept them when all three
+        // items are capitalised names.
+        const nameMatch = localLeft.trim().match(/([A-Z][a-z]+)\s*$/);
+        if (nameMatch && /^[A-Z]/.test(item2) && /^[A-Z]/.test(item3)) {
+          item1 = nameMatch[1];
+        } else {
+          // Sentence-initial determiner lists ("The budget, the schedule and
+          // the staffing plan were reviewed.") have no preceding boundary.
+          const trimmed = localLeft.trim();
+          const words = trimmed.split(/\s+/).filter(Boolean);
+          if (
+            words.length === 0 ||
+            words.length > 5 ||
+            !/^(?:the|a|an|my|our|their|his|her|its|this|that|these|those)\b/i.test(trimmed) ||
+            containsFiniteVerb(trimmed)
+          ) {
+            continue;
+          }
+          item1 = trimmed;
+        }
+      }
+      if (!item1 || !item2 || !item3) continue;
+      // "John, the manager and the director" is normally an appositive, not a
+      // three-item list. A proper name (not a sentence-initial determiner)
+      // followed by a determiner is the tell.
+      const firstWordOfItem1 = item1.split(/\s+/)[0];
+      if (
+        /^[A-Z][a-z]+\.?$/.test(firstWordOfItem1) &&
+        !/^(?:The|A|An)$/.test(firstWordOfItem1) &&
+        /^(?:the|a|an)\b/i.test(item2)
+      ) {
+        continue;
+      }
       const firstWord1 = item1.split(/\s+/)[0].toLowerCase();
 
       // Reject if item1 begins with a clause/adverbial opener or contains a finite verb

@@ -1,6 +1,7 @@
 import { GrammarExceptionsSchema, GrammarRulesSchema, Rule, RuleRiskLevel, RuleStatus } from './types';
 import { COMPREHENSIVE_RULES } from './rules';
 import { CONDITIONAL_RULES } from './conditionals';
+import { BROAD_COVERAGE_RULES } from './broadCoverageRules';
 import { OFFICIAL_GRAMMAR_EXCEPTIONS } from './guards';
 import { CANONICAL_PACK_ID, CANONICAL_PACK_VERSION, CANONICAL_ENGINE_VERSION } from './version';
 
@@ -47,7 +48,7 @@ function withLifecycle(rule: Rule): Rule {
 export function buildCanonicalRulePack(): GrammarRulesSchema {
   const merged: Rule[] = [...COMPREHENSIVE_RULES];
   const seen = new Set(merged.map((r) => r.id));
-  for (const rule of CONDITIONAL_RULES) {
+  for (const rule of [...CONDITIONAL_RULES, ...BROAD_COVERAGE_RULES]) {
     if (!seen.has(rule.id)) {
       merged.push(rule);
       seen.add(rule.id);
@@ -58,7 +59,7 @@ export function buildCanonicalRulePack(): GrammarRulesSchema {
     schemaVersion: '0.2.0',
     packId: CANONICAL_PACK_ID,
     packVersion: CANONICAL_PACK_VERSION,
-    generatedFrom: `rules.ts + conditionals.ts (engine ${CANONICAL_ENGINE_VERSION})`,
+    generatedFrom: `rules.ts + conditionals.ts + broadCoverageRules.ts (engine ${CANONICAL_ENGINE_VERSION})`,
     language: 'en',
     purpose: 'IdiomOptima Universal Multi-Tier English Grammar Database.',
     defaults: {

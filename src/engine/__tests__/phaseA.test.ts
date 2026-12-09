@@ -37,14 +37,14 @@ test('quotes can be opted out of with protectQuotes: false', () => {
   assert.equal(out, 'He said "This is a test."');
 });
 
-test('restraint: parser split is never auto-applied', () => {
-  for (const s of [
-    'The dogs is barking loudly.',
-    'The information are accurate.',
-    'She go to school every day.',
-    'He is more taller than me.',
-    'I am agree with you.',
-  ]) {
+test('broad coverage closes the analyser-backed agreement gaps', () => {
+  assert.equal(auto('The dogs is barking loudly.'), 'The dogs are barking loudly.');
+  assert.equal(auto('The information are accurate.'), 'The information is accurate.');
+  assert.equal(auto('She go to school every day.'), 'She goes to school every day.');
+});
+
+test('restraint: parser-only gaps remain unapplied', () => {
+  for (const s of ['He is more taller than me.', 'I am agree with you.']) {
     assert.equal(auto(s), s);
   }
 });

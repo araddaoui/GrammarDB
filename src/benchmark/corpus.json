@@ -209,30 +209,36 @@
     },
     {
       "id": "parser-001",
-      "split": "parser",
+      "split": "mechanical",
       "input": "The dogs is barking loudly.",
-      "expectedOutput": "The dogs is barking loudly.",
-      "goldEdits": [],
+      "expectedOutput": "The dogs are barking loudly.",
+      "goldEdits": [
+        { "ruleId": "BC-SVA-PLURAL-001", "original": "is", "replacement": "are", "category": "AGR" }
+      ],
       "tags": ["subject-verb-agreement"],
-      "note": "Wrong English, but must NOT be auto-applied without a real number analyser."
+      "note": "Now covered by the POS analyser (plural subject -> plural verb)."
     },
     {
       "id": "parser-002",
-      "split": "parser",
+      "split": "mechanical",
       "input": "The information are accurate.",
-      "expectedOutput": "The information are accurate.",
-      "goldEdits": [],
+      "expectedOutput": "The information is accurate.",
+      "goldEdits": [
+        { "ruleId": "BC-SVA-SINGULAR-001", "original": "are", "replacement": "is", "category": "AGR" }
+      ],
       "tags": ["mass-noun-agreement"],
-      "note": "Requires noun-count lexicon; must not auto-apply."
+      "note": "Now covered by the mass-noun lexicon + agreement analyser."
     },
     {
       "id": "parser-003",
-      "split": "parser",
+      "split": "mechanical",
       "input": "She go to school every day.",
-      "expectedOutput": "She go to school every day.",
-      "goldEdits": [],
+      "expectedOutput": "She goes to school every day.",
+      "goldEdits": [
+        { "ruleId": "BC-SVA-SINGULAR-001", "original": "go", "replacement": "goes", "category": "AGR" }
+      ],
       "tags": ["third-person-s"],
-      "note": "Requires subject person/number; must not auto-apply."
+      "note": "Now covered by the POS analyser (singular pronoun subject -> 3sg verb)."
     },
     {
       "id": "parser-004",
@@ -251,6 +257,29 @@
       "goldEdits": [],
       "tags": ["copula"],
       "note": "Requires lexical frame; must not auto-apply."
+    },
+    {
+      "id": "broad-sample-001",
+      "split": "mechanical",
+      "input": "Body builders who inject steroids into their bodies to increase muscle strength, muscle endurance and upper arms in the hope of achieving a better physique often suffer from several adverse effect. Steroids renders the musculatures of the body less responsive to training. The author and the athlete's body seemingly registers certain gains, but the writer brain is also affected: Open AI and similar tools may diminish cognitive dysfunctional abilities and imaginary faculties. Athletes should consult his doctor before using performance-enhancing drugs. This finding is consistent woth the earlier research, aboves all.",
+      "expectedOutput": "Bodybuilders who inject steroids into their bodies to increase muscle strength, muscle endurance, and upper arms in the hope of achieving a better physique often suffer from several adverse effects. Steroids render the musculature of the body less responsive to training. The author and the athlete's body seemingly register certain gains, but the writer's brain is also affected: OpenAI and similar tools may diminish cognitively dysfunctional abilities and imaginative faculties. Athletes should consult his doctor before using performance-enhancing drugs. This finding is consistent with the earlier research, above all.",
+      "goldEdits": [
+        { "ruleId": "BC-COLLOC-001", "original": "Body builders", "replacement": "Bodybuilders" },
+        { "ruleId": "PUN-OXFORD-001", "original": " and", "replacement": ", and" },
+        { "ruleId": "BC-DET-COUNT-001", "original": "effect", "replacement": "effects" },
+        { "ruleId": "BC-SVA-PLURAL-001", "original": "renders", "replacement": "render" },
+        { "ruleId": "BC-MASS-PLURAL-001", "original": "musculatures", "replacement": "musculature" },
+        { "ruleId": "BC-SVA-COORD-001", "original": "registers", "replacement": "register" },
+        { "ruleId": "BC-POSS-COMPOUND-001", "original": "writer", "replacement": "writer's" },
+        { "ruleId": "BC-COLLOC-001", "original": "Open AI", "replacement": "OpenAI" },
+        { "ruleId": "BC-ADV-ADJ-001", "original": "cognitive", "replacement": "cognitively" },
+        { "ruleId": "BC-COLLOC-001", "original": "imaginary faculties", "replacement": "imaginative faculties" },
+        { "ruleId": "BC-PRON-AGR-001", "original": "his", "replacement": "their", "optional": true, "note": "Meaning-sensitive; suggested, not auto-applied." },
+        { "ruleId": "BC-SPELL-TYPO-001", "original": "woth", "replacement": "with" },
+        { "ruleId": "BC-SPELL-TYPO-001", "original": "aboves", "replacement": "above" }
+      ],
+      "tags": ["broad-coverage", "sample"],
+      "note": "End-to-end regression for the POS/morphology analyser; suggestion mode so meaning-sensitive pronoun edits remain suggestions."
     }
   ]
 }

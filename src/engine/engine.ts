@@ -14,6 +14,8 @@ import { analyzeConditionals, CONDITIONAL_RULES } from './conditionals';
 import { analyzeDanglingModifiers, DANGLING_MODIFIER_RULES } from './danglingModifiers';
 import { analyzeSyntaxHarmonies, SYNTAX_HARMONY_RULES } from './syntaxHarmonies';
 import { analyzeStyleAndCollocations, STYLE_COLLOCATION_RULES } from './styleAndCollocations';
+import { analyzeBroadCoverage } from './broadCoverage';
+import { BROAD_COVERAGE_RULES } from './broadCoverageRules';
 import { buildCanonicalExceptionPack, buildCanonicalRulePack } from './canonicalPack';
 import { RuleStore, tryCreateRuleStore } from './ruleStore';
 import { DEFAULT_MIN_AUTO_APPLY_CONFIDENCE } from './policy';
@@ -46,7 +48,13 @@ export class IdiomOptimaEngine {
     } else {
       this.ruleStore = result.store;
       this.rules = result.store.getRules();
-      for (const moduleRules of [CONDITIONAL_RULES, DANGLING_MODIFIER_RULES, SYNTAX_HARMONY_RULES, STYLE_COLLOCATION_RULES]) {
+      for (const moduleRules of [
+        CONDITIONAL_RULES,
+        DANGLING_MODIFIER_RULES,
+        SYNTAX_HARMONY_RULES,
+        STYLE_COLLOCATION_RULES,
+        BROAD_COVERAGE_RULES,
+      ]) {
         for (const r of moduleRules) {
           if (!this.rules.some((existing) => existing.id === r.id)) {
             this.rules.push(r);
@@ -359,6 +367,31 @@ export class IdiomOptimaEngine {
         passCandidates.push(cand);
       }
 
+      // 3g. Broad-coverage POS / morphology analyser (spelling, agreement,
+      // countability, possessives, adverb formation, parallelism).
+      const broadCandidates = analyzeBroadCoverage(currentText, protectedSpans);
+      for (const cand of broadCandidates) {
+        const rule = this.rules.find((r) => r.id === cand.ruleId);
+        if (!rule || !rule.enabled) continue;
+
+        const guardCheck = shouldGuardCandidate(
+          cand,
+          rule,
+          currentText,
+          protectedSpans,
+          config
+        );
+
+        if (guardCheck.guarded) {
+          cand.status = 'suppressed_by_guard';
+          suppressedCandidates.push(cand);
+          allCandidates.push(cand);
+          continue;
+        }
+
+        passCandidates.push(cand);
+      }
+
       // 5. Candidate scoring & conflict resolution
       passCandidates.sort((a, b) => {
         const ruleA = this.rules.find((r) => r.id === a.ruleId);
@@ -416,40 +449,63 @@ export class IdiomOptimaEngine {
 
       if (config.mode === 'autoApply' && sortedToApply.length > 0) {
         let mutableText = currentText;
+        let appliedInPass = false;
         for (const cand of sortedToApply) {
           if (cand.status === 'auto_applied') {
             mutableText =
               mutableText.slice(0, cand.start) +
               cand.replacement +
               mutableText.slice(cand.end);
-            textModifiedInPass = true;
+            appliedInPass = true;
           }
         }
 
-        // Loop / oscillation detection (EX-LOOP-001)
-        if (seenStates.has(mutableText)) {
-          // Detected oscillation or duplicate loop state: halt passes immediately
-          console.warn('EX-LOOP-001 fired: Detected edit oscillation/loop. Halting execution pass.');
-          break;
-        }
+        // Only an actual edit can oscillate. A pass that merely re-proposes
+        // suggestions leaves the text identical and must not trip the guard.
+        if (appliedInPass) {
+          // Loop / oscillation detection (EX-LOOP-001)
+          if (seenStates.has(mutableText)) {
+            // Detected oscillation or duplicate loop state: halt passes immediately
+            console.warn('EX-LOOP-001 fired: Detected edit oscillation/loop. Halting execution pass.');
+            break;
+          }
 
-        seenStates.add(mutableText);
-        currentText = mutableText;
+          seenStates.add(mutableText);
+          currentText = mutableText;
+          textModifiedInPass = true;
+        }
       }
     }
 
     const duration = performance.now() - startTime;
     const { clauses, escalations, advisories } = analyzeClausesAndDiscourse(currentText);
 
+    // Suggested candidates do not change the text, so later passes re-propose
+    // them. De-duplicate by rule + span + replacement before returning.
+    const dedupe = (candidates: CorrectionCandidate[]): CorrectionCandidate[] => {
+      // Applied edits are keyed by span (the same typo can legitimately occur
+      // twice). Suggestions are re-proposed every pass, so key them by text and
+      // keep the latest offsets, which refer to the final text.
+      const byKey = new Map<string, CorrectionCandidate>();
+      for (const candidate of candidates) {
+        const key =
+          candidate.status === 'auto_applied'
+            ? `${candidate.ruleId}:applied:${candidate.start}:${candidate.end}:${candidate.replacement}`
+            : `${candidate.ruleId}:${candidate.status}:${candidate.original}:${candidate.replacement}`;
+        byKey.set(key, candidate);
+      }
+      return [...byKey.values()].sort((a, b) => a.start - b.start);
+    };
+
     return {
       originalText: inputText,
       outputText: config.mode === 'shadow' ? inputText : currentText,
       mode: config.mode,
       protectedSpans,
-      candidates: allCandidates,
-      appliedCandidates,
-      suggestedCandidates,
-      suppressedCandidates,
+      candidates: dedupe(allCandidates),
+      appliedCandidates: dedupe(appliedCandidates),
+      suggestedCandidates: dedupe(suggestedCandidates),
+      suppressedCandidates: dedupe(suppressedCandidates),
       sentencesCount: segmentSentences(inputText).length,
       passesExecuted,
       processingTimeMs: Math.round(duration * 100) / 100,
