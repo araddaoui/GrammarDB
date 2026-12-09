@@ -8703,6 +8703,1518 @@
           }
         ]
       }
+    },
+    {
+      "id": "TNS-TO-INF-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the base verb after the infinitival particle \"to\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "infinitive_complement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "They have to expressing it clearly.",
+            "expected": "They have to express it clearly."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They have to express it clearly.",
+            "expected": "They have to express it clearly."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-TO-GERUND-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a gerund after prepositional \"to\" (look forward to, object to, prior to).",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prepositional_to_complement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I look forward to meet you.",
+            "expected": "I look forward to meeting you."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I look forward to meeting you.",
+            "expected": "I look forward to meeting you."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-AUX-BASE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a base verb after do/does/did and modal auxiliaries.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "auxiliary_base_form"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "These results do not supports the theory.",
+            "expected": "These results do not support the theory."
+          }
+        ],
+        "negative": [
+          {
+            "input": "These results do not support the theory.",
+            "expected": "These results do not support the theory."
+          }
+        ]
+      }
+    },
+    {
+      "id": "COND-IF-WOULD-HAVE-001",
+      "category": "COND",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the past simple, not \"would have\", in a hypothetical if-clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "conditional_protasis"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "If a researcher would have access, the paper would improve.",
+            "expected": "If a researcher had access, the paper would improve."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If a researcher had access, the paper would improve.",
+            "expected": "If a researcher had access, the paper would improve."
+          }
+        ]
+      }
+    },
+    {
+      "id": "COND-APODOSIS-WILL-001",
+      "category": "COND",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"would\" in the main clause of a hypothetical conditional.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "conditional_apodosis"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "If a researcher had access, the paper will improve.",
+            "expected": "If a researcher had access, the paper would improve."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If a researcher has access, the paper will improve.",
+            "expected": "If a researcher has access, the paper will improve."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-LIKELY-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a passive infinitive after likely/unlikely/able/unable.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "passive_infinitive_complement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The manuscript will be more likely accepted.",
+            "expected": "The manuscript will be more likely to be accepted."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The manuscript will be more likely to be accepted.",
+            "expected": "The manuscript will be more likely to be accepted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-DOUBLE-NEG-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Remove a second negative after a negated auxiliary.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "negative_concord"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She doesn't never submit a paper.",
+            "expected": "She doesn't ever submit a paper."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She doesn't ever submit a paper.",
+            "expected": "She doesn't ever submit a paper."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-DOUBLE-NEG-002",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Remove a redundant negative with hardly/scarcely/barely.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "negative_concord"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He can't hardly wait.",
+            "expected": "He can hardly wait."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He can hardly wait.",
+            "expected": "He can hardly wait."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-SAY-TELL-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"tell\" when \"say\" has a personal object.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "reporting_verb_valency"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She said me to read aloud.",
+            "expected": "She told me to read aloud."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She told me to read aloud.",
+            "expected": "She told me to read aloud."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-SUGGEST-TO-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a that-clause or gerund after suggest/recommend.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "reporting_verb_valency"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She suggested me to repeat the test.",
+            "expected": "She suggested that I repeat the test."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She suggested that I repeat the test.",
+            "expected": "She suggested that I repeat the test."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-ASK-WHETHER-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use whether/if directly after asked + object.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "reported_question"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He asked me that whether I could attend.",
+            "expected": "He asked me whether I could attend."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He asked me whether I could attend.",
+            "expected": "He asked me whether I could attend."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-GERUND-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a gerund after enjoy/finish/avoid/mind/practise/imagine.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "gerund_complement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She enjoys to read novels.",
+            "expected": "She enjoys reading novels."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She enjoys reading novels.",
+            "expected": "She enjoys reading novels."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PREP-INTERESTED-IN-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"interested in\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adjective_preposition_frame"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "They are interested on the topic.",
+            "expected": "They are interested in the topic."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They are interested in the topic.",
+            "expected": "They are interested in the topic."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PREP-ARRIVE-AT-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"arrive at\" for a conclusion or point.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "verb_preposition_frame"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "They arrive to a conclusion.",
+            "expected": "They arrive at a conclusion."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They arrive at a conclusion.",
+            "expected": "They arrive at a conclusion."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PREP-CAPABLE-OF-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"capable of\" + gerund.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adjective_preposition_frame"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is capable to lead.",
+            "expected": "She is capable of leading."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is capable of leading.",
+            "expected": "She is capable of leading."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PREP-MARRIED-TO-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"married to\" for a spouse.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adjective_preposition_frame"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is married with an engineer.",
+            "expected": "He is married to an engineer."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is married to an engineer.",
+            "expected": "He is married to an engineer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PREP-AFRAID-OF-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"afraid of\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adjective_preposition_frame"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is afraid from failure.",
+            "expected": "She is afraid of failure."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is afraid of failure.",
+            "expected": "She is afraid of failure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PREP-GOOD-AT-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"good/bad/skilled at\" + gerund.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adjective_preposition_frame"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is good in writing.",
+            "expected": "He is good at writing."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is good at writing.",
+            "expected": "He is good at writing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PREP-EXPLAIN-TO-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"explain to\" before an indirect object.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "verb_preposition_frame"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She explained me the rule.",
+            "expected": "She explained to me the rule."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She explained to me the rule.",
+            "expected": "She explained to me the rule."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-FEW-LITTLE-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use few/fewer with a count plural.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "quantifier_countability"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "There was little errors in the data.",
+            "expected": "There were few errors in the data."
+          }
+        ],
+        "negative": [
+          {
+            "input": "There was little water left.",
+            "expected": "There was little water left."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-THERE-EXPL-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Agree the expletive \"there\" with a plural complement.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "expletive_agreement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "There is several kinds of error.",
+            "expected": "There are several kinds of error."
+          }
+        ],
+        "negative": [
+          {
+            "input": "There is little evidence.",
+            "expected": "There is little evidence."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-DOUBLE-COMP-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Remove a redundant more/most before a comparative or superlative.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "comparative_formation"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It is the most biggest house.",
+            "expected": "It is the biggest house."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It is the biggest house.",
+            "expected": "It is the biggest house."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-THAN-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"than\" in comparisons, not the time adverb \"then\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "comparative_connective"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It is less accurate then it claims.",
+            "expected": "It is less accurate than it claims."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It is less accurate than it claims.",
+            "expected": "It is less accurate than it claims."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-AS-COMPARATIVE-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the positive form inside \"as ... as\", not a comparative.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "comparative_construction"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It is not as quicker as demand.",
+            "expected": "It is not as quickly as demand."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It is not as quick as demand.",
+            "expected": "It is not as quick as demand."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ART-A-AN-001",
+      "category": "ART",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Choose a/an by the sound of the following word.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "indefinite_article_sound"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "without a editor reading it",
+            "expected": "without an editor reading it"
+          }
+        ],
+        "negative": [
+          {
+            "input": "without an editor reading it",
+            "expected": "without an editor reading it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-PRON-CASE-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Use who as the subject of an embedded clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pronoun_case"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.95,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Whom do you think wrote the report?",
+            "expected": "Who do you think wrote the report?"
+          }
+        ],
+        "negative": [
+          {
+            "input": "Whom did you ask?",
+            "expected": "Whom did you ask?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "REL-PRON-THING-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Use which/that for a non-person antecedent.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "relative_pronoun_selection"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.9,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It was a revelation who changed me.",
+            "expected": "It was a revelation that changed me."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It was the author who changed me.",
+            "expected": "It was the author who changed me."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-COLLECTIVE-PRON-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Use a singular pronoun for a collective noun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "collective_noun_agreement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.88,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The committee reached their decision.",
+            "expected": "The committee reached its decision."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The committee reached its decision.",
+            "expected": "The committee reached its decision."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-POSS-IRREGULAR-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Add the possessive apostrophe to irregular plurals.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "possessive_marking"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The childrens books were here.",
+            "expected": "The children's books were here."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The children's books were here.",
+            "expected": "The children's books were here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-POSS-COMPOUND-002",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Mark a person + object compound as possessive.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "possessive_marking"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It was on the teacher desk.",
+            "expected": "It was on the teacher's desk."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It was on the teacher's desk.",
+            "expected": "It was on the teacher's desk."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-REASON-BECAUSE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"is that\" for a reason clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "reason_clause"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The reason is because it broke.",
+            "expected": "The reason is that it broke."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The reason is that it broke.",
+            "expected": "The reason is that it broke."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-COMMA-SPLICE-001",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Replace a comma splice with a semicolon.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "clause_boundary"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.9,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The study was long, it took three years.",
+            "expected": "The study was long; it took three years."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The study was long, and it took three years.",
+            "expected": "The study was long, and it took three years."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-FRAGMENT-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Attach a subordinate-clause fragment to the preceding sentence.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "sentence_boundary"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.9,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It rained. Which surprised everyone.",
+            "expected": "It rained, which surprised everyone."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It rained, which surprised everyone.",
+            "expected": "It rained, which surprised everyone."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-PARALLEL-NOT-ONLY-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Keep the two \"not only ... but also\" members in the same form.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "correlative_parallelism"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.9,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is not only a linguist but also teaches.",
+            "expected": "He not only is a linguist but also teaches."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He not only is a linguist but also teaches.",
+            "expected": "He not only is a linguist but also teaches."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-PARALLEL-LIST-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Keep a coordinated to-verb list parallel.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "list_parallelism"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.88,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "to read the text, to answer the questions, and then they should write a summary",
+            "expected": "to read the text, to answer the questions, and then write a summary"
+          }
+        ],
+        "negative": [
+          {
+            "input": "to read the text, to answer the questions, and to write a summary",
+            "expected": "to read the text, to answer the questions, and to write a summary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-DANG-GERUND-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Resolve a dangling gerund opener with an explicit agent.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "modifier_attachment"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.85,
+      "autoApply": false,
+      "enabled": true,
+      "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Walking through the corridor, the lecture began without me.",
+            "expected": "When I walked through the corridor, the lecture began without me."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Walking through the corridor, I missed the lecture.",
+            "expected": "Walking through the corridor, I missed the lecture."
+          }
+        ]
+      }
     }
   ]
 }

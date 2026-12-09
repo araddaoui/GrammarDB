@@ -152,3 +152,181 @@ test('clean prose produces no analyser candidates', () => {
     assert.deepEqual(analyzeBroadCoverage(text, []), []);
   }
 });
+
+// --- Phase 1 families -------------------------------------------------------
+
+test('infinitival to takes the base verb, prepositional to takes the gerund', () => {
+  assert.deepEqual(replacements('They have to expressing it clearly.', 'TNS-TO-INF-001'), [
+    'have to expressing->have to express',
+  ]);
+  assert.deepEqual(replacements('They have to express it clearly.', 'TNS-TO-INF-001'), []);
+  assert.deepEqual(replacements('I look forward to meet you.', 'PREP-TO-GERUND-001'), [
+    'look forward to meet->look forward to meeting',
+  ]);
+  assert.deepEqual(replacements('I look forward to meeting you.', 'PREP-TO-GERUND-001'), []);
+});
+
+test('auxiliaries take the base verb', () => {
+  assert.deepEqual(replacements('These results do not supports the theory.', 'TNS-AUX-BASE-001'), [
+    'do not supports->do not support',
+  ]);
+  assert.deepEqual(replacements('These results do not support the theory.', 'TNS-AUX-BASE-001'), []);
+});
+
+test('hypothetical conditionals use past simple and would', () => {
+  assert.deepEqual(
+    replacements(
+      'If a researcher would have access, the paper would improve.',
+      'COND-IF-WOULD-HAVE-001'
+    ),
+    ['If a researcher would have->If a researcher had']
+  );
+  assert.deepEqual(
+    replacements(
+      'If a researcher had access, the paper will improve.',
+      'COND-APODOSIS-WILL-001'
+    ),
+    ['will->would']
+  );
+  assert.deepEqual(
+    replacements('If a researcher has access, the paper will improve.', 'COND-APODOSIS-WILL-001'),
+    []
+  );
+});
+
+test('likely/able take a passive infinitive', () => {
+  assert.deepEqual(replacements('It will be more likely accepted.', 'VAL-LIKELY-001'), [
+    'likely accepted->likely to be accepted',
+  ]);
+  assert.deepEqual(replacements('It will be more likely to be accepted.', 'VAL-LIKELY-001'), []);
+});
+
+test('negative concord is repaired', () => {
+  assert.deepEqual(replacements("She doesn't never submit.", 'BC-DOUBLE-NEG-001'), [
+    "doesn't never->doesn't ever",
+  ]);
+  assert.deepEqual(replacements('She does not ever submit.', 'BC-DOUBLE-NEG-001'), []);
+  assert.deepEqual(replacements("He can't hardly wait.", 'BC-DOUBLE-NEG-002'), [
+    "can't hardly->can hardly",
+  ]);
+});
+
+test('reporting verb valency frames', () => {
+  assert.deepEqual(replacements('She said me to read aloud.', 'VAL-SAY-TELL-001'), [
+    'said me->told me',
+  ]);
+  assert.deepEqual(replacements('She told me to read aloud.', 'VAL-SAY-TELL-001'), []);
+  assert.deepEqual(replacements('She suggested me to repeat it.', 'VAL-SUGGEST-TO-001'), [
+    'suggested me to repeat->suggested that I repeat',
+  ]);
+  assert.deepEqual(replacements('She suggested that I repeat it.', 'VAL-SUGGEST-TO-001'), []);
+  assert.deepEqual(replacements('He asked me that whether I could attend.', 'VAL-ASK-WHETHER-001'), [
+    'asked me that whether->asked me whether',
+  ]);
+  assert.deepEqual(replacements('She enjoys to read novels.', 'VAL-GERUND-001'), [
+    'enjoys to read->enjoys reading',
+  ]);
+});
+
+test('lexical preposition frames', () => {
+  assert.deepEqual(replacements('They are interested on the topic.', 'BC-PREP-INTERESTED-IN-001'), [
+    'interested on->interested in',
+  ]);
+  assert.deepEqual(replacements('They arrive to a conclusion.', 'BC-PREP-ARRIVE-AT-001'), [
+    'arrive to->arrive at',
+  ]);
+  assert.deepEqual(replacements('She is capable to lead.', 'BC-PREP-CAPABLE-OF-001'), [
+    'capable to->capable of',
+  ]);
+  assert.deepEqual(replacements('They are interested in the topic.', 'BC-PREP-INTERESTED-IN-001'), []);
+});
+
+test('quantifiers, expletives, comparatives and articles', () => {
+  assert.deepEqual(replacements('There was little errors.', 'DET-FEW-LITTLE-001'), [
+    'little errors->few errors',
+  ]);
+  assert.deepEqual(replacements('There is little water left.', 'DET-FEW-LITTLE-001'), []);
+  assert.deepEqual(replacements('There is several kinds of error.', 'AGR-THERE-EXPL-001'), [
+    'is->are',
+  ]);
+  assert.deepEqual(replacements('It is the most biggest house.', 'DET-DOUBLE-COMP-001'), [
+    'most biggest->biggest',
+  ]);
+  assert.deepEqual(replacements('It is less accurate then it claims.', 'DET-THAN-001'), [
+    'then->than',
+  ]);
+  assert.deepEqual(replacements('It is not as quicker as demand.', 'DET-AS-COMPARATIVE-001'), [
+    'as quicker as->as quickly as',
+  ]);
+  assert.deepEqual(replacements('This is a editor.', 'ART-A-AN-001'), ['a->an']);
+  assert.deepEqual(replacements('This is an editor.', 'ART-A-AN-001'), []);
+  assert.deepEqual(replacements('This is a university.', 'ART-A-AN-001'), []);
+});
+
+test('pronoun case and relative pronoun selection', () => {
+  assert.deepEqual(replacements('Whom do you think wrote it?', 'AGR-PRON-CASE-001'), ['Whom->Who']);
+  assert.deepEqual(replacements('Whom did you ask?', 'AGR-PRON-CASE-001'), []);
+  assert.deepEqual(replacements('It was a revelation who changed me.', 'REL-PRON-THING-001'), [
+    'revelation who->revelation that',
+  ]);
+  assert.deepEqual(replacements('It was the author who changed me.', 'REL-PRON-THING-001'), []);
+});
+
+test('collective nouns take singular pronouns', () => {
+  assert.deepEqual(replacements('The committee reached their decision.', 'AGR-COLLECTIVE-PRON-001'), [
+    'their->its',
+  ]);
+  assert.deepEqual(replacements('The committee reached its decision.', 'AGR-COLLECTIVE-PRON-001'), []);
+});
+
+test('possessive families', () => {
+  assert.deepEqual(replacements('The childrens books were here.', 'WORD-POSS-IRREGULAR-001'), [
+    "childrens->children's",
+  ]);
+  assert.deepEqual(replacements('It was on the teacher desk.', 'WORD-POSS-COMPOUND-002'), [
+    "teacher desk->teacher's desk",
+  ]);
+  assert.deepEqual(replacements("It was on the teacher's desk.", 'WORD-POSS-COMPOUND-002'), []);
+});
+
+test('sentence-structure families', () => {
+  assert.deepEqual(replacements('The reason is because it broke.', 'SYN-REASON-BECAUSE-001'), [
+    'reason is because->reason is that',
+  ]);
+  assert.deepEqual(replacements('The study was long, it took three years.', 'SYN-COMMA-SPLICE-001'), [
+    ',->;',
+  ]);
+  assert.deepEqual(replacements('It rained. Which surprised everyone.', 'SYN-FRAGMENT-001'), [
+    '. Which surprised everyone.->, which surprised everyone.',
+  ]);
+  assert.deepEqual(
+    replacements(
+      'The participants were asked to read the text, to answer the questions, and then they should write a summary.',
+      'SYN-PARALLEL-LIST-001'
+    ),
+    ['and then they should write->and then write']
+  );
+  assert.deepEqual(
+    replacements('He is not only a skilled linguist but also teaches.', 'SYN-PARALLEL-NOT-ONLY-001'),
+    ['is not only->not only is']
+  );
+  assert.deepEqual(
+    replacements('Walking through the corridor, the lecture began without me.', 'SYN-DANG-GERUND-001'),
+    [
+      'Walking through the corridor, the lecture began without me.->When I walked through the corridor, the lecture began without me.',
+    ]
+  );
+  assert.deepEqual(
+    replacements('Walking through the corridor, I missed the lecture.', 'SYN-DANG-GERUND-001'),
+    []
+  );
+});
+
+test('quoted text is never corrected', () => {
+  const text = 'She said, "These results do not supports the theory."';
+  const quoteStart = text.indexOf('"');
+  const candidates = analyzeBroadCoverage(text, [
+    { start: quoteStart, end: text.length, kind: 'quotation' },
+  ]);
+  assert.equal(candidates.length, 0);
+});

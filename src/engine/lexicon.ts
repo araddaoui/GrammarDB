@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Shared lexical knowledge for the broad-coverage analyser.
  *
  * The deterministic regex pack is deliberately narrow. This file holds the
@@ -542,6 +542,68 @@ export const RELATIVE_PRONOUNS: ReadonlySet<string> = new Set([
   'whose',
 ]);
 
+/**
+ * Adjective/verb -> preposition frames. These are lexical selections, not
+ * sentence patterns: one table entry covers every sentence that uses the frame.
+ */
+export const PREPOSITION_FRAMES: ReadonlyArray<{
+  id: string;
+  pattern: RegExp;
+  replacement: string;
+  confidence: number;
+  rationale: string;
+}> = Object.freeze([
+  {
+    id: 'BC-PREP-INTERESTED-IN-001',
+    pattern: /\b(interested)\s+(?:on|for)\b/gi,
+    replacement: '$1 in',
+    confidence: 0.98,
+    rationale: 'The adjective "interested" selects the preposition "in".',
+  },
+  {
+    id: 'BC-PREP-ARRIVE-AT-001',
+    pattern: /\b(arrive[sd]?|arriving)\s+to\b/gi,
+    replacement: '$1 at',
+    confidence: 0.98,
+    rationale: '"Arrive" selects "at" (a point) or "in" (a region), not "to".',
+  },
+  {
+    id: 'BC-PREP-CAPABLE-OF-001',
+    pattern: /\b(capable|incapable)\s+to\b/gi,
+    replacement: '$1 of',
+    confidence: 0.98,
+    rationale: '"Capable"/"incapable" select "of" + gerund.',
+  },
+  {
+    id: 'BC-PREP-MARRIED-TO-001',
+    pattern: /\b(married)\s+with\b/gi,
+    replacement: '$1 to',
+    confidence: 0.98,
+    rationale: '"Married" selects "to" for a spouse.',
+  },
+  {
+    id: 'BC-PREP-AFRAID-OF-001',
+    pattern: /\b(afraid)\s+(?:from|to)\b/gi,
+    replacement: '$1 of',
+    confidence: 0.98,
+    rationale: '"Afraid" selects "of".',
+  },
+  {
+    id: 'BC-PREP-GOOD-AT-001',
+    pattern: /\b(good|bad|excellent|skilled|proficient)\s+in\s+(?:[a-z]+ing)\b/gi,
+    replacement: '$1 at',
+    confidence: 0.98,
+    rationale: 'Ability is expressed with "good/bad/skilled at" + gerund.',
+  },
+  {
+    id: 'BC-PREP-EXPLAIN-TO-001',
+    pattern: /\b(explain|explains|explained|explaining)\s+(me|him|her|us|them)\b/gi,
+    replacement: '$1 to $2',
+    confidence: 0.98,
+    rationale: '"Explain" takes "to" before its indirect object.',
+  },
+]);
+
 /** Verbs that trigger the mandative subjunctive ("suggest that he submit"). */
 export const MANDATIVE_VERBS: ReadonlySet<string> = new Set([
   'advise',
@@ -595,3 +657,4 @@ export function isProperNounAllowlisted(word: string): boolean {
   if (/\d/.test(word)) return true;
   return false;
 }
+

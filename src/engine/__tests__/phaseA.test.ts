@@ -59,3 +59,21 @@ test('restraint: clean academic prose is untouched', () => {
     assert.equal(auto(s), s);
   }
 });
+
+test('phase 1 families correct a mixed-error paragraph without fragments', () => {
+  const input =
+    'They have to expressing their ideas clearly. If a researcher would have access to a good editor, the manuscript will be more likely accepted. A colleague told me that she does not never submit a paper without a editor reading it first, and her advice was simple: she said me to read every sentence aloud. They are interested on the topic and arrive to a conclusion, although the support has not grown as quicker as demand. The methodology is more better than the one used before, although it is less accurate then it claims. The reason for the delay is because the equipment was broken. She suggested me to repeat the test, and he asked me that whether I could attend. The childrens books were on the teacher desk, and there was little errors in the data. She enjoys to read novels, and I look forward to meet her.';
+  const expected =
+    "They have to express their ideas clearly. If a researcher had access to a good editor, the manuscript would be more likely to be accepted. A colleague told me that she does not ever submit a paper without an editor reading it first, and her advice was simple: she told me to read every sentence aloud. They are interested in the topic and arrive at a conclusion, although the support has not grown as quickly as demand. The methodology is better than the one used before, although it is less accurate than it claims. The reason for the delay is that the equipment was broken. She suggested that I repeat the test, and he asked me whether I could attend. The children's books were on the teacher's desk, and there were few errors in the data. She enjoys reading novels, and I look forward to meeting her.";
+  assert.equal(auto(input), expected);
+});
+
+test('negated auxiliaries and past forms are never inflected for agreement', () => {
+  assert.equal(auto("He doesn't know the answer."), "He doesn't know the answer.");
+  assert.equal(auto('If a researcher had access, the paper would improve.'), 'If a researcher had access, the paper would improve.');
+});
+
+test('no corrections are applied inside quotation marks', () => {
+  const quoted = 'She said, "These results do not supports the theory."';
+  assert.equal(auto(quoted), quoted);
+});

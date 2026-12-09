@@ -6488,16 +6488,52 @@
       "BC-PRON-AGR-001",
       "BC-PARALLEL-001",
       "BC-CONTRACTION-ITS-001",
-      "BC-COLLOC-001"
+      "BC-COLLOC-001",
+      "TNS-TO-INF-001",
+      "PREP-TO-GERUND-001",
+      "TNS-AUX-BASE-001",
+      "COND-IF-WOULD-HAVE-001",
+      "COND-APODOSIS-WILL-001",
+      "VAL-LIKELY-001",
+      "BC-DOUBLE-NEG-001",
+      "BC-DOUBLE-NEG-002",
+      "VAL-SAY-TELL-001",
+      "VAL-SUGGEST-TO-001",
+      "VAL-ASK-WHETHER-001",
+      "VAL-GERUND-001",
+      "BC-PREP-INTERESTED-IN-001",
+      "BC-PREP-ARRIVE-AT-001",
+      "BC-PREP-CAPABLE-OF-001",
+      "BC-PREP-MARRIED-TO-001",
+      "BC-PREP-AFRAID-OF-001",
+      "BC-PREP-GOOD-AT-001",
+      "BC-PREP-EXPLAIN-TO-001",
+      "DET-FEW-LITTLE-001",
+      "AGR-THERE-EXPL-001",
+      "DET-DOUBLE-COMP-001",
+      "DET-THAN-001",
+      "DET-AS-COMPARATIVE-001",
+      "ART-A-AN-001",
+      "AGR-PRON-CASE-001",
+      "REL-PRON-THING-001",
+      "AGR-COLLECTIVE-PRON-001",
+      "WORD-POSS-IRREGULAR-001",
+      "WORD-POSS-COMPOUND-002",
+      "SYN-REASON-BECAUSE-001",
+      "SYN-COMMA-SPLICE-001",
+      "SYN-FRAGMENT-001",
+      "SYN-PARALLEL-NOT-ONLY-001",
+      "SYN-PARALLEL-LIST-001",
+      "SYN-DANG-GERUND-001"
     ],
     "counts": {
-      "total": 222,
+      "total": 258,
       "exported": 157,
-      "excluded": 65
+      "excluded": 101
     }
   },
   "manifest": {
-    "checksum": "99bdbc06",
+    "checksum": "f13a826f",
     "algorithm": "fnv1a32"
   }
 }

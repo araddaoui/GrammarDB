@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Broad-coverage analyser.
  *
  * The deterministic regex pack handles known, narrow patterns. This module adds
@@ -34,12 +34,23 @@ import {
   MODALS,
   NON_ADVERBIAL_ADJECTIVES,
   PERSON_NOUNS,
+  PREPOSITION_FRAMES,
   QUANTIFIER_DETERMINERS,
   RELATIVE_PRONOUNS,
   SINGULAR_LOOKING_PLURALS,
   isMassNoun,
   isProperNounAllowlisted,
 } from './lexicon';
+import {
+  agreeVerb,
+  baseFromGerund,
+  IRREGULAR_VERBS,
+  isCountPlural,
+  presentVerbInfo,
+  gerund as toGerund,
+  type AgreementClass,
+  type GrammaticalPerson,
+} from './morphology';
 
 interface Term {
   text: string;
@@ -61,6 +72,8 @@ interface Sentence {
 
 interface SubjectInfo {
   number: 'singular' | 'plural' | 'unknown';
+  agreement: AgreementClass | 'unknown';
+  person: GrammaticalPerson;
   head: Term;
   start: number;
   end: number;
@@ -193,6 +206,39 @@ const COMMON_WORD_PRIORITY = new Set([
   'yourselves',
 ]);
 
+/**
+ * Wh-words and subordinators that `compromise` can tag as prepositions. They
+ * introduce a clause, so a noun they precede is a subject, not their object.
+ */
+const SUBORDINATOR_LIKE: ReadonlySet<string> = new Set([
+  'after',
+  'although',
+  'as',
+  'because',
+  'before',
+  'how',
+  'if',
+  'once',
+  'since',
+  'than',
+  'that',
+  'though',
+  'unless',
+  'until',
+  'when',
+  'whenever',
+  'where',
+  'whereas',
+  'wherever',
+  'whether',
+  'which',
+  'while',
+  'who',
+  'whom',
+  'whose',
+  'why',
+]);
+
 function hasTag(term: Term, tag: string): boolean {
   return term.tags.includes(tag);
 }
@@ -214,7 +260,12 @@ function isPastTense(term: Term): boolean {
 }
 
 function isPluralTerm(term: Term): boolean {
-  return hasTag(term, 'Plural') || IRREGULAR_PLURALS.has(term.normal);
+  const lower = term.normal;
+  if (IRREGULAR_PLURALS.has(lower)) return true;
+  // `compromise` sometimes tags a singular agent noun as plural ("supervisor").
+  // A count plural must carry an -s/-es surface form; irregulars are handled
+  // above and singular-looking plurals are excluded before this check.
+  return hasTag(term, 'Plural') && /(?:[^s]s|es)$/.test(lower);
 }
 
 function matchCase(sample: string, target: string): string {
@@ -295,13 +346,13 @@ function editDistance(a: string, b: string): number {
 }
 
 function splitPossessive(text: string): { base: string; suffix: string } {
-  const match = text.match(/^(.+?)(['’]s?)$/);
+  const match = text.match(/^(.+?)(['â€™]s?)$/);
   if (!match) return { base: text, suffix: '' };
   return { base: match[1], suffix: match[2] };
 }
 
 function possessiveForm(text: string): string {
-  const apostrophe = text.includes('’') ? '’' : "'";
+  const apostrophe = text.includes('â€™') ? 'â€™' : "'";
   if (/s$/i.test(text)) return `${text}${apostrophe}`;
   return `${text}${apostrophe}s`;
 }
@@ -327,44 +378,9 @@ function adverbForm(word: string): string | null {
   return `${word}ly`;
 }
 
-function conjugateVerb(word: string): Record<string, string> | null {
-  const result = nlp(word).verbs().conjugate() as Record<string, string>[];
-  if (!Array.isArray(result) || result.length === 0) return null;
-  return result[0] ?? null;
-}
-
-function verbNumber(term: Term): 'singular' | 'plural' | null {
-  const lower = term.normal;
-  if (lower === 'is' || lower === 'was' || lower === 'has' || lower === 'does') return 'singular';
-  if (lower === 'are' || lower === 'were' || lower === 'have' || lower === 'do') return 'plural';
-  if (lower === 'am') return null;
-  if (!hasTag(term, 'Verb') && !hasTag(term, 'Copula')) return null;
-  const conjugation = conjugateVerb(lower);
-  if (!conjugation) return null;
-  const base = (conjugation.Infinitive ?? '').toLowerCase();
-  const third = (conjugation.PresentTense ?? '').toLowerCase();
-  if (!base || !third) return null;
-  if (third === lower && base !== lower) return 'singular';
-  if (base === lower && third !== lower) return 'plural';
-  return null;
-}
-
-function targetVerb(term: Term, target: 'singular' | 'plural'): string | null {
-  const lower = term.normal;
-  const copula: Record<string, string> = {
-    is: 'are',
-    are: 'is',
-    was: 'were',
-    were: 'was',
-    has: 'have',
-    have: 'has',
-    does: 'do',
-    do: 'does',
-  };
-  if (copula[lower]) return copula[lower];
-  const conjugation = conjugateVerb(lower);
-  if (!conjugation) return null;
-  return target === 'plural' ? conjugation.Infinitive ?? null : conjugation.PresentTense ?? null;
+function verbAgreement(term: Term): { base: string; agreement: AgreementClass } | null {
+  if (!isVerbLike(term)) return null;
+  return presentVerbInfo(term.normal);
 }
 
 function findNearestNounLeft(terms: Term[], fromIndex: number): Term | null {
@@ -390,7 +406,14 @@ function isInsidePrepositionalPhrase(terms: Term[], nounIndex: number): boolean 
     const term = terms[index];
     if (/[.!?;:]/.test(term.post ?? '')) return false;
     if (hasTag(term, 'Preposition')) return true;
-    if (isLikelyFiniteVerb(term, terms, index)) return false;
+    if (isLikelyFiniteVerb(term, terms, index)) {
+      // A past participle used attributively ("the submitted research
+      // articles") is not a clause boundary; keep walking to the preposition.
+      const next = terms[index + 1];
+      const attributiveParticiple =
+        hasTag(term, 'PastTense') && next !== undefined && hasTag(next, 'Noun');
+      if (!attributiveParticiple) return false;
+    }
     if (RELATIVE_PRONOUNS.has(term.normal)) return false;
   }
   return false;
@@ -444,11 +467,27 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
           break;
         }
         // The verb being analysed belongs to the relative clause itself. Its
-        // subject is the antecedent immediately to the left of the pronoun,
-        // but a noun inside an "of" phrase is not a safe antecedent.
+        // subject is the antecedent to the left of the pronoun. An immediately
+        // adjacent noun is a safe antecedent even inside an "of" phrase
+        // ("the number of scholars who publishes"); a more distant noun inside
+        // a prepositional phrase is not ("the summary of the articles which").
         const antecedent = findNearestNounLeft(terms, index - 1);
         const antecedentIndex = antecedent ? terms.indexOf(antecedent) : -1;
-        if (!antecedent || isInsidePrepositionalPhrase(terms, antecedentIndex)) {
+        const separatedByComma =
+          /,/.test(antecedent?.post ?? '') ||
+          terms
+            .slice(Math.max(0, antecedentIndex + 1), index)
+            .some((term) => term.normal === ',' || /,/.test(term.post ?? ''));
+        const immediatelyAdjacent =
+          antecedentIndex >= 0 &&
+          !separatedByComma &&
+          terms
+            .slice(antecedentIndex + 1, index)
+            .every((term) => hasTag(term, 'Adjective') || hasTag(term, 'Determiner'));
+        if (
+          !antecedent ||
+          (!immediatelyAdjacent && isInsidePrepositionalPhrase(terms, antecedentIndex))
+        ) {
           return null;
         }
         nouns.length = 0;
@@ -475,8 +514,14 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
 
     // Nouns collected to the right of a preposition are the object of that
     // preposition, not the subject ("the musculatures of body builders grows").
-    // Discard them and keep walking to the real head.
-    if (hasTag(term, 'Preposition') && nouns.length > 0) {
+    // Discard them and keep walking to the real head. Wh-words and
+    // subordinators are sometimes mis-tagged as prepositions ("how I write");
+    // they introduce a clause and must not swallow its subject.
+    if (
+      hasTag(term, 'Preposition') &&
+      nouns.length > 0 &&
+      !SUBORDINATOR_LIKE.has(term.normal)
+    ) {
       nouns.length = 0;
       index--;
       steps++;
@@ -490,6 +535,16 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       if (nextWord && ['i', 'you', 'he', 'she', 'it', 'we', 'they', 'this', 'that', 'these', 'those'].includes(nextWord)) {
         break;
       }
+      // A sentence-initial "And her advice was ..." is not a coordination:
+      // there is no conjunct to the left of "and".
+      const left = terms[index - 1];
+      const leftIsConjunct =
+        left !== undefined &&
+        (isNounLike(left) ||
+          hasTag(left, 'Determiner') ||
+          hasTag(left, 'Adjective') ||
+          hasTag(left, 'Possessive'));
+      if (!leftIsConjunct) break;
       coordinated = true;
     }
     if (hasTag(term, 'Conjunction') && term.normal === 'or' && nouns.length > 0) {
@@ -533,7 +588,15 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       }
     }
 
-    if (isNounLike(term)) {
+    if (
+      isNounLike(term) &&
+      !(
+        hasTag(term, 'Possessive') &&
+        hasTag(term, 'Pronoun') &&
+        terms[index + 1] !== undefined &&
+        hasTag(terms[index + 1], 'Noun')
+      )
+    ) {
       nouns.push(term);
       start = Math.min(start, term.start);
       end = Math.max(end, term.end);
@@ -560,10 +623,15 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
   const headIndex = terms.indexOf(head);
 
   let number: SubjectInfo['number'];
+  let agreement: AgreementClass | 'unknown';
+  let person: GrammaticalPerson = 'third';
+
   if (coordinated) {
     number = 'plural';
+    agreement = 'non-third-singular';
   } else if (sawOr) {
     number = 'unknown';
+    agreement = 'unknown';
   } else if (hasTag(head, 'Gerund')) {
     // "They are holding" is a progressive verb, not a gerund subject.
     const beforeHead = terms[headIndex - 1]?.normal;
@@ -571,29 +639,54 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       return null;
     }
     number = 'singular';
+    agreement = 'third-singular';
   } else if (MASS_NOUN_PLURALS[head.normal]) {
     // The mass-noun rule will turn "musculatures" into the uncountable
     // "musculature", so agreement must follow the corrected form.
     number = 'singular';
+    agreement = 'third-singular';
   } else if (hasTag(head, 'Pronoun')) {
-    if (['they', 'we', 'you'].includes(head.normal)) number = 'plural';
-    else if (['he', 'she', 'it'].includes(head.normal)) number = 'singular';
-    else number = 'unknown';
-  } else if (isPluralTerm(head)) {
-    number = 'plural';
+    if (head.normal === 'i') {
+      number = 'singular';
+      person = 'first';
+      agreement = 'non-third-singular';
+    } else if (head.normal === 'you') {
+      number = 'singular';
+      person = 'second';
+      agreement = 'non-third-singular';
+    } else if (head.normal === 'we') {
+      number = 'plural';
+      person = 'first';
+      agreement = 'non-third-singular';
+    } else if (head.normal === 'they') {
+      number = 'plural';
+      agreement = 'non-third-singular';
+    } else if (['he', 'she', 'it', 'one'].includes(head.normal)) {
+      number = 'singular';
+      agreement = 'third-singular';
+    } else {
+      number = 'unknown';
+      agreement = 'unknown';
+    }
   } else if (
     SINGULAR_LOOKING_PLURALS.has(head.normal) ||
     head.normal === 'data' ||
     head.normal === 'media'
   ) {
     number = 'unknown';
+    agreement = 'unknown';
   } else if (isMassNoun(head.normal)) {
     number = 'singular';
+    agreement = 'third-singular';
+  } else if (isPluralTerm(head)) {
+    number = 'plural';
+    agreement = 'non-third-singular';
   } else {
     number = 'singular';
+    agreement = 'third-singular';
   }
 
-  return { number, head, start, end, coordinated };
+  return { number, agreement, person, head, start, end, coordinated };
 }
 
 function isMandativeContext(terms: Term[], verbIndex: number): boolean {
@@ -653,7 +746,7 @@ function addSpellingCandidates(text: string, sentences: Sentence[]): CorrectionC
   for (const sentence of sentences) {
     for (let i = 0; i < sentence.terms.length; i++) {
       const term = sentence.terms[i];
-      if (!/^[A-Za-z][A-Za-z'’]*$/.test(term.text)) continue;
+      if (!/^[A-Za-z][A-Za-z'â€™]*$/.test(term.text)) continue;
       const { base, suffix } = splitPossessive(term.text);
       if (base.length < 3) continue;
       if (isProperNounAllowlisted(base)) continue;
@@ -762,20 +855,24 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       }
 
       const subject = findSubject(sentence.terms, i);
-      if (!subject || subject.number === 'unknown') continue;
+      if (!subject || subject.agreement === 'unknown') continue;
 
-      const current = verbNumber(term);
+      const current = verbAgreement(term);
       if (!current) continue;
-      if (current === subject.number) continue;
+      if (current.agreement === subject.agreement) continue;
 
-      const target = targetVerb(term, subject.number);
+      let target = agreeVerb(current.base, subject.agreement, subject.person);
+      // Preserve the tense of the copula: "were" -> "was", not "is".
+      if (current.base === 'be' && (term.normal === 'was' || term.normal === 'were')) {
+        target = subject.agreement === 'third-singular' ? 'was' : 'were';
+      }
       if (!target) continue;
       const replacement = matchCase(term.text, target);
       if (replacement === term.text) continue;
 
       const ruleId = subject.coordinated
         ? 'BC-SVA-COORD-001'
-        : subject.number === 'plural'
+        : subject.agreement === 'non-third-singular'
         ? 'BC-SVA-PLURAL-001'
         : 'BC-SVA-SINGULAR-001';
 
@@ -786,7 +883,9 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
           replacement,
           0.98,
           'AGR',
-          `Subject "${subject.head.text}" is ${subject.number}; use "${target}" rather than "${term.text}".`
+          `Subject "${subject.head.text}" requires the ${
+            subject.agreement === 'third-singular' ? 'third-person singular' : 'base'
+          } form; use "${target}" rather than "${term.text}".`
         )
       );
     }
@@ -999,8 +1098,7 @@ function addParallelVerbCandidates(sentences: Sentence[]): CorrectionCandidate[]
         ) {
           break;
         }
-        const conjugation = conjugateVerb(verb.normal);
-        const replacement = conjugation?.Gerund;
+        const replacement = toGerund(verb.normal);
         if (!replacement) break;
         candidates.push(
           makeCandidate(
@@ -1047,7 +1145,7 @@ function addContractionCandidates(sentences: Sentence[]): CorrectionCandidate[] 
       }
       if (!isContraction) continue;
 
-      const apostrophe = term.text.includes('’') ? '’' : "'";
+      const apostrophe = term.text.includes('â€™') ? 'â€™' : "'";
       const replacement = matchCase(term.text, `it${apostrophe}s`);
       candidates.push(
         makeCandidate(
@@ -1091,6 +1189,866 @@ function addCollocationCandidates(text: string): CorrectionCandidate[] {
   return candidates;
 }
 
+function makeTextCandidate(
+  ruleId: string,
+  start: number,
+  end: number,
+  original: string,
+  replacement: string,
+  confidence: number,
+  category: string,
+  rationale: string,
+  provenance = 'IdiomOptima broad-coverage rule family'
+): CorrectionCandidate {
+  return {
+    ruleId,
+    start,
+    end,
+    original,
+    replacement,
+    confidence,
+    category,
+    rationale,
+    provenance,
+  };
+}
+
+function hasVerbReading(word: string): boolean {
+  if (!word || !/^[A-Za-z][A-Za-z-]*$/.test(word)) return false;
+  return nlp(word).verbs().length > 0;
+}
+
+function simplePast(base: string): string {
+  const lower = base.toLowerCase();
+  const irregular = IRREGULAR_VERBS[lower];
+  if (irregular) return irregular.past;
+  if (lower.endsWith('e')) return `${base}d`;
+  if (/[^aeiou]y$/.test(lower)) return `${base.slice(0, -1)}ied`;
+  if (/([b-df-hj-np-tv-z])\1$/.test(lower)) return `${base}ed`;
+  return `${base}ed`;
+}
+
+/** Infinitival "to" + gerund -> base verb ("have to expressing" -> "have to express"). */
+function addInfinitiveCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const TO_INFINITIVE =
+    /\b(have|has|had|need|needs|needed|ought|used|going|want|wants|wanted|hope|hopes|hoped|plan|plans|planned|decide|decides|decided|try|tries|tried|begin|begins|began|start|starts|started|agree|agrees|agreed|refuse|refuses|refused|promise|promises|promised|expect|expects|expected|intend|intends|intended|fail|fails|failed|manage|manages|managed|prepare|prepares|prepared|tend|tends|tended|seem|seems|seemed|appear|appears|appeared|happen|happens|happened|choose|chooses|chose|continue|continues|continued)\s+to\s+([a-z]+ing)\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = TO_INFINITIVE.exec(text)) !== null) {
+    // "be used to expressing" is correct (adjectival "used to" + gerund).
+    if (
+      match[1].toLowerCase() === 'used' &&
+      /\b(am|is|are|was|were|be|been|get|got|getting)\s+$/i.test(text.slice(0, match.index))
+    ) {
+      continue;
+    }
+    const base = baseFromGerund(match[2]);
+    if (!base) continue;
+    const replacement = `${match[1]} to ${base}`;
+    candidates.push(
+      makeTextCandidate(
+        'TNS-TO-INF-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'TNS',
+        `The infinitival "to" requires the base verb "${base}", not the gerund "${match[2]}".`
+      )
+    );
+  }
+  return candidates;
+}
+
+/** Prepositional "to" + base verb -> gerund ("look forward to meet" -> "meeting"). */
+function addPrepositionalToCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const PREPOSITIONAL_TO =
+    /\b(look(?:s|ed|ing)?\s+forward|object(?:s|ed|ing)?|prior|in\s+addition|dedicated|committed|accustomed|opposed|prone|thanks|according|owing|subject|contrary|with\s+a\s+view)\s+to\s+([a-z]+)\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = PREPOSITIONAL_TO.exec(text)) !== null) {
+    const verb = match[2].toLowerCase();
+    if (verb.endsWith('ing') || verb.length < 3) continue;
+    if (!hasVerbReading(verb)) continue;
+    const replacement = `${match[1]} to ${toGerund(verb)}`;
+    candidates.push(
+      makeTextCandidate(
+        'PREP-TO-GERUND-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'PREP',
+        `The "to" after "${match[1]}" is a preposition, so it takes the gerund "${toGerund(verb)}".`
+      )
+    );
+  }
+  return candidates;
+}
+
+/** Auxiliary + inflected main verb -> base verb ("do not supports" -> "do not support"). */
+function addAuxiliaryBaseCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const AUX_BASE =
+    /\b(do|does|did|don't|doesn't|didn't|can't|cannot|couldn't|won't|wouldn't|shouldn't|mustn't|needn't)\s+(not\s+)?([a-z]+)\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = AUX_BASE.exec(text)) !== null) {
+    const info = presentVerbInfo(match[3]);
+    if (!info || info.agreement !== 'third-singular') continue;
+    // "do results matter": the word after the auxiliary is a subject, not a verb.
+    if (!match[2]) {
+      const after = text.slice(match.index + match[0].length);
+      const nextWord = after.match(/^\s+([A-Za-z][A-Za-z-]*)/)?.[1];
+      if (nextWord && hasVerbReading(nextWord)) continue;
+    }
+    const replacement = `${match[1]} ${match[2] ?? ''}${info.base}`;
+    candidates.push(
+      makeTextCandidate(
+        'TNS-AUX-BASE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'TNS',
+        `The auxiliary "${match[1]}" requires the base verb "${info.base}", not "${match[3]}".`
+      )
+    );
+  }
+  return candidates;
+}
+
+/** Conditional mood and complement fixes. */
+function addConditionalCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+
+  // "If a researcher would have access" -> "If a researcher had access".
+  const WOULD_HAVE = /\bif\b[^,.;!?]{1,70}?\bwould\s+have\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = WOULD_HAVE.exec(text)) !== null) {
+    const replacement = match[0].replace(/\bwould\s+have$/i, 'had');
+    candidates.push(
+      makeTextCandidate(
+        'COND-IF-WOULD-HAVE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'COND',
+        'A hypothetical "if" clause uses the past simple ("had"), not "would have".'
+      )
+    );
+  }
+
+  // "If a researcher had access, the manuscript will ..." -> "would".
+  const IF_CLAUSE = /\bif\b([^,.;!?]{1,90}),\s*([^.;!?]{0,120})/gi;
+  while ((match = IF_CLAUSE.exec(text)) !== null) {
+    if (!/\b(had|were|could)\b/i.test(match[1])) continue;
+    if (!/\bwill\b/i.test(match[2])) continue;
+    const willOffset = match[0].search(/\bwill\b/i);
+    if (willOffset < 0) continue;
+    const start = match.index + willOffset;
+    candidates.push(
+      makeTextCandidate(
+        'COND-APODOSIS-WILL-001',
+        start,
+        start + 4,
+        match[0].slice(willOffset, willOffset + 4),
+        'would',
+        0.98,
+        'COND',
+        'A hypothetical condition takes "would" in the main clause, not "will".'
+      )
+    );
+  }
+
+  // "more likely accepted" -> "more likely to be accepted".
+  const LIKELY_PARTICIPLE =
+    /\b(likely|unlikely|able|unable)\s+([a-z]+(?:ed|en)|known|made|done|given|taken|seen|shown|found|written)\b/gi;
+  while ((match = LIKELY_PARTICIPLE.exec(text)) !== null) {
+    const replacement = `${match[1]} to be ${match[2]}`;
+    candidates.push(
+      makeTextCandidate(
+        'VAL-LIKELY-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `"${match[1]}" is followed by a passive infinitive: "${match[1]} to be ${match[2]}".`
+      )
+    );
+  }
+
+  return candidates;
+}
+
+/** Double negatives and negative concord. */
+function addNegationCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const NEGATIVE_WORD: Record<string, string> = {
+    never: 'ever',
+    no: 'any',
+    nothing: 'anything',
+    nobody: 'anybody',
+    none: 'any',
+    nowhere: 'anywhere',
+  };
+  const DOUBLE_NEG =
+    /\b(do|does|did|don't|doesn't|didn't|can't|cannot|couldn't|won't|wouldn't|shouldn't|haven't|hasn't|hadn't|isn't|aren't|wasn't|weren't)\s+(not\s+)?(never|no|nothing|nobody|none|nowhere)\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = DOUBLE_NEG.exec(text)) !== null) {
+    const positive = NEGATIVE_WORD[match[3].toLowerCase()];
+    if (!positive) continue;
+    const replacement = `${match[1]} ${match[2] ?? ''}${positive}`;
+    candidates.push(
+      makeTextCandidate(
+        'BC-DOUBLE-NEG-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `Two negatives cancel: use "${positive}" after the negated auxiliary.`
+      )
+    );
+  }
+
+  const AUX_POSITIVE: Record<string, string> = {
+    "can't": 'can',
+    cannot: 'can',
+    "couldn't": 'could',
+    "won't": 'will',
+    "wouldn't": 'would',
+    "shouldn't": 'should',
+    "doesn't": 'does',
+    "don't": 'do',
+    "didn't": 'did',
+  };
+  const HARD_NEG =
+    /\b(can't|cannot|couldn't|won't|wouldn't|shouldn't|doesn't|don't|didn't)\s+(hardly|scarcely|barely)\b/gi;
+  while ((match = HARD_NEG.exec(text)) !== null) {
+    const positive = AUX_POSITIVE[match[1].toLowerCase()];
+    if (!positive) continue;
+    const replacement = `${positive} ${match[2]}`;
+    candidates.push(
+      makeTextCandidate(
+        'BC-DOUBLE-NEG-002',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `"${match[1]} ... ${match[2]}" is a double negative; use "${positive} ${match[2]}".`
+      )
+    );
+  }
+
+  return candidates;
+}
+
+/** Verb valency / complement frames. */
+function addValencyCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
+
+  // "she said me to read" -> "she told me to read".
+  const SAID_OBJECT =
+    /\b(said|says|say)\s+(me|him|her|us|them)\b(?=\s+(?:to|that|whether)\b)/gi;
+  const SAY_TO_TELL: Record<string, string> = { said: 'told', says: 'tells', say: 'tell' };
+  while ((match = SAID_OBJECT.exec(text)) !== null) {
+    const replacement = `${SAY_TO_TELL[match[1].toLowerCase()]} ${match[2]}`;
+    candidates.push(
+      makeTextCandidate(
+        'VAL-SAY-TELL-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `"Say" cannot take a personal object directly; use "${replacement}".`
+      )
+    );
+  }
+
+  // "suggested me to repeat" -> "suggested that I repeat".
+  const SUGGEST_OBJECT =
+    /\b(suggest|suggests|suggested|recommend|recommends|recommended)\s+(me|him|her|us|them|you)\s+to\s+([a-z]+)\b/gi;
+  const OBJECT_SUBJECT: Record<string, string> = {
+    me: 'I',
+    him: 'he',
+    her: 'she',
+    us: 'we',
+    them: 'they',
+    you: 'you',
+  };
+  while ((match = SUGGEST_OBJECT.exec(text)) !== null) {
+    const replacement = `${match[1]} that ${OBJECT_SUBJECT[match[2].toLowerCase()]} ${match[3]}`;
+    candidates.push(
+      makeTextCandidate(
+        'VAL-SUGGEST-TO-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `"Suggest/recommend" take a "that" clause or a gerund, not an object + to-infinitive.`
+      )
+    );
+  }
+
+  // "asked me that whether" -> "asked me whether".
+  const ASK_THAT_WHETHER =
+    /\b(asked|asks|ask)\s+(me|him|her|us|them|you)\s+that\s+(whether|if)\b/gi;
+  while ((match = ASK_THAT_WHETHER.exec(text)) !== null) {
+    const replacement = `${match[1]} ${match[2]} ${match[3]}`;
+    candidates.push(
+      makeTextCandidate(
+        'VAL-ASK-WHETHER-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `Reported questions use "${match[3]}" directly, without "that".`
+      )
+    );
+  }
+
+  // "enjoys to read" -> "enjoys reading".
+  const GERUND_VERBS =
+    /\b(enjoy|enjoys|enjoyed|finish|finishes|finished|avoid|avoids|avoided|mind|minds|minded|practise|practises|practised|practice|practices|practiced|imagine|imagines|imagined)\s+to\s+([a-z]+)\b/gi;
+  while ((match = GERUND_VERBS.exec(text)) !== null) {
+    const verb = match[2].toLowerCase();
+    if (verb.endsWith('ing') || !hasVerbReading(verb)) continue;
+    const replacement = `${match[1]} ${toGerund(verb)}`;
+    candidates.push(
+      makeTextCandidate(
+        'VAL-GERUND-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `"${match[1]}" takes a gerund complement: "${toGerund(verb)}".`
+      )
+    );
+  }
+
+  return candidates;
+}
+
+/** Lexical preposition frames (adjective/verb -> preposition). */
+function addPrepositionFrameCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  for (const frame of PREPOSITION_FRAMES) {
+    const pattern = new RegExp(frame.pattern.source, frame.pattern.flags);
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(text)) !== null) {
+      const replacement = frame.replacement.replace(/\$(\d)/g, (_, group: string) => {
+        return match?.[Number(group)] ?? '';
+      });
+      if (!replacement || replacement === match[0]) continue;
+      candidates.push(
+        makeTextCandidate(
+          frame.id,
+          match.index,
+          match.index + match[0].length,
+          match[0],
+          replacement,
+          frame.confidence,
+          'PREP',
+          frame.rationale
+        )
+      );
+    }
+  }
+  return candidates;
+}
+
+const ARTICLE_VOWEL_EXCEPTIONS = [
+  'uni',
+  'use',
+  'usu',
+  'uti',
+  'ure',
+  'eu',
+  'ewe',
+  'one',
+  'once',
+  'ufo',
+  'uk',
+  'us',
+  'user',
+  'union',
+  'unit',
+  'univ',
+  'unique',
+  'uniform',
+  'unison',
+  'unanim',
+  'ubiq',
+  'uran',
+  'urinal',
+  'utility',
+  'utensil',
+  'euro',
+  'eulog',
+  'euphem',
+];
+
+const ARTICLE_SILENT_H = ['hour', 'honest', 'honor', 'honour', 'heir', 'herb'];
+
+function expectedIndefiniteArticle(word: string): 'a' | 'an' {
+  const lower = word.toLowerCase();
+  if (ARTICLE_SILENT_H.some((prefix) => lower.startsWith(prefix))) return 'an';
+  if (ARTICLE_VOWEL_EXCEPTIONS.some((prefix) => lower.startsWith(prefix))) return 'a';
+  return /^[aeiou]/.test(lower) ? 'an' : 'a';
+}
+
+/** Determiners, quantifiers, comparatives and articles. */
+function addDeterminerCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
+
+  // "little errors" -> "few errors"; "less errors" -> "fewer errors".
+  const LITTLE_PLURAL = /\b(little|less)\s+([a-z]+)\b/gi;
+  while ((match = LITTLE_PLURAL.exec(text)) !== null) {
+    if (!isCountPlural(match[2])) continue;
+    const replacement = `${match[1].toLowerCase() === 'less' ? 'fewer' : 'few'} ${match[2]}`;
+    candidates.push(
+      makeTextCandidate(
+        'DET-FEW-LITTLE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `"${match[2]}" is a count plural, so it takes "${replacement.split(' ')[0]}".`
+      )
+    );
+  }
+
+  // "There is several kinds" / "There was little errors" -> are / were.
+  const THERE_EXPLETIVE = /\bThere\s+(is|was)\s+(?:a\s+|an\s+|little\s+|much\s+)?([a-z]+)\b/gi;
+  const PLURAL_QUANTIFIERS = new Set([
+    'several', 'many', 'few', 'numerous', 'multiple', 'various', 'both',
+  ]);
+  while ((match = THERE_EXPLETIVE.exec(text)) !== null) {
+    if (!PLURAL_QUANTIFIERS.has(match[2].toLowerCase()) && !isCountPlural(match[2])) continue;
+    const replacement = match[1].toLowerCase() === 'was' ? 'were' : 'are';
+    // Target only the copula so this edit can coexist with the quantifier fix
+    // ("little errors" -> "few errors") in the same clause.
+    const copulaOffset = match[0].search(/\b(is|was)\b/i);
+    if (copulaOffset < 0) continue;
+    const start = match.index + copulaOffset;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-THERE-EXPL-001',
+        start,
+        start + match[1].length,
+        match[1],
+        replacement,
+        0.98,
+        'AGR',
+        `The expletive "there" agrees with the plural complement "${match[2]}".`
+      )
+    );
+  }
+
+  // Double comparative / superlative: "more better", "most biggest".
+  const COMPARATIVES =
+    'better|worse|bigger|smaller|higher|lower|faster|slower|easier|harder|greater|less|fewer|older|younger|longer|shorter|stronger|weaker|larger|simpler|richer|poorer|earlier|later|closer|further|farther';
+  const SUPERLATIVES =
+    'best|worst|biggest|smallest|highest|lowest|fastest|slowest|easiest|hardest|greatest|oldest|youngest|longest|shortest|strongest|weakest|largest|simplest|richest|poorest|earliest|latest|closest|furthest|farthest';
+  const DOUBLE_COMPARATIVE = new RegExp(
+    `\\b(more|most)\\s+(${COMPARATIVES}|${SUPERLATIVES})\\b`,
+    'gi'
+  );
+  while ((match = DOUBLE_COMPARATIVE.exec(text)) !== null) {
+    // "more" + comparative is always wrong; "most" + comparative/superlative is wrong.
+    candidates.push(
+      makeTextCandidate(
+        'DET-DOUBLE-COMP-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        match[2],
+        0.99,
+        'AGR',
+        `"${match[2]}" is already ${match[1].toLowerCase() === 'most' ? 'superlative' : 'comparative'}; remove "${match[1]}".`
+      )
+    );
+  }
+
+  // "less accurate then it claims" -> "than".
+  const THEN_THAN =
+    /\b(more|less|fewer|better|worse|other|rather|greater|smaller|larger|higher|lower|older|younger|faster|slower|longer|shorter|stronger|weaker|richer|poorer|earlier|later|closer|further|farther)\b([^.;!?,]{0,30}?)\bthen\b/gi;
+  while ((match = THEN_THAN.exec(text)) !== null) {
+    if (/\band\b/i.test(match[2])) continue;
+    const thenOffset = match[0].search(/\bthen\b/i);
+    if (thenOffset < 0) continue;
+    const start = match.index + thenOffset;
+    candidates.push(
+      makeTextCandidate(
+        'DET-THAN-001',
+        start,
+        start + 4,
+        match[0].slice(thenOffset, thenOffset + 4),
+        'than',
+        0.98,
+        'AGR',
+        'A comparison uses "than", not the time adverb "then".'
+      )
+    );
+  }
+
+  // "as quicker as" -> "as quickly as" (as ... as takes the positive form).
+  const AS_COMPARATIVE =
+    /\bas\s+(quicker|faster|slower|better|worse|easier|harder|stronger|weaker|higher|lower|longer|shorter|older|younger|earlier|later|closer|farther|further)\s+as\b/gi;
+  const POSITIVE_FORM: Record<string, string> = {
+    quicker: 'quickly',
+    faster: 'fast',
+    slower: 'slowly',
+    better: 'well',
+    worse: 'badly',
+    easier: 'easily',
+    harder: 'hard',
+    stronger: 'strongly',
+    weaker: 'weakly',
+    higher: 'high',
+    lower: 'low',
+    longer: 'long',
+    shorter: 'short',
+    older: 'old',
+    younger: 'young',
+    earlier: 'early',
+    later: 'late',
+    closer: 'close',
+    farther: 'far',
+    further: 'far',
+  };
+  while ((match = AS_COMPARATIVE.exec(text)) !== null) {
+    const positive = POSITIVE_FORM[match[1].toLowerCase()];
+    if (!positive) continue;
+    const replacement = `as ${positive} as`;
+    candidates.push(
+      makeTextCandidate(
+        'DET-AS-COMPARATIVE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `The "as ... as" construction takes the positive form "${positive}", not the comparative "${match[1]}".`
+      )
+    );
+  }
+
+  // Indefinite article by sound: "a editor" -> "an editor".
+  const INDEFINITE = /\b(a|an)\s+([A-Za-z][A-Za-z-]*)/g;
+  while ((match = INDEFINITE.exec(text)) !== null) {
+    const word = match[2];
+    // Skip acronyms, numbers and hyphenated technical compounds.
+    if (/[A-Z].*[A-Z]/.test(word) || /\d/.test(word) || word.includes('-')) continue;
+    const expected = expectedIndefiniteArticle(word);
+    const current = match[1].toLowerCase();
+    if (expected === current) continue;
+    const replacement =
+      match[1] === 'A' ? (expected === 'an' ? 'An' : 'A')
+      : match[1] === 'AN' ? (expected === 'an' ? 'AN' : 'A')
+      : expected;
+    candidates.push(
+      makeTextCandidate(
+        'ART-A-AN-001',
+        match.index,
+        match.index + match[1].length,
+        match[1],
+        replacement,
+        0.98,
+        'ART',
+        `"${word}" begins with a ${expected === 'an' ? 'vowel sound' : 'consonant sound'}, so use "${replacement}".`
+      )
+    );
+  }
+
+  return candidates;
+}
+
+/** Pronoun case, relative pronoun selection and collective-noun pronouns. */
+function addPronounAndRelativeCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
+
+  // "Whom do you think wrote ..." -> "Who" (subject of the embedded clause).
+  const WHOM_SUBJECT =
+    /\bWhom\b(?=\s+(?:do|does|did)\s+(?:you|we|they|he|she)\s+(?:think|believe|say|suppose|imagine)\b)/gi;
+  while ((match = WHOM_SUBJECT.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'AGR-PRON-CASE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        'Who',
+        0.95,
+        'AGR',
+        '"Who" is the subject of the embedded verb ("wrote"), so the subjective case is required.'
+      )
+    );
+  }
+
+  // Non-person antecedent + "who" -> "which/that".
+  const THING_ANTECEDENTS =
+    'revelation|committee|study|research|report|book|theory|approach|method|result|finding|idea|concept|process|system|group|team|company|organization|government|data|evidence|argument|conclusion|problem|issue|factor|reason|effect|change|development|analysis|experiment|project|policy|decision|institution|university|department';
+  const THING_WHO = new RegExp(
+    `\\b(${THING_ANTECEDENTS})\\b(\\s*,\\s*|\\s+)who\\b`,
+    'gi'
+  );
+  while ((match = THING_WHO.exec(text)) !== null) {
+    const relative = match[2].includes(',') ? 'which' : 'that';
+    candidates.push(
+      makeTextCandidate(
+        'REL-PRON-THING-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]}${match[2]}${relative}`,
+        0.9,
+        'SYN',
+        `"${match[1]}" is not a person; the relative pronoun should be "${relative}".`
+      )
+    );
+  }
+
+  // Collective noun + plural pronoun -> singular.
+  const COLLECTIVE =
+    /\b(committee|team|group|company|organization|government|agency|board|panel|jury|family|staff|audience|majority|minority)\b([^.;!?]{0,80}?)\b(their|they|them)\b/gi;
+  const SINGULAR_PRONOUN: Record<string, string> = { their: 'its', they: 'it', them: 'it' };
+  while ((match = COLLECTIVE.exec(text)) !== null) {
+    const replacement = SINGULAR_PRONOUN[match[3].toLowerCase()];
+    if (!replacement) continue;
+    const pronounOffset = match[0].toLowerCase().lastIndexOf(match[3].toLowerCase());
+    if (pronounOffset < 0) continue;
+    const start = match.index + pronounOffset;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-COLLECTIVE-PRON-001',
+        start,
+        start + match[3].length,
+        match[3],
+        replacement,
+        0.88,
+        'AGR',
+        `The collective noun "${match[1]}" is singular in this clause; use "${replacement}".`
+      )
+    );
+  }
+
+  return candidates;
+}
+
+/** Possessive marking for irregular plurals and person + object compounds. */
+function addPossessiveFamilyCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
+
+  const IRREGULAR_POSSESSIVE = /\b(childrens|mens|womens)\b/gi;
+  while ((match = IRREGULAR_POSSESSIVE.exec(text)) !== null) {
+    const replacement = match[1].replace(/s$/i, "'s");
+    candidates.push(
+      makeTextCandidate(
+        'WORD-POSS-IRREGULAR-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.99,
+        'WORD',
+        `"${match[1]}" needs a possessive apostrophe: "${replacement}".`
+      )
+    );
+  }
+
+  const IN_LAW_POSSESSIVE =
+    /\b((?:sister|brother|mother|father|son|daughter)s?-in-law)\s+(desk|book|books|office|car|house|home|room|name|report|paper|computer|phone|key|bag|coat|opinion|idea|work)\b/gi;
+  while ((match = IN_LAW_POSSESSIVE.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'WORD-POSS-COMPOUND-002',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]}'s ${match[2]}`,
+        0.98,
+        'WORD',
+        `"${match[1]} ${match[2]}" is a possessive compound: "${match[1]}'s ${match[2]}".`
+      )
+    );
+  }
+
+  const PERSON_OBJECT =
+    /\b(teacher|student|doctor|author|writer|editor|researcher|scientist|manager|employee|parent|child|friend|colleague|driver|player|artist|actor|nurse|engineer|lawyer|farmer|worker|reader|user|member|patient|guest|host|customer|volunteer)\s+(desk|book|books|office|car|house|home|room|name|report|paper|computer|phone|key|bag|coat|opinion|idea|work)\b/gi;
+  while ((match = PERSON_OBJECT.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'WORD-POSS-COMPOUND-002',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]}'s ${match[2]}`,
+        0.98,
+        'WORD',
+        `"${match[1]} ${match[2]}" is a possessive compound: "${match[1]}'s ${match[2]}".`
+      )
+    );
+  }
+
+  return candidates;
+}
+
+/** Sentence-structure families: fragments, comma splices, parallelism, dangling modifiers. */
+function addStructureCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
+
+  // "The reason ... is because" -> "is that".
+  const REASON_BECAUSE =
+    /\b(reason|explanation)\b([^.;!?]{0,50}?)\bis because\b/gi;
+  while ((match = REASON_BECAUSE.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'SYN-REASON-BECAUSE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]}${match[2]}is that`,
+        0.98,
+        'SYN',
+        '"The reason ... is that", not "is because".'
+      )
+    );
+  }
+
+  // Comma splice: finite clause + comma + pronoun + finite verb.
+  const COMMA_SPLICE =
+    /,\s*(it|he|she|they|we|I|this|that|these|those)\s+(is|was|were|are|has|have|had|took|takes|makes|made|began|begins|works|worked|seems|seemed|remains|remained|shows|showed|gives|gave|became|becomes)\b/g;
+  while ((match = COMMA_SPLICE.exec(text)) !== null) {
+    const commaOffset = match[0].indexOf(',');
+    if (commaOffset < 0) continue;
+    const start = match.index + commaOffset;
+    candidates.push(
+      makeTextCandidate(
+        'SYN-COMMA-SPLICE-001',
+        start,
+        start + 1,
+        ',',
+        ';',
+        0.9,
+        'PUN',
+        'Two independent clauses joined by a comma need a semicolon (or a conjunction).'
+      )
+    );
+  }
+
+  // Fragment after a full stop: ". Which surprised everyone."
+  const FRAGMENT =
+    /([.!?])\s+(Which|Who|That|Because|Although|While|When|If|Unless|Since|After|Before|Though)\b([^.!?]{2,60})\./g;
+  while ((match = FRAGMENT.exec(text)) !== null) {
+    const marker = match[1];
+    const word = match[2];
+    const replacement = `${
+      marker === '.' ? ',' : marker
+    } ${word.charAt(0).toLowerCase()}${word.slice(1)}${match[3]}.`;
+    candidates.push(
+      makeTextCandidate(
+        'SYN-FRAGMENT-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.9,
+        'SYN',
+        'A subordinate clause cannot stand alone; attach it to the preceding sentence.'
+      )
+    );
+  }
+
+  // "He is not only X but also Y" -> "He not only is X but also Y".
+  const NOT_ONLY = /\b(is|are|was|were)\s+not only\b/gi;
+  while ((match = NOT_ONLY.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'SYN-PARALLEL-NOT-ONLY-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `not only ${match[1]}`,
+        0.9,
+        'SYN',
+        'Keep the two "not only ... but also" members in the same grammatical form.'
+      )
+    );
+  }
+
+  // "to read ..., to answer ..., and then they should write" -> "and then write".
+  const LIST_PARALLEL =
+    /\band then\s+(they|we|he|she|I|you)\s+(?:should|will|would|can|could|must|may|might)\s+([a-z]+)\b/gi;
+  while ((match = LIST_PARALLEL.exec(text)) !== null) {
+    const before = text.slice(Math.max(0, match.index - 240), match.index);
+    if (!/,?\s*to\s+[a-z]+[^.]{0,100},\s*to\s+[a-z]+/i.test(before)) continue;
+    candidates.push(
+      makeTextCandidate(
+        'SYN-PARALLEL-LIST-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `and then ${match[2]}`,
+        0.88,
+        'SYN',
+        'The coordinated list item should match the preceding "to + verb" form.'
+      )
+    );
+  }
+
+  // Dangling gerund opener + inanimate matrix subject + first-person cue.
+  const DANGLE =
+    /(^|[.!?]\s+)([A-Z][a-z]+ing)\b([^,]{0,60}),\s*((?:the|a|an|this|that|these|those)\s+[a-z]+[^.;!?]{0,60})\./g;
+  while ((match = DANGLE.exec(text)) !== null) {
+    if (!/\b(me|my|mine|I)\b/.test(match[4])) continue;
+    const base = baseFromGerund(match[2]);
+    if (!base) continue;
+    const replacement = `${match[1]}When I ${simplePast(base)}${match[3]}, ${match[4]}.`;
+    candidates.push(
+      makeTextCandidate(
+        'SYN-DANG-GERUND-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.85,
+        'SYN',
+        `The introductory gerund "${match[2]}" needs the agent as the matrix subject; rewrite with an explicit agent.`
+      )
+    );
+  }
+
+  return candidates;
+}
+
+
 function dedupeAndFilter(
   candidates: CorrectionCandidate[],
   protectedSpans: ProtectedSpan[]
@@ -1127,6 +2085,18 @@ export function analyzeBroadCoverage(
     ...addParallelVerbCandidates(sentences),
     ...addContractionCandidates(sentences),
     ...addCollocationCandidates(text),
+    ...addInfinitiveCandidates(text),
+    ...addPrepositionalToCandidates(text),
+    ...addAuxiliaryBaseCandidates(text),
+    ...addConditionalCandidates(text),
+    ...addNegationCandidates(text),
+    ...addValencyCandidates(text),
+    ...addPrepositionFrameCandidates(text),
+    ...addDeterminerCandidates(text),
+    ...addPronounAndRelativeCandidates(text),
+    ...addPossessiveFamilyCandidates(text),
+    ...addStructureCandidates(text),
   ];
   return dedupeAndFilter(candidates, protectedSpans);
 }
+
