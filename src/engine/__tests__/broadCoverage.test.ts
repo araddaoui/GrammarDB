@@ -296,15 +296,17 @@ test('sentence-structure families', () => {
   assert.deepEqual(replacements('The study was long, it took three years.', 'SYN-COMMA-SPLICE-001'), [
     ',->;',
   ]);
-  assert.deepEqual(replacements('It rained. Which surprised everyone.', 'SYN-FRAGMENT-001'), [
+  assert.deepEqual(replacements('It rained. Which surprised everyone.', 'SYN-FRAGMENT-REL-001'), [
     '. Which surprised everyone.->, which surprised everyone.',
   ]);
+  assert.deepEqual(replacements('Really? Which surprised everyone.', 'SYN-FRAGMENT-REL-001'), []);
+  assert.deepEqual(replacements('It rained. Which surprised everyone.', 'SYN-FRAGMENT-001'), []);
   assert.deepEqual(
     replacements(
       'The participants were asked to read the text, to answer the questions, and then they should write a summary.',
       'SYN-PARALLEL-LIST-001'
     ),
-    ['and then they should write->and then write']
+    ['and then they should write->and then to write']
   );
   assert.deepEqual(
     replacements('He is not only a skilled linguist but also teaches.', 'SYN-PARALLEL-NOT-ONLY-001'),
@@ -354,8 +356,92 @@ test('phase 1 families leave ambiguous homographs and idioms alone', () => {
   }
 });
 
-test('"little" before a count plural is only a low-confidence suggestion', () => {
-  const [candidate] = candidatesFor('There was little errors.', 'DET-FEW-LITTLE-001');
+test('"little" before a count plural is only a low-confidence suggestion outside the expletive', () => {
+  const [candidate] = candidatesFor('They have little errors.', 'DET-FEW-LITTLE-001');
   assert.ok(candidate);
   assert.ok(candidate.confidence < 0.95);
+});
+
+test('kind-of relative clauses agree with the quantified head', () => {
+  assert.deepEqual(
+    replacements('There are several kinds of error that appears again.', 'AGR-REL-KIND-001'),
+    ['kinds of error that appears->kinds of error that appear']
+  );
+  assert.deepEqual(
+    replacements('There are several kinds of error that is common.', 'AGR-REL-KIND-001'),
+    ['kinds of error that is->kinds of error that are']
+  );
+  assert.deepEqual(
+    replacements('There are several kinds of error that was common.', 'AGR-REL-KIND-001'),
+    ['kinds of error that was->kinds of error that were']
+  );
+  assert.deepEqual(
+    replacements('There is a kind of error that appears again.', 'AGR-REL-KIND-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('There is a kind of error that appear again.', 'AGR-REL-KIND-001'),
+    ['kind of error that appear->kind of error that appears']
+  );
+  assert.deepEqual(
+    replacements('There is a kind of error that are common.', 'AGR-REL-KIND-001'),
+    ['kind of error that are->kind of error that is']
+  );
+  assert.deepEqual(
+    replacements('There is a kind of error that were common.', 'AGR-REL-KIND-001'),
+    ['kind of error that were->kind of error that was']
+  );
+});
+
+test('mid-sentence capitalization is lowered after a comma + coordinator', () => {
+  assert.deepEqual(
+    replacements('There were errors, but The number was small.', 'PUN-CAP-MID-001'),
+    ['The->the']
+  );
+  assert.deepEqual(
+    replacements('There were errors, but the number was small.', 'PUN-CAP-MID-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('There were errors, but The Beatles were popular.', 'PUN-CAP-MID-001'),
+    []
+  );
+});
+
+test('institutional antecedents take which, without touching people', () => {
+  assert.deepEqual(
+    replacements('The committee, who met on Tuesday, has decided.', 'REL-PRON-COLLECTIVE-001'),
+    ['committee, who->committee, which']
+  );
+  assert.deepEqual(
+    replacements('The author, who met on Tuesday, has decided.', 'REL-PRON-COLLECTIVE-001'),
+    []
+  );
+});
+
+test('comma splices are not declared for introductory phrases or parentheticals', () => {
+  assert.deepEqual(
+    replacements('First, they must master the field, and second, they have to express it.', 'SYN-COMMA-SPLICE-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('The theory, it is argued, was long.', 'SYN-COMMA-SPLICE-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('When the rain stopped, it began.', 'SYN-COMMA-SPLICE-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('After the war, it began.', 'SYN-COMMA-SPLICE-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('In the morning, it began.', 'SYN-COMMA-SPLICE-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('The study was long, it took three years.', 'SYN-COMMA-SPLICE-001'),
+    [',->;']
+  );
 });

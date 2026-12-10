@@ -632,6 +632,11 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
   } else if (sawOr) {
     number = 'unknown';
     agreement = 'unknown';
+  } else if (hasTag(head, 'ProperNoun')) {
+    // Proper-name number is lexical: "The Beatles were", "The Smiths were".
+    // Never force a proper noun into singular agreement from its surface form.
+    number = 'unknown';
+    agreement = 'unknown';
   } else if (hasTag(head, 'Gerund')) {
     // "They are holding" is a progressive verb, not a gerund subject.
     const beforeHead = terms[headIndex - 1]?.normal;
@@ -1669,6 +1674,7 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
       const before = text.slice(Math.max(0, match.index - 24), match.index);
       if (!/\b(?:is|was|are|were|has|have|had|there)\s+$/i.test(before)) continue;
     }
+    const expletive = isLittle && /\bthere\s+(?:is|was)\s+$/i.test(text.slice(Math.max(0, match.index - 24), match.index));
     const replacement = `${isLittle ? 'few' : 'fewer'} ${match[2]}`;
     candidates.push(
       makeTextCandidate(
@@ -1677,7 +1683,7 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
         match.index + match[0].length,
         match[0],
         replacement,
-        isLittle ? 0.72 : 0.98,
+        isLittle ? (expletive ? 0.98 : 0.72) : 0.98,
         'AGR',
         `"${match[2]}" is a count plural, so it takes "${replacement.split(' ')[0]}".`
       )
@@ -1847,16 +1853,18 @@ function addPronounAndRelativeCandidates(text: string): CorrectionCandidate[] {
         match.index + match[0].length,
         match[0],
         'Who',
-        0.95,
+        0.98,
         'AGR',
         '"Who" is the subject of the embedded verb ("wrote"), so the subjective case is required.'
       )
     );
   }
 
-  // Non-person antecedent + "who" -> "which/that".
+  // Non-person antecedent + "who" -> "which/that". Collective/institutional
+  // nouns are handled separately below: British English often treats them as
+  // people ("the committee, who met ..."), so those changes stay suggestions.
   const THING_ANTECEDENTS =
-    'revelation|committee|study|research|report|book|theory|approach|method|result|finding|idea|concept|process|system|group|team|company|organization|government|data|evidence|argument|conclusion|problem|issue|factor|reason|effect|change|development|analysis|experiment|project|policy|decision|institution|university|department';
+    'revelation|study|research|report|book|theory|approach|method|result|finding|idea|concept|process|system|data|evidence|argument|conclusion|problem|issue|factor|reason|effect|change|development|analysis|experiment|project|policy|decision|institution|university|department|article|paper|document|model';
   const THING_WHO = new RegExp(
     `\\b(${THING_ANTECEDENTS})\\b(\\s*,\\s*|\\s+)who\\b`,
     'gi'
@@ -1870,20 +1878,42 @@ function addPronounAndRelativeCandidates(text: string): CorrectionCandidate[] {
         match.index + match[0].length,
         match[0],
         `${match[1]}${match[2]}${relative}`,
-        0.9,
+        0.98,
         'SYN',
         `"${match[1]}" is not a person; the relative pronoun should be "${relative}".`
       )
     );
   }
 
-  // Collective noun + plural pronoun -> singular.
+  const COLLECTIVE_ANTECEDENTS =
+    'committee|team|group|company|organization|government|agency|board|panel|jury|family|staff|audience|majority|minority';
+  const COLLECTIVE_WHO = new RegExp(
+    `\\b(${COLLECTIVE_ANTECEDENTS})\\b(\\s*,\\s*|\\s+)who\\b`,
+    'gi'
+  );
+  while ((match = COLLECTIVE_WHO.exec(text)) !== null) {
+    const relative = match[2].includes(',') ? 'which' : 'that';
+    candidates.push(
+      makeTextCandidate(
+        'REL-PRON-COLLECTIVE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]}${match[2]}${relative}`,
+        0.90,
+        'SYN',
+        `"${match[1]}" is an institution; "which" is the usual relative pronoun (British usage may allow "who").`
+      )
+    );
+  }
+
+  // Collective noun + plural possessive -> singular. Only the possessive is
+  // changed: subject "they" after a collective usually refers to its members
+  // and is standard in British English.
   const COLLECTIVE =
-    /\b(committee|team|group|company|organization|government|agency|board|panel|jury|family|staff|audience|majority|minority)\b([^.;!?]{0,80}?)\b(their|they|them)\b/gi;
-  const SINGULAR_PRONOUN: Record<string, string> = { their: 'its', they: 'it', them: 'it' };
+    /\b(committee|team|group|company|organization|government|agency|board|panel|jury|family|staff|audience|majority|minority)\b([^.;!?]{0,80}?)\b(their)\b/gi;
   while ((match = COLLECTIVE.exec(text)) !== null) {
-    const replacement = SINGULAR_PRONOUN[match[3].toLowerCase()];
-    if (!replacement) continue;
+    const replacement = 'its';
     const pronounOffset = match[0].toLowerCase().lastIndexOf(match[3].toLowerCase());
     if (pronounOffset < 0) continue;
     const start = match.index + pronounOffset;
@@ -1986,12 +2016,37 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     );
   }
 
-  // Comma splice: finite clause + comma + pronoun + finite verb.
+  // Comma splice: finite clause + comma + pronoun + finite verb. Only when the
+  // clause before the comma is substantial (not an introductory "and second,")
+  // and the clause runs to the sentence end without another comma (not a
+  // parenthetical such as "The theory, it is argued, was ...").
   const COMMA_SPLICE =
     /,\s*(it|he|she|they|we|I|this|that|these|those)\s+(is|was|were|are|has|have|had|took|takes|makes|made|began|begins|works|worked|seems|seemed|remains|remained|shows|showed|gives|gave|became|becomes)\b/g;
+  const DISCOURSE_MARKERS = new Set([
+    'first', 'second', 'third', 'finally', 'however', 'therefore', 'moreover',
+    'meanwhile', 'next', 'then', 'also', 'thus', 'hence', 'instead',
+  ]);
+  const SUBORDINATE_OPENERS = new Set([
+    'when', 'whenever', 'after', 'before', 'while', 'if', 'unless', 'although',
+    'though', 'because', 'since', 'as', 'until', 'once', 'whereas', 'whether',
+    'that', 'who', 'whom', 'whose', 'which', 'where', 'wherever',
+    'in', 'on', 'at', 'by', 'for', 'with', 'without', 'during', 'from', 'to',
+    'into', 'onto', 'over', 'under', 'about', 'despite', 'through',
+    'throughout', 'across', 'among', 'between', 'within', 'upon',
+    'given', 'considering', 'regarding', 'concerning', 'according', 'based',
+    'compared',
+  ]);
   while ((match = COMMA_SPLICE.exec(text)) !== null) {
     const commaOffset = match[0].indexOf(',');
     if (commaOffset < 0) continue;
+    const prefix = text.slice(0, match.index);
+    const segment = (prefix.split(/[,.;:!?]/).pop() ?? '').trim();
+    const words = segment ? segment.split(/\s+/).filter(Boolean) : [];
+    if (words.length < 3) continue;
+    if (DISCOURSE_MARKERS.has(words[words.length - 1].toLowerCase())) continue;
+    if (SUBORDINATE_OPENERS.has(words[0].toLowerCase())) continue;
+    const tail = text.slice(match.index + match[0].length).match(/^[^.;!?]*/)?.[0] ?? '';
+    if (tail.includes(',')) continue;
     const start = match.index + commaOffset;
     candidates.push(
       makeTextCandidate(
@@ -2000,16 +2055,38 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
         start + 1,
         ',',
         ';',
-        0.9,
+        0.98,
         'PUN',
         'Two independent clauses joined by a comma need a semicolon (or a conjunction).'
       )
     );
   }
 
-  // Fragment after a full stop: ". Which surprised everyone."
+  // Relative-pronoun fragment after a full stop: ". Which surprised everyone."
+  // A non-restrictive "which" clause is safe to attach mechanically. Only a
+  // full stop is attachable with a comma; "?" and "!" would need a rewrite.
+  const RELATIVE_FRAGMENT = /\.\s+(Which|Whose)\b([^.!?]{2,60})\./g;
+  while ((match = RELATIVE_FRAGMENT.exec(text)) !== null) {
+    const word = match[1];
+    const replacement = `, ${word.charAt(0).toLowerCase()}${word.slice(1)}${match[2]}.`;
+    candidates.push(
+      makeTextCandidate(
+        'SYN-FRAGMENT-REL-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        'A relative clause cannot stand alone; attach it to the preceding sentence.'
+      )
+    );
+  }
+
+  // Adverbial fragments are attached only as suggestions: the correct
+  // connective depends on the intended relation.
   const FRAGMENT =
-    /([.!?])\s+(Which|Who|That|Because|Although|While|When|If|Unless|Since|After|Before|Though)\b([^.!?]{2,60})\./g;
+    /([.!?])\s+(Who|Whom|That|Because|Although|While|When|If|Unless|Since|After|Before|Though)\b([^.!?]{2,60})\./g;
   while ((match = FRAGMENT.exec(text)) !== null) {
     const marker = match[1];
     const word = match[2];
@@ -2023,7 +2100,7 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
         match.index + match[0].length,
         match[0],
         replacement,
-        0.9,
+        0.85,
         'SYN',
         'A subordinate clause cannot stand alone; attach it to the preceding sentence.'
       )
@@ -2040,14 +2117,14 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
         match.index + match[0].length,
         match[0],
         `not only ${match[1]}`,
-        0.9,
+        0.98,
         'SYN',
         'Keep the two "not only ... but also" members in the same grammatical form.'
       )
     );
   }
 
-  // "to read ..., to answer ..., and then they should write" -> "and then write".
+  // "to read ..., to answer ..., and then they should write" -> "and then to write".
   const LIST_PARALLEL =
     /\band then\s+(they|we|he|she|I|you)\s+(?:should|will|would|can|could|must|may|might)\s+([a-z]+)\b/gi;
   while ((match = LIST_PARALLEL.exec(text)) !== null) {
@@ -2059,8 +2136,8 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
         match.index,
         match.index + match[0].length,
         match[0],
-        `and then ${match[2]}`,
-        0.88,
+        `and then to ${match[2]}`,
+        0.98,
         'SYN',
         'The coordinated list item should match the preceding "to + verb" form.'
       )
@@ -2082,7 +2159,7 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
         match.index + match[0].length,
         match[0],
         replacement,
-        0.85,
+        0.98,
         'SYN',
         `The introductory gerund "${match[2]}" needs the agent as the matrix subject; rewrite with an explicit agent.`
       )
@@ -2092,6 +2169,98 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
   return candidates;
 }
 
+
+/**
+ * Relative-clause agreement with a quantified "kind of" head:
+ * "several kinds of error that appears" -> "that appear". The relative pronoun
+ * modifies the plural head ("kinds"), not the singular noun inside the "of"
+ * phrase. Singular heads are handled symmetrically.
+ */
+function addKindRelativeAgreementCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const PLURAL_KINDS =
+    /\b(kinds|types|forms|sorts|categories|classes|varieties)\s+of\s+[a-z][a-z-]*\s+(that|which)\s+([a-z]+)\b/gi;
+  const SINGULAR_KINDS =
+    /\b(kind|type|form|sort|category|class|variety)\s+of\s+[a-z][a-z-]*\s+(that|which)\s+([a-z]+)\b/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = PLURAL_KINDS.exec(text)) !== null) {
+    const surface = match[3].toLowerCase();
+    const info = presentVerbInfo(surface);
+    if (!info || info.agreement !== 'third-singular') continue;
+    // Preserve the tense of the copula and use a real plural form, not "be".
+    const target = surface === 'was' ? 'were' : surface === 'is' ? 'are' : info.base;
+    const replacement = `${match[0].slice(0, -match[3].length)}${target}`;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-REL-KIND-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `The relative pronoun modifies the plural head "${match[1]}", so the verb should be "${target}".`
+      )
+    );
+  }
+
+  while ((match = SINGULAR_KINDS.exec(text)) !== null) {
+    const surface = match[3].toLowerCase();
+    const info = presentVerbInfo(surface);
+    if (!info || info.agreement === 'third-singular') continue;
+    const target =
+      surface === 'were' ? 'was' : surface === 'are' ? 'is' : agreeVerb(info.base, 'third-singular');
+    if (!target) continue;
+    const replacement = `${match[0].slice(0, -match[3].length)}${target}`;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-REL-KIND-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `The relative pronoun modifies the singular head "${match[1]}", so the verb should be "${target}".`
+      )
+    );
+  }
+
+  return candidates;
+}
+
+/**
+ * A capitalized common word after a comma + coordinator inside a sentence is a
+ * capitalization slip: "..., but The number ..." -> "..., but the number ...".
+ * Proper nouns are skipped by requiring a lowercase word after the determiner.
+ */
+function addMidSentenceCapitalizationCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const MID_CAP =
+    /,\s+(and|but|or|so|yet)\s+(The|A|An|This|That|These|Those|It|They|We|He|She|There)\b(?=\s+[a-z])/g;
+  let match: RegExpExecArray | null;
+  while ((match = MID_CAP.exec(text)) !== null) {
+    const word = match[2];
+    const offset = match[0].lastIndexOf(word);
+    if (offset < 0) continue;
+    const start = match.index + offset;
+    const replacement = `${word.charAt(0).toLowerCase()}${word.slice(1)}`;
+    candidates.push(
+      makeTextCandidate(
+        'PUN-CAP-MID-001',
+        start,
+        start + word.length,
+        word,
+        replacement,
+        0.99,
+        'PUN',
+        `"${word}" begins a new clause inside the sentence, so it should not be capitalized.`
+      )
+    );
+  }
+  return candidates;
+}
 
 function dedupeAndFilter(
   candidates: CorrectionCandidate[],
@@ -2140,6 +2309,8 @@ export function analyzeBroadCoverage(
     ...addPronounAndRelativeCandidates(text),
     ...addPossessiveFamilyCandidates(text),
     ...addStructureCandidates(text),
+    ...addKindRelativeAgreementCandidates(text),
+    ...addMidSentenceCapitalizationCandidates(text),
   ];
   return dedupeAndFilter(candidates, protectedSpans);
 }

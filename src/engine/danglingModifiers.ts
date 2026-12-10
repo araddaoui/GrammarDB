@@ -955,6 +955,16 @@ export function analyzeDanglingModifiers(fullText: string): CorrectionCandidate[
       continue;
     }
 
+    // If the matrix clause names a passive agent ("... were analysed by me"),
+    // that agent is the antecedent of the introductory participle. The generic
+    // discourse inference below would contradict it, so decline to rewrite.
+    if (
+      matrixInfo.isPassiveMatrix &&
+      /\bby\s+(?:me|us|you|him|her|them|my|our|the\s+[A-Za-z][A-Za-z-]*)\b/i.test(afterComma)
+    ) {
+      continue;
+    }
+
     const introStart = contentStartOffset;
     const introEnd = contentStartOffset + introRaw.length;
     const preserveCap = /^[A-Z]/.test(introTrimmed);

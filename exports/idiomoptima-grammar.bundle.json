@@ -6516,24 +6516,28 @@
       "ART-A-AN-001",
       "AGR-PRON-CASE-001",
       "REL-PRON-THING-001",
+      "REL-PRON-COLLECTIVE-001",
       "AGR-COLLECTIVE-PRON-001",
       "WORD-POSS-IRREGULAR-001",
       "WORD-POSS-COMPOUND-002",
       "SYN-REASON-BECAUSE-001",
       "SYN-COMMA-SPLICE-001",
       "SYN-FRAGMENT-001",
+      "SYN-FRAGMENT-REL-001",
       "SYN-PARALLEL-NOT-ONLY-001",
       "SYN-PARALLEL-LIST-001",
-      "SYN-DANG-GERUND-001"
+      "SYN-DANG-GERUND-001",
+      "AGR-REL-KIND-001",
+      "PUN-CAP-MID-001"
     ],
     "counts": {
-      "total": 258,
+      "total": 262,
       "exported": 157,
-      "excluded": 101
+      "excluded": 105
     }
   },
   "manifest": {
-    "checksum": "f13a826f",
+    "checksum": "5d58cbb5",
     "algorithm": "fnv1a32"
   }
 }

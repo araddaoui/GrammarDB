@@ -9760,7 +9760,7 @@
       "tier": "tier2-syntax",
       "status": "experimental",
       "riskLevel": "high",
-      "priority": 80,
+      "priority": 90,
       "description": "Use who as the subject of an embedded clause.",
       "match": {
         "type": "morphosyntactic_pattern",
@@ -9769,10 +9769,10 @@
       "replacement": {
         "type": "analyser_rule"
       },
-      "confidence": 0.95,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
-      "action": "suggest",
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "morphology"
@@ -9802,8 +9802,50 @@
       "tier": "tier2-syntax",
       "status": "experimental",
       "riskLevel": "high",
-      "priority": 80,
+      "priority": 90,
       "description": "Use which/that for a non-person antecedent.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "relative_pronoun_selection"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It was a revelation who changed me.",
+            "expected": "It was a revelation that changed me."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It was the author who changed me.",
+            "expected": "It was the author who changed me."
+          }
+        ]
+      }
+    },
+    {
+      "id": "REL-PRON-COLLECTIVE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 80,
+      "description": "Suggest which/that for an institutional antecedent.",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "relative_pronoun_selection"
@@ -9826,14 +9868,14 @@
       "examples": {
         "positive": [
           {
-            "input": "It was a revelation who changed me.",
-            "expected": "It was a revelation that changed me."
+            "input": "The committee, who met on Tuesday, has decided.",
+            "expected": "The committee, which met on Tuesday, has decided."
           }
         ],
         "negative": [
           {
-            "input": "It was the author who changed me.",
-            "expected": "It was the author who changed me."
+            "input": "The author, who met on Tuesday, has decided.",
+            "expected": "The author, who met on Tuesday, has decided."
           }
         ]
       }
@@ -10012,7 +10054,7 @@
       "tier": "tier2-syntax",
       "status": "experimental",
       "riskLevel": "high",
-      "priority": 80,
+      "priority": 90,
       "description": "Replace a comma splice with a semicolon.",
       "match": {
         "type": "morphosyntactic_pattern",
@@ -10021,10 +10063,10 @@
       "replacement": {
         "type": "analyser_rule"
       },
-      "confidence": 0.9,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
-      "action": "suggest",
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "morphology"
@@ -10063,10 +10105,52 @@
       "replacement": {
         "type": "analyser_rule"
       },
-      "confidence": 0.9,
+      "confidence": 0.85,
       "autoApply": false,
       "enabled": true,
       "action": "suggest",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It rained. Because the sky was dark.",
+            "expected": "It rained, because the sky was dark."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It rained, which surprised everyone.",
+            "expected": "It rained, which surprised everyone."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-FRAGMENT-REL-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Attach a relative-pronoun fragment to the preceding sentence.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "sentence_boundary"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "morphology"
@@ -10096,7 +10180,7 @@
       "tier": "tier2-syntax",
       "status": "experimental",
       "riskLevel": "high",
-      "priority": 80,
+      "priority": 90,
       "description": "Keep the two \"not only ... but also\" members in the same form.",
       "match": {
         "type": "morphosyntactic_pattern",
@@ -10105,10 +10189,10 @@
       "replacement": {
         "type": "analyser_rule"
       },
-      "confidence": 0.9,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
-      "action": "suggest",
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "morphology"
@@ -10138,7 +10222,7 @@
       "tier": "tier2-syntax",
       "status": "experimental",
       "riskLevel": "high",
-      "priority": 80,
+      "priority": 90,
       "description": "Keep a coordinated to-verb list parallel.",
       "match": {
         "type": "morphosyntactic_pattern",
@@ -10147,10 +10231,10 @@
       "replacement": {
         "type": "analyser_rule"
       },
-      "confidence": 0.88,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
-      "action": "suggest",
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "morphology"
@@ -10163,7 +10247,7 @@
         "positive": [
           {
             "input": "to read the text, to answer the questions, and then they should write a summary",
-            "expected": "to read the text, to answer the questions, and then write a summary"
+            "expected": "to read the text, to answer the questions, and then to write a summary"
           }
         ],
         "negative": [
@@ -10180,7 +10264,7 @@
       "tier": "tier2-syntax",
       "status": "experimental",
       "riskLevel": "high",
-      "priority": 80,
+      "priority": 90,
       "description": "Resolve a dangling gerund opener with an explicit agent.",
       "match": {
         "type": "morphosyntactic_pattern",
@@ -10189,10 +10273,10 @@
       "replacement": {
         "type": "analyser_rule"
       },
-      "confidence": 0.85,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
-      "action": "suggest",
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "morphology"
@@ -10212,6 +10296,90 @@
           {
             "input": "Walking through the corridor, I missed the lecture.",
             "expected": "Walking through the corridor, I missed the lecture."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-REL-KIND-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Agree a relative clause with a quantified \"kind of\" head.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "relative_clause_agreement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "There are several kinds of error that appears.",
+            "expected": "There are several kinds of error that appear."
+          }
+        ],
+        "negative": [
+          {
+            "input": "There is a kind of error that appears.",
+            "expected": "There is a kind of error that appears."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUN-CAP-MID-001",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Lowercase a common word capitalized after a comma + coordinator.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "mid_sentence_capitalization"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "There were errors, but The number was small.",
+            "expected": "There were errors, but the number was small."
+          }
+        ],
+        "negative": [
+          {
+            "input": "There were errors, but the number was small.",
+            "expected": "There were errors, but the number was small."
           }
         ]
       }
