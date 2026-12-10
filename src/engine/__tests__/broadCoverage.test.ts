@@ -419,6 +419,31 @@ test('institutional antecedents take which, without touching people', () => {
   );
 });
 
+test('kind-relative agreement owns the verb inside "kind of X that"', () => {
+  // The general SVA rule must not re-analyse "error" and reverse the kind fix.
+  assert.deepEqual(
+    replacements('There are several kinds of error that appears again.', 'BC-SVA-SINGULAR-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('There are several kinds of error that appears again.', 'AGR-REL-KIND-001'),
+    ['kinds of error that appears->kinds of error that appear']
+  );
+});
+
+test('human collectives stay dialect-neutral suggestions', () => {
+  const who = candidatesFor('The family, who met on Tuesday, has decided.', 'REL-PRON-COLLECTIVE-001');
+  assert.deepEqual(
+    who.map((c) => [c.replacement, c.confidence]),
+    [['family, which', 0.9]]
+  );
+  const their = candidatesFor('The family has not yet reached their decision.', 'AGR-COLLECTIVE-PRON-001');
+  assert.deepEqual(
+    their.map((c) => [c.replacement, c.confidence]),
+    [['its', 0.88]]
+  );
+});
+
 test('comma splices are not declared for introductory phrases or parentheticals', () => {
   assert.deepEqual(
     replacements('First, they must master the field, and second, they have to express it.', 'SYN-COMMA-SPLICE-001'),

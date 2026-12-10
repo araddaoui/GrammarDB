@@ -124,7 +124,10 @@ export const IdiomOptimaWorkbench: React.FC = () => {
 
   const [engineMode, setEngineMode] = useState<EngineMode>('autoApply');
   const [enableL1, setEnableL1] = useState(true);
-  const [skipQuotes, setSkipQuotes] = useState(false);
+  // Restraint-first default: quoted language is protected unless the user
+  // explicitly opts out. Passing `skipDirectQuotes: false` used to disable
+  // quote protection and let rules rewrite quoted text.
+  const [protectQuotes, setProtectQuotes] = useState(true);
   const [outputViewMode, setOutputViewMode] = useState<'clean' | 'diff'>('diff');
   const [copied, setCopied] = useState(false);
 
@@ -196,10 +199,10 @@ export const IdiomOptimaWorkbench: React.FC = () => {
     () => ({
       mode: engineMode,
       enableL1Support: enableL1,
-      skipDirectQuotes: skipQuotes,
+      protectQuotes,
       maxPasses: 3,
     }),
-    [engineMode, enableL1, skipQuotes]
+    [engineMode, enableL1, protectQuotes]
   );
 
   const [result, setResult] = useState<EngineResult>(() => engine.process(inputText, config));
@@ -1219,8 +1222,8 @@ export const IdiomOptimaWorkbench: React.FC = () => {
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={skipQuotes}
-                    onChange={(e) => setSkipQuotes(e.target.checked)}
+                    checked={protectQuotes}
+                    onChange={(e) => setProtectQuotes(e.target.checked)}
                     className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                   />
                   <span>Protect Direct Quotes</span>

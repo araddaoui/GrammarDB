@@ -268,6 +268,58 @@ function isPluralTerm(term: Term): boolean {
   return hasTag(term, 'Plural') && /(?:[^s]s|es)$/.test(lower);
 }
 
+const KIND_OF_HEADS = new Set([
+  'kind', 'kinds',
+  'type', 'types',
+  'form', 'forms',
+  'sort', 'sorts',
+  'category', 'categories',
+  'class', 'classes',
+  'variety', 'varieties',
+]);
+
+/**
+ * Collectives whose members are people. British English commonly uses a
+ * plural verb/pronoun with these ("the family have their..."), so they stay
+ * dialect-neutral suggestions rather than deterministic US-style rewrites.
+ */
+const HUMAN_COLLECTIVES = new Set([
+  'family', 'staff', 'audience', 'team', 'group', 'majority', 'minority',
+  'public', 'crowd', 'crew', 'faculty', 'generation',
+]);
+
+/**
+ * Institutional collectives take "which/its" deterministically under the
+ * engine's neutral/US default. Human collectives are handled separately.
+ */
+const INSTITUTIONAL_COLLECTIVES = new Set([
+  'committee', 'board', 'panel', 'jury', 'agency', 'company', 'organization',
+  'government', 'department', 'university', 'institution', 'council',
+  'commission', 'authority', 'bureau', 'court', 'senate', 'parliament',
+]);
+
+/**
+ * True when the antecedent is the noun inside a quantified "kind of" phrase:
+ * "kinds of error that appears". The relative clause's agreement is owned by
+ * AGR-REL-KIND-001; the general subject-verb rule must not re-analyse the
+ * inner noun and reverse it on a later pass.
+ */
+function isKindOfQuantifiedAntecedent(terms: Term[], antecedentIndex: number): boolean {
+  if (antecedentIndex < 2) return false;
+  let index = antecedentIndex - 1;
+  while (
+    index >= 0 &&
+    (hasTag(terms[index], 'Adjective') ||
+      hasTag(terms[index], 'Determiner') ||
+      hasTag(terms[index], 'Possessive'))
+  ) {
+    index--;
+  }
+  if (terms[index]?.normal !== 'of') return false;
+  const head = terms[index - 1];
+  return head !== undefined && KIND_OF_HEADS.has(head.normal);
+}
+
 function matchCase(sample: string, target: string): string {
   if (!target) return target;
   if (/^[A-Z]/.test(sample)) {
@@ -861,6 +913,16 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
 
       const subject = findSubject(sentence.terms, i);
       if (!subject || subject.agreement === 'unknown') continue;
+      if (isKindOfQuantifiedAntecedent(sentence.terms, sentence.terms.indexOf(subject.head))) continue;
+      // British English allows "the family/team ... their ... have". Do not
+      // impose singular agreement when the clause already uses a plural
+      // pronoun for a human collective.
+      if (
+        HUMAN_COLLECTIVES.has(subject.head.normal) &&
+        /\b(their|they|them)\b/i.test(sentence.text)
+      ) {
+        continue;
+      }
 
       const current = verbAgreement(term);
       if (!current) continue;
@@ -1885,13 +1947,13 @@ function addPronounAndRelativeCandidates(text: string): CorrectionCandidate[] {
     );
   }
 
-  const COLLECTIVE_ANTECEDENTS =
-    'committee|team|group|company|organization|government|agency|board|panel|jury|family|staff|audience|majority|minority';
+  const COLLECTIVE_ANTECEDENTS = [...INSTITUTIONAL_COLLECTIVES, ...HUMAN_COLLECTIVES].join('|');
   const COLLECTIVE_WHO = new RegExp(
     `\\b(${COLLECTIVE_ANTECEDENTS})\\b(\\s*,\\s*|\\s+)who\\b`,
     'gi'
   );
   while ((match = COLLECTIVE_WHO.exec(text)) !== null) {
+    const institutional = INSTITUTIONAL_COLLECTIVES.has(match[1].toLowerCase());
     const relative = match[2].includes(',') ? 'which' : 'that';
     candidates.push(
       makeTextCandidate(
@@ -1900,19 +1962,25 @@ function addPronounAndRelativeCandidates(text: string): CorrectionCandidate[] {
         match.index + match[0].length,
         match[0],
         `${match[1]}${match[2]}${relative}`,
-        0.90,
+        institutional ? 0.98 : 0.90,
         'SYN',
-        `"${match[1]}" is an institution; "which" is the usual relative pronoun (British usage may allow "who").`
+        institutional
+          ? `"${match[1]}" is an institution; the relative pronoun should be "${relative}".`
+          : `"${match[1]}" is a collective noun; "${relative}" is the neutral form (British usage often allows "who").`
       )
     );
   }
 
   // Collective noun + plural possessive -> singular. Only the possessive is
   // changed: subject "they" after a collective usually refers to its members
-  // and is standard in British English.
-  const COLLECTIVE =
-    /\b(committee|team|group|company|organization|government|agency|board|panel|jury|family|staff|audience|majority|minority)\b([^.;!?]{0,80}?)\b(their)\b/gi;
+  // and is standard in British English. Institutional collectives auto-apply
+  // under the neutral/US default; human collectives stay suggestions.
+  const COLLECTIVE = new RegExp(
+    `\\b(${COLLECTIVE_ANTECEDENTS})\\b([^.;!?]{0,80}?)\\b(their)\\b`,
+    'gi'
+  );
   while ((match = COLLECTIVE.exec(text)) !== null) {
+    const institutional = INSTITUTIONAL_COLLECTIVES.has(match[1].toLowerCase());
     const replacement = 'its';
     const pronounOffset = match[0].toLowerCase().lastIndexOf(match[3].toLowerCase());
     if (pronounOffset < 0) continue;
@@ -1924,9 +1992,11 @@ function addPronounAndRelativeCandidates(text: string): CorrectionCandidate[] {
         start + match[3].length,
         match[3],
         replacement,
-        0.88,
+        institutional ? 0.98 : 0.88,
         'AGR',
-        `The collective noun "${match[1]}" is singular in this clause; use "${replacement}".`
+        institutional
+          ? `The institutional collective "${match[1]}" is singular in this clause; use "${replacement}".`
+          : `The collective noun "${match[1]}" can take "${replacement}" in US/neutral usage; British usage often allows "their".`
       )
     );
   }

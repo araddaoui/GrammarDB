@@ -9844,8 +9844,8 @@
       "tier": "tier2-syntax",
       "status": "experimental",
       "riskLevel": "high",
-      "priority": 80,
-      "description": "Suggest which/that for an institutional antecedent.",
+      "priority": 90,
+      "description": "Use which/that for an institutional antecedent.",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "relative_pronoun_selection"
@@ -9853,10 +9853,10 @@
       "replacement": {
         "type": "analyser_rule"
       },
-      "confidence": 0.9,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
-      "action": "suggest",
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "morphology"
@@ -9886,8 +9886,8 @@
       "tier": "tier2-syntax",
       "status": "experimental",
       "riskLevel": "high",
-      "priority": 80,
-      "description": "Use a singular pronoun for a collective noun.",
+      "priority": 90,
+      "description": "Use a singular pronoun for an institutional collective noun.",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "collective_noun_agreement"
@@ -9895,10 +9895,10 @@
       "replacement": {
         "type": "analyser_rule"
       },
-      "confidence": 0.88,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
-      "action": "suggest",
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "morphology"
