@@ -133,6 +133,25 @@ test('distributive each is singular', () => {
     auto('Each of them have their own reasons.'),
     'Each of them has its own reasons.'
   );
+  assert.equal(
+    auto('The manuscript comprises five separate sections, each of them have its own problems.'),
+    'The manuscript comprises five separate sections, each of them has its own problems.'
+  );
+  assert.equal(
+    auto('Each of the participants have completed the survey.'),
+    'Each of the participants has completed the survey.'
+  );
+});
+
+test('plural partitives are left untouched', () => {
+  assert.equal(
+    auto('All of the participants have completed the survey.'),
+    'All of the participants have completed the survey.'
+  );
+  assert.equal(
+    auto('A number of participants have completed the survey.'),
+    'A number of participants have completed the survey.'
+  );
 });
 
 test('a modal does not stack with able to', () => {

@@ -310,6 +310,27 @@ const INSTITUTIONAL_COLLECTIVES = new Set([
 ]);
 
 /**
+ * Partitive quantifiers ("each/every/either/neither of ...") take singular
+ * agreement; plural partitives ("all/some/many of ...") depend on the noun
+ * inside the "of" phrase, so they are left untouched.
+ */
+const PARTITIVE_SINGULAR_QUANTIFIERS = new Set([
+  'each', 'every', 'either', 'neither', 'one',
+]);
+const PARTITIVE_PLURAL_QUANTIFIERS = new Set([
+  'all', 'some', 'many', 'most', 'both', 'several', 'few', 'any', 'none',
+]);
+
+/**
+ * "A number/variety/majority of [plural]" is notional plural even though the
+ * head noun is singular. The general agreement analyser must not force a
+ * singular verb here; dedicated quantifier rules own the is/was cases.
+ */
+const NOTIONAL_PLURAL_HEADS = new Set([
+  'number', 'variety', 'majority', 'range', 'proportion', 'lot', 'couple',
+]);
+
+/**
  * True when the antecedent is the noun inside a quantified "kind of" phrase:
  * "kinds of error that appears". The relative clause's agreement is owned by
  * AGR-REL-KIND-001; the general subject-verb rule must not re-analyse the
@@ -502,6 +523,7 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
   let coordinated = false;
   let sawOr = false;
   let sawFiniteVerb = false;
+  let partitiveQuantifier: Term | null = null;
   let start = terms[verbIndex]?.start ?? 0;
   let end = terms[verbIndex]?.end ?? 0;
   let steps = 0;
@@ -596,6 +618,32 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       nouns.length > 0 &&
       !SUBORDINATOR_LIKE.has(term.normal)
     ) {
+      // "each of them", "neither of the students": the quantifier before "of"
+      // is the subject head, not the noun or pronoun after it. Treat it as a
+      // partitive so agreement follows the quantifier instead of reaching into
+      // the previous clause.
+      if (term.normal === 'of') {
+        const quantifier = terms[index - 1];
+        const quantifierWord = quantifier?.normal;
+        // "a number of participants have": notional plural, leave it alone.
+        if (
+          quantifierWord &&
+          NOTIONAL_PLURAL_HEADS.has(quantifierWord) &&
+          ['a', 'an'].includes(terms[index - 2]?.normal ?? '')
+        ) {
+          return null;
+        }
+        if (
+          quantifierWord &&
+          (PARTITIVE_SINGULAR_QUANTIFIERS.has(quantifierWord) ||
+            PARTITIVE_PLURAL_QUANTIFIERS.has(quantifierWord))
+        ) {
+          partitiveQuantifier = quantifier;
+          start = Math.min(start, quantifier.start);
+          end = Math.max(end, quantifier.end);
+          break;
+        }
+      }
       nouns.length = 0;
       index--;
       steps++;
@@ -695,6 +743,23 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
 
     index--;
     steps++;
+  }
+
+  if (partitiveQuantifier) {
+    if (PARTITIVE_SINGULAR_QUANTIFIERS.has(partitiveQuantifier.normal)) {
+      return {
+        number: 'singular',
+        agreement: 'third-singular',
+        person: 'third',
+        head: partitiveQuantifier,
+        start,
+        end,
+        coordinated: false,
+      };
+    }
+    // Plural partitives ("all of the data", "most of the work") depend on the
+    // noun inside the of-phrase; decline to guess rather than force agreement.
+    return null;
   }
 
   if (nouns.length === 0) return null;
