@@ -6489,6 +6489,22 @@
       "BC-PARALLEL-001",
       "BC-CONTRACTION-ITS-001",
       "BC-COLLOC-001",
+      "ART-MASS-001",
+      "VAL-INFINITIVE-PAST-001",
+      "BC-PREP-CAPABLE-GERUND-001",
+      "BC-MODAL-ABLE-001",
+      "AGR-EACH-OF-PRON-001",
+      "AGR-EACH-OF-PRON-002",
+      "BC-COLLOC-IN-HASTE-001",
+      "REL-THAT-NONRESTRICTIVE-001",
+      "AGR-PRON-SUBJECT-COORD-001",
+      "AGR-PRON-SUBJECT-COORD-002",
+      "SPELL-PRINCIPLE-001",
+      "SPELL-THEIR-001",
+      "SPELL-LOOSE-001",
+      "BC-ADV-MANNER-001",
+      "AGR-NEITHER-NOR-001",
+      "AGR-COLLECTIVE-VERB-001",
       "TNS-TO-INF-001",
       "PREP-TO-GERUND-001",
       "TNS-AUX-BASE-001",
@@ -6531,13 +6547,13 @@
       "PUN-CAP-MID-001"
     ],
     "counts": {
-      "total": 262,
+      "total": 278,
       "exported": 157,
-      "excluded": 105
+      "excluded": 121
     }
   },
   "manifest": {
-    "checksum": "5d58cbb5",
+    "checksum": "cc8ccde2",
     "algorithm": "fnv1a32"
   }
 }

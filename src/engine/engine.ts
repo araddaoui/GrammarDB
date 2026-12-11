@@ -208,6 +208,18 @@ export class IdiomOptimaEngine {
               replacementStr = replacementStr.charAt(0).toUpperCase() + replacementStr.slice(1);
             }
 
+            // Preserve a lowercase initial when the match itself was lowercase and
+            // mid-sentence. Phrase-level rewrites (e.g. "if they will" -> "If they")
+            // must not capitalise a word that was not sentence-initial. The pronoun
+            // "I" (and contractions) is the one exception.
+            if (
+              /^[a-z]/.test(original) &&
+              /^[A-Z]/.test(replacementStr) &&
+              !/^I(?:['\u2019]|\s|$)/.test(replacementStr)
+            ) {
+              replacementStr = replacementStr.charAt(0).toLowerCase() + replacementStr.slice(1);
+            }
+
             // Avoid zero-change matches
             if (original === replacementStr) continue;
 

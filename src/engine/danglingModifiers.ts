@@ -667,7 +667,7 @@ function lowercaseInitialIfNotProper(np: string): string {
   // Preserve "I" or acronyms or proper names like "Dr. Smith"
   if (/^(I\b|[A-Z]{2,}|Dr\.|Mr\.|Ms\.|Mrs\.|Prof\.)/.test(trimmed)) return trimmed;
   // Lowercase leading determiners or common nouns
-  if (/^(The|A|An|This|That|These|Those|All|Some|Many|Several|Each|Every|Our|Their|His|Her|Its|My|Your|No|Both|Few)\b/.test(trimmed)) {
+  if (/^(The|A|An|This|That|These|Those|All|Some|Many|Several|Each|Every|Our|Their|His|Her|Its|My|Your|No|Both|Few|She|He|They|We|You|It)\b/.test(trimmed)) {
     return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
   }
   return trimmed;

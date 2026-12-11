@@ -8705,6 +8705,617 @@
       }
     },
     {
+      "id": "ART-MASS-001",
+      "category": "ART",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 94,
+      "description": "Delete the indefinite article before an uncountable noun (\"a software\" -> \"software\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "article_mass_noun"
+      },
+      "replacement": {
+        "type": "article_deletion"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "mass_noun_lexicon"
+      ],
+      "guards": [],
+      "provenance": "Uncountable nouns reject the indefinite article.",
+      "examples": {
+        "positive": [
+          {
+            "input": "They installed a software on the machine.",
+            "expected": "They installed software on the machine."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They installed software on the machine.",
+            "expected": "They installed software on the machine."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-INFINITIVE-PAST-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 93,
+      "description": "Use the base form after the infinitive marker \"to\" (\"asked to wrote\" -> \"asked to write\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "infinitive_verb_form"
+      },
+      "replacement": {
+        "type": "base_verb_form"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "morphology"
+      ],
+      "guards": [],
+      "provenance": "The infinitive marker selects the base form.",
+      "examples": {
+        "positive": [
+          {
+            "input": "She asked to wrote the summary.",
+            "expected": "She asked to write the summary."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She asked to write the summary.",
+            "expected": "She asked to write the summary."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-PREP-CAPABLE-GERUND-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 93,
+      "description": "Use a gerund after \"capable of\" (\"capable of handle\" -> \"capable of handling\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adjective_preposition_gerund"
+      },
+      "replacement": {
+        "type": "gerund_form"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [],
+      "provenance": "\"Capable of\" selects a gerund complement.",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is capable of handle large samples.",
+            "expected": "She is capable of handling large samples."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is capable of handling large samples.",
+            "expected": "She is capable of handling large samples."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-MODAL-ABLE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Remove the stacked \"able to\" after a modal (\"can able to solve\" -> \"can solve\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "modal_stacking"
+      },
+      "replacement": {
+        "type": "modal_base_verb"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "A modal cannot co-occur with \"able to\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "They can able to finish the task.",
+            "expected": "They can finish the task."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They are able to finish the task.",
+            "expected": "They are able to finish the task."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-EACH-OF-PRON-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 93,
+      "description": "Agree the verb with singular \"each of them/us/you\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "distributive_agreement"
+      },
+      "replacement": {
+        "type": "verb_number_agreement"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "Distributive \"each\" heads a singular verb.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Each of them have their own reasons.",
+            "expected": "Each of them has their own reasons."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Each of them has a reason.",
+            "expected": "Each of them has a reason."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-EACH-OF-PRON-002",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Use singular \"its\" for the possessive of \"each of them/us/you\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "distributive_possessive"
+      },
+      "replacement": {
+        "type": "possessive_pronoun"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "Distributive \"each\" is singular, so the possessive is \"its\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "Each of them has their own reasons.",
+            "expected": "Each of them has its own reasons."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Each of them has its own reasons.",
+            "expected": "Each of them has its own reasons."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-COLLOC-IN-HASTE-001",
+      "category": "COLLOC",
+      "tier": "tier1-local",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 93,
+      "description": "Use \"in haste\" without an article.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "fixed_phrase"
+      },
+      "replacement": {
+        "type": "literal",
+        "target": "in haste"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [],
+      "guards": [],
+      "provenance": "Fixed adverbial phrase: \"in haste\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "The decision was made in a haste.",
+            "expected": "The decision was made in haste."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The decision was made in haste.",
+            "expected": "The decision was made in haste."
+          }
+        ]
+      }
+    },
+    {
+      "id": "REL-THAT-NONRESTRICTIVE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Use \"which\" for a nonrestrictive relative clause after a comma.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "nonrestrictive_relative"
+      },
+      "replacement": {
+        "type": "relative_pronoun_which"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "Nonrestrictive relative clauses take \"which\", not \"that\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "The manuscript, that was written in 2020, was accepted.",
+            "expected": "The manuscript, which was written in 2020, was accepted."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The manuscript that was written in 2020 was accepted.",
+            "expected": "The manuscript that was written in 2020 was accepted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-PRON-SUBJECT-COORD-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Use subject pronouns in coordinated subjects (\"Me and my colleague\" -> \"My colleague and I\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pronoun_case_coordination"
+      },
+      "replacement": {
+        "type": "subject_pronoun_reorder"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "A coordinated subject takes subject-case pronouns.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Me and my colleague submitted the report.",
+            "expected": "My colleague and I submitted the report."
+          }
+        ],
+        "negative": [
+          {
+            "input": "My colleague and I submitted the report.",
+            "expected": "My colleague and I submitted the report."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-PRON-SUBJECT-COORD-002",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Use subject pronouns in coordinated subjects with a name.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pronoun_case_coordination_name"
+      },
+      "replacement": {
+        "type": "subject_pronoun_reorder"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "A coordinated subject takes subject-case pronouns.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Me and Sarah wrote the report.",
+            "expected": "Sarah and I wrote the report."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Sarah and I wrote the report.",
+            "expected": "Sarah and I wrote the report."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SPELL-PRINCIPLE-001",
+      "category": "SPELL",
+      "tier": "tier1-local",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 94,
+      "description": "Use \"principle\" in fixed abstract phrases (\"principal of least effort\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "confusable_principle"
+      },
+      "replacement": {
+        "type": "confusable",
+        "target": "principle"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [],
+      "guards": [],
+      "provenance": "Confusable: \"principle\" is an abstract rule; \"principal\" is chief or a sum.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The design follows the principal of least effort.",
+            "expected": "The design follows the principle of least effort."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The principal of the school spoke.",
+            "expected": "The principal of the school spoke."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SPELL-THEIR-001",
+      "category": "SPELL",
+      "tier": "tier1-local",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Use possessive \"their\" before an uncountable noun (\"they're equipment\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "homophone_possessive"
+      },
+      "replacement": {
+        "type": "possessive_pronoun"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "mass_noun_lexicon"
+      ],
+      "guards": [],
+      "provenance": "Homophone: \"their\" is the possessive determiner.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The students forgot they're equipment at home.",
+            "expected": "The students forgot their equipment at home."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They're working on the report.",
+            "expected": "They're working on the report."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SPELL-LOOSE-001",
+      "category": "SPELL",
+      "tier": "tier1-local",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 94,
+      "description": "Use the adjective \"loose\" after a copula (\"was lose\" -> \"was loose\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "homophone_adjective"
+      },
+      "replacement": {
+        "type": "confusable",
+        "target": "loose"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "Confusable: \"loose\" is the adjective; \"lose\" is the verb.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The screw was lose after the repair.",
+            "expected": "The screw was loose after the repair."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Do not lose the key.",
+            "expected": "Do not lose the key."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-ADV-MANNER-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Use an adverb after a manner verb (\"revise more careful\" -> \"revise more carefully\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "manner_adverb"
+      },
+      "replacement": {
+        "type": "adverb_form"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [],
+      "provenance": "Manner verbs are modified by adverbs, not adjectives.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Please revise more careful before submission.",
+            "expected": "Please revise more carefully before submission."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Please do a more careful review.",
+            "expected": "Please do a more careful review."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-NEITHER-NOR-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Agree the verb with the nearer subject in \"neither ... nor\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "correlative_agreement"
+      },
+      "replacement": {
+        "type": "verb_number_agreement"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "Formal proximity agreement with the nearer subject.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Neither the students nor the supervisor were ready.",
+            "expected": "Neither the students nor the supervisor was ready."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Neither the students nor the teachers were ready.",
+            "expected": "Neither the students nor the teachers were ready."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-COLLECTIVE-VERB-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 93,
+      "description": "Agree an institutional collective with a singular verb.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "collective_agreement"
+      },
+      "replacement": {
+        "type": "verb_number_agreement"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "pos_tagger"
+      ],
+      "guards": [],
+      "provenance": "Neutral/US default treats institutional collectives as singular.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The committee have reached their decision.",
+            "expected": "The committee has reached its decision."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The committee has reached its decision.",
+            "expected": "The committee has reached its decision."
+          }
+        ]
+      }
+    },
+    {
       "id": "TNS-TO-INF-001",
       "category": "TNS",
       "tier": "tier2-syntax",

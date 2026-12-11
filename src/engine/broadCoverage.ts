@@ -244,7 +244,18 @@ function hasTag(term: Term, tag: string): boolean {
 }
 
 function isNounLike(term: Term): boolean {
-  return hasTag(term, 'Noun') || hasTag(term, 'Pronoun') || hasTag(term, 'Gerund');
+  // Possessive determiners ("its", "their", "my") are tagged as nouns by the
+  // tagger but they modify a following noun; they are not the subject head.
+  // Standalone possessive pronouns ("mine", "theirs") remain noun-like.
+  if (hasTag(term, 'Possessive') && !hasTag(term, 'Pronoun')) return false;
+  return (
+    hasTag(term, 'Noun') ||
+    hasTag(term, 'Pronoun') ||
+    hasTag(term, 'Gerund') ||
+    // "one" is tagged Cardinal, not Noun, but it is a valid subject head
+    // ("the biggest one is").
+    hasTag(term, 'Cardinal')
+  );
 }
 
 function isVerbLike(term: Term): boolean {
@@ -472,6 +483,16 @@ function isInsidePrepositionalPhrase(terms: Term[], nounIndex: number): boolean 
 }
 
 function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
+  const immediatePrevious = terms[verbIndex - 1];
+  // Expletive "there" is not a lexical subject; "there is few information"
+  // and "there are many reasons" are handled by the dedicated expletive rules.
+  if (
+    immediatePrevious &&
+    (immediatePrevious.normal === 'there' || hasTag(immediatePrevious, 'There'))
+  ) {
+    return null;
+  }
+
   let index = verbIndex - 1;
   while (index >= 0 && (hasTag(terms[index], 'Adverb') || terms[index].normal === 'not')) {
     index--;
@@ -559,8 +580,9 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
     }
 
     // A new independent clause starts after but/so/yet. Do not reach into the
-    // previous clause for a subject.
-    if (nouns.length > 0 && ['but', 'so', 'yet', 'although', 'though', 'whereas'].includes(term.normal)) {
+    // previous clause for a subject, even when no noun has been collected yet
+    // ("... reasons, but the biggest one is").
+    if (['but', 'so', 'yet', 'although', 'though', 'whereas'].includes(term.normal)) {
       break;
     }
 
@@ -585,6 +607,14 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       // subject ("the author and the athlete").
       const nextWord = terms[index + 1]?.normal;
       if (nextWord && ['i', 'you', 'he', 'she', 'it', 'we', 'they', 'this', 'that', 'these', 'those'].includes(nextWord)) {
+        break;
+      }
+      // "..., and its author is ..." starts a new clause whose subject is
+      // "its author"; it is not a coordinated subject with the previous NP.
+      if (
+        nextWord &&
+        ['its', 'his', 'her', 'their', 'our', 'my', 'your'].includes(nextWord)
+      ) {
         break;
       }
       // A sentence-initial "And her advice was ..." is not a coordination:
@@ -774,10 +804,28 @@ function isLikelyFiniteVerb(term: Term, terms: Term[], index: number): boolean {
   }
   if (['be', 'been', 'being', 'am'].includes(term.normal)) return false;
   if (MODALS.has(term.normal)) return false;
+  // Negated auxiliaries never inflect for agreement: "cannot" must not become
+  // "cannots", and "don't"/"doesn't" must not be re-inflected either.
+  {
+    const lower = term.text.toLowerCase();
+    if (lower === 'cannot' || /n['\u2019]t$/.test(lower) || /^can['\u2019]?t$/.test(lower)) {
+      return false;
+    }
+  }
   const previous = terms[index - 1];
   if (previous) {
     if (previous.normal === 'to') return false;
     if (MODALS.has(previous.normal)) return false;
+    {
+      const previousLower = previous.text.toLowerCase();
+      if (
+        previousLower === 'cannot' ||
+        /n['\u2019]t$/.test(previousLower) ||
+        /^can['\u2019]?t$/.test(previousLower)
+      ) {
+        return false;
+      }
+    }
     if (
       (previous.normal === 'do' ||
         previous.normal === 'does' ||
@@ -873,6 +921,9 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
   const AUXILIARIES_BEFORE_BASE = new Set([
     'do', 'does', 'did',
     'can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must',
+    "don't", "doesn't", "didn't", "can't", 'cannot', "couldn't", "won't",
+    "wouldn't", "shouldn't", "mustn't", "isn't", "aren't", "wasn't", "weren't",
+    "haven't", "hasn't", "hadn't",
   ]);
 
   for (const sentence of sentences) {
@@ -914,6 +965,17 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       const subject = findSubject(sentence.terms, i);
       if (!subject || subject.agreement === 'unknown') continue;
       if (isKindOfQuantifiedAntecedent(sentence.terms, sentence.terms.indexOf(subject.head))) continue;
+      // Collectives can take singular or plural agreement; never "correct" a
+      // singular verb to a plural one just because the tagger guessed plural.
+      // ("the team works" must not become "the team work".) Explicit plural
+      // agreement elsewhere in the clause is left as written.
+      if (
+        (HUMAN_COLLECTIVES.has(subject.head.normal) ||
+          INSTITUTIONAL_COLLECTIVES.has(subject.head.normal)) &&
+        subject.agreement === 'non-third-singular'
+      ) {
+        continue;
+      }
       // British English allows "the family/team ... their ... have". Do not
       // impose singular agreement when the clause already uses a plural
       // pronoun for a human collective.
@@ -1517,16 +1579,32 @@ function addNegationCandidates(text: string): CorrectionCandidate[] {
   const AUX_POSITIVE: Record<string, string> = {
     "can't": 'can',
     cannot: 'can',
+    'can not': 'can',
     "couldn't": 'could',
+    'could not': 'could',
     "won't": 'will',
+    'will not': 'will',
     "wouldn't": 'would',
+    'would not': 'would',
     "shouldn't": 'should',
+    'should not': 'should',
     "doesn't": 'does',
+    'does not': 'does',
     "don't": 'do',
+    'do not': 'do',
     "didn't": 'did',
+    'did not': 'did',
+    "isn't": 'is',
+    'is not': 'is',
+    "aren't": 'are',
+    'are not': 'are',
+    "wasn't": 'was',
+    'was not': 'was',
+    "weren't": 'were',
+    'were not': 'were',
   };
   const HARD_NEG =
-    /\b(can't|cannot|couldn't|won't|wouldn't|shouldn't|doesn't|don't|didn't)\s+(hardly|scarcely|barely)\b/gi;
+    /\b(can't|cannot|can not|couldn't|could not|won't|will not|wouldn't|would not|shouldn't|should not|doesn't|does not|don't|do not|didn't|did not|isn't|is not|aren't|are not|wasn't|was not|weren't|were not)\s+(hardly|scarcely|barely)\b/gi;
   while ((match = HARD_NEG.exec(text)) !== null) {
     const positive = AUX_POSITIVE[match[1].toLowerCase()];
     if (!positive) continue;
@@ -1541,6 +1619,29 @@ function addNegationCandidates(text: string): CorrectionCandidate[] {
         0.98,
         'SYN',
         `"${match[1]} ... ${match[2]}" is a double negative; use "${positive} ${match[2]}".`
+      )
+    );
+  }
+
+  // "doesn't have no idea" -> "doesn't have any idea". The auxiliary and the
+  // negative determiner are separated by "have", so the adjacency rule above
+  // does not see them.
+  const NEG_HAVE =
+    /\b((?:do|does|did)(?:\s+not|n'?t))\s+have\s+(no|nothing|nobody|none|nowhere)\b/gi;
+  while ((match = NEG_HAVE.exec(text)) !== null) {
+    const positive = NEGATIVE_WORD[match[2].toLowerCase()];
+    if (!positive) continue;
+    const replacement = `${match[1]} have ${positive}`;
+    candidates.push(
+      makeTextCandidate(
+        'BC-DOUBLE-NEG-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `"${match[1]} have ${match[2]}" is a double negative; use "${match[1]} have ${positive}".`
       )
     );
   }
@@ -1752,6 +1853,26 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
     );
   }
 
+  // "few information" -> "little information": "few" modifies count plurals,
+  // "little" modifies uncountable nouns.
+  const FEW_MASS = /\b(few)\s+([a-z]+)\b/gi;
+  while ((match = FEW_MASS.exec(text)) !== null) {
+    if (!isMassNoun(match[2].toLowerCase())) continue;
+    const replacement = `${matchCase(match[1], 'little')} ${match[2]}`;
+    candidates.push(
+      makeTextCandidate(
+        'DET-FEW-LITTLE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `"${match[2]}" is uncountable, so it takes "little", not "few".`
+      )
+    );
+  }
+
   // "There is several kinds" / "There was little errors" -> are / were.
   const THERE_EXPLETIVE = /\bThere\s+(is|was)\s+(?:a\s+|an\s+|little\s+|less\s+|fewer\s+|few\s+|much\s+)?([a-z]+)\b/gi;
   const PLURAL_QUANTIFIERS = new Set([
@@ -1781,15 +1902,17 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
 
   // Double comparative / superlative: "more better", "most biggest".
   const COMPARATIVES =
-    'better|worse|bigger|smaller|higher|lower|faster|slower|easier|harder|greater|less|fewer|older|younger|longer|shorter|stronger|weaker|larger|simpler|richer|poorer|earlier|later|closer|further|farther';
+    'better|worse|bigger|smaller|higher|lower|faster|slower|easier|harder|greater|less|fewer|older|younger|longer|shorter|stronger|weaker|larger|simpler|richer|poorer|earlier|later|closer|further|farther|cheaper|safer|quicker|softer|warmer|colder|darker|lighter|deeper|wider|busier|happier|healthier|wealthier|heavier|nearer|tighter|cleaner|clearer|brighter|fairer|sharper|rougher|smoother|sweeter';
   const SUPERLATIVES =
-    'best|worst|biggest|smallest|highest|lowest|fastest|slowest|easiest|hardest|greatest|oldest|youngest|longest|shortest|strongest|weakest|largest|simplest|richest|poorest|earliest|latest|closest|furthest|farthest';
+    'best|worst|biggest|smallest|highest|lowest|fastest|slowest|easiest|hardest|greatest|oldest|youngest|longest|shortest|strongest|weakest|largest|simplest|richest|poorest|earliest|latest|closest|furthest|farthest|cheapest|safest|quickest|softest|warmest|coldest|darkest|lightest|deepest|widest|busiest|happiest|healthiest|wealthiest|heaviest|nearest|tightest|cleanest|clearest|brightest|fairest|sharpest|roughest|smoothest|sweetest';
   const DOUBLE_COMPARATIVE = new RegExp(
-    `\\b(more|most)\\s+(${COMPARATIVES}|${SUPERLATIVES})\\b`,
+    `\\b(more|most|less)\\s+(${COMPARATIVES}|${SUPERLATIVES})\\b`,
     'gi'
   );
   while ((match = DOUBLE_COMPARATIVE.exec(text)) !== null) {
-    // "more" + comparative is always wrong; "most" + comparative/superlative is wrong.
+    // "more" + comparative is always wrong; "most" + comparative/superlative
+    // is wrong; "less" + comparative ("less cheaper") is a double comparative.
+    const degree = match[1].toLowerCase();
     candidates.push(
       makeTextCandidate(
         'DET-DOUBLE-COMP-001',
@@ -1799,7 +1922,11 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
         match[2],
         0.99,
         'AGR',
-        `"${match[2]}" is already ${match[1].toLowerCase() === 'most' ? 'superlative' : 'comparative'}; remove "${match[1]}".`
+        `"${match[2]}" is already ${
+          degree === 'most' || SUPERLATIVES.split('|').includes(match[2].toLowerCase())
+            ? 'superlative'
+            : 'comparative'
+        }; remove "${match[1]}".`
       )
     );
   }
@@ -1869,12 +1996,37 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
     );
   }
 
+  // Indefinite article before an uncountable noun: "a software" -> "software".
+  const MASS_ARTICLE = /\b(a|an)\s+([A-Za-z][A-Za-z-]*)\b/g;
+  while ((match = MASS_ARTICLE.exec(text)) !== null) {
+    const word = match[2];
+    if (!isMassNoun(word.toLowerCase())) continue;
+    const replacement = /^[A-Z]/.test(match[1])
+      ? `${word.charAt(0).toUpperCase()}${word.slice(1)}`
+      : word;
+    candidates.push(
+      makeTextCandidate(
+        'ART-MASS-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'ART',
+        `"${word}" is uncountable, so it does not take the indefinite article.`
+      )
+    );
+  }
+
   // Indefinite article by sound: "a editor" -> "an editor".
   const INDEFINITE = /\b(a|an)\s+([A-Za-z][A-Za-z-]*)/g;
   while ((match = INDEFINITE.exec(text)) !== null) {
     const word = match[2];
     // Skip acronyms, numbers and hyphenated technical compounds.
     if (/[A-Z].*[A-Z]/.test(word) || /\d/.test(word) || word.includes('-')) continue;
+    // Uncountable nouns are handled by ART-MASS-001 (delete the article),
+    // never by a/an sound selection ("an equipment" is still wrong).
+    if (isMassNoun(word.toLowerCase())) continue;
     const expected = expectedIndefiniteArticle(word);
     const current = match[1].toLowerCase();
     if (expected === current) continue;
@@ -2091,7 +2243,7 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
   // and the clause runs to the sentence end without another comma (not a
   // parenthetical such as "The theory, it is argued, was ...").
   const COMMA_SPLICE =
-    /,\s*(it|he|she|they|we|I|this|that|these|those)\s+(is|was|were|are|has|have|had|took|takes|makes|made|began|begins|works|worked|seems|seemed|remains|remained|shows|showed|gives|gave|became|becomes)\b/g;
+    /,\s*(it|he|she|they|we|I|this|that|these|those)\s+(is|was|were|are|has|have|had|took|takes|makes|made|began|begins|works|worked|seems|seemed|remains|remained|shows|showed|gives|gave|became|becomes|cannot|can|could|will|would|should|must|may|might|does|do|did)\b/g;
   const DISCOURSE_MARKERS = new Set([
     'first', 'second', 'third', 'finally', 'however', 'therefore', 'moreover',
     'meanwhile', 'next', 'then', 'also', 'thus', 'hence', 'instead',
@@ -2116,7 +2268,15 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     if (DISCOURSE_MARKERS.has(words[words.length - 1].toLowerCase())) continue;
     if (SUBORDINATE_OPENERS.has(words[0].toLowerCase())) continue;
     const tail = text.slice(match.index + match[0].length).match(/^[^.;!?]*/)?.[0] ?? '';
-    if (tail.includes(',')) continue;
+    const nextComma = tail.indexOf(',');
+    if (nextComma >= 0) {
+      // A later comma is usually a parenthetical ("The theory, it is argued,
+      // was ..."). It does not block the splice when it introduces a new
+      // coordinated clause ("... instinct, and please ...").
+      const afterComma = tail.slice(nextComma + 1).trimStart();
+      const firstWord = afterComma.match(/^([A-Za-z]+)/)?.[1]?.toLowerCase();
+      if (!['and', 'but', 'so', 'yet', 'or', 'nor'].includes(firstWord ?? '')) continue;
+    }
     const start = match.index + commaOffset;
     candidates.push(
       makeTextCandidate(
@@ -2332,6 +2492,421 @@ function addMidSentenceCapitalizationCandidates(text: string): CorrectionCandida
   return candidates;
 }
 
+/**
+ * Inflected past forms that unambiguously point back to a base verb. Ambiguous
+ * forms that are also base forms ("read", "cut", "put") are excluded so that
+ * "to read" is never rewritten.
+ */
+const PAST_FORM_TO_BASE: Readonly<Record<string, string>> = (() => {
+  const ambiguous = new Set([
+    'read', 'cut', 'put', 'set', 'let', 'hit', 'shut', 'cost', 'hurt',
+    'spread', 'bet', 'burst', 'cast', 'thrust', 'wed', 'rid', 'shed', 'split',
+  ]);
+  const map: Record<string, string> = {};
+  for (const [base, forms] of Object.entries(IRREGULAR_VERBS)) {
+    if (forms.past === base || ambiguous.has(forms.past)) continue;
+    map[forms.past] = base;
+  }
+  return map;
+})();
+
+const CAPABLE_OF_VERBS = new Set([
+  'handle', 'manage', 'lead', 'provide', 'process', 'achieve', 'perform',
+  'deliver', 'maintain', 'produce', 'operate', 'adapt', 'resist', 'explain',
+  'describe', 'solve', 'detect', 'measure', 'predict', 'identify', 'control',
+  'understand', 'recognize', 'recognise', 'implement', 'design', 'build',
+  'create', 'generate', 'sustain', 'support', 'defend', 'justify', 'assess',
+  'evaluate', 'interpret', 'translate', 'communicate', 'reproduce',
+]);
+
+const REPORTING_FORMS = new Set([
+  'said', 'say', 'says', 'reported', 'report', 'reports', 'stated', 'state',
+  'states', 'claimed', 'claim', 'claims', 'believed', 'believe', 'believes',
+  'thought', 'think', 'thinks', 'suggested', 'suggest', 'suggests', 'noted',
+  'note', 'notes', 'mentioned', 'mention', 'mentions', 'explained', 'explain',
+  'explains', 'admitted', 'admit', 'admits', 'argued', 'argue', 'argues',
+  'showed', 'show', 'shows', 'indicated', 'indicate', 'indicates', 'observed',
+  'observe', 'observes', 'found', 'find', 'finds', 'knew', 'know', 'knows',
+  'heard', 'hear', 'hears', 'felt', 'feel', 'feels',
+]);
+
+/**
+ * Verb-form and usage families that the tagger-backed analyser does not cover:
+ * infinitives after "to", "capable of" + gerund, modal + "able to", distributive
+ * "each of them", nonrestrictive "that", object-pronoun coordination, and a few
+ * high-frequency confusables.
+ */
+function addUsageAndFormCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
+
+  // "asked to wrote" -> "asked to write". Only unambiguous past forms are
+  // touched, so "to read"/"to cut" stay intact.
+  const TO_PAST = /\b(to)\s+([a-z]+)\b/gi;
+  while ((match = TO_PAST.exec(text)) !== null) {
+    const base = PAST_FORM_TO_BASE[match[2].toLowerCase()];
+    if (!base) continue;
+    const replacement = `${match[1]} ${matchCase(match[2], base)}`;
+    candidates.push(
+      makeTextCandidate(
+        'VAL-INFINITIVE-PAST-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `The infinitive marker "to" takes the base form "${base}", not the past "${match[2]}".`
+      )
+    );
+  }
+
+  // "capable of handle" -> "capable of handling".
+  const CAPABLE_OF = /\b((?:in)?capable)\s+of\s+([a-z]+)\b/gi;
+  while ((match = CAPABLE_OF.exec(text)) !== null) {
+    const verb = match[2].toLowerCase();
+    if (!CAPABLE_OF_VERBS.has(verb) || verb.endsWith('ing')) continue;
+    const gerundForm = toGerund(match[2]);
+    const replacement = `${match[1]} of ${matchCase(match[2], gerundForm)}`;
+    candidates.push(
+      makeTextCandidate(
+        'BC-PREP-CAPABLE-GERUND-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'PREP',
+        `"Capable of" selects a gerund: "capable of ${gerundForm}".`
+      )
+    );
+  }
+
+  // "can able to solve" -> "can solve"; "could able to" -> "could".
+  const MODAL_ABLE =
+    /\b(can|could|will|would|should|must|may|might)\s+(able|unable)\s+to\s+([a-z]+)\b/gi;
+  while ((match = MODAL_ABLE.exec(text)) !== null) {
+    const replacement = `${match[1]} ${match[3]}`;
+    candidates.push(
+      makeTextCandidate(
+        'BC-MODAL-ABLE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `A modal and "able to" cannot stack; use "${match[1]} ${match[3]}".`
+      )
+    );
+  }
+
+  // "each of them have" -> "each of them has".
+  const EACH_OF =
+    /\b(each)\s+of\s+(them|us|you)\s+(have|are|were|do)\b/gi;
+  const EACH_VERB: Record<string, string> = {
+    have: 'has',
+    are: 'is',
+    were: 'was',
+    do: 'does',
+  };
+  while ((match = EACH_OF.exec(text)) !== null) {
+    const target = EACH_VERB[match[3].toLowerCase()];
+    if (!target) continue;
+    const replacement = `${match[1]} of ${match[2]} ${matchCase(match[3], target)}`;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-EACH-OF-PRON-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `"Each of ${match[2]}" is singular and takes "${target}".`
+      )
+    );
+  }
+
+  // "each of them ... their own" -> "... its own".
+  const EACH_POSSESSIVE =
+    /\b(each)\s+of\s+(them|us|you)\b([^,.;!?]{0,40}?)\b(their)\b/gi;
+  while ((match = EACH_POSSESSIVE.exec(text)) !== null) {
+    const pronounOffset = match[0].lastIndexOf(match[4]);
+    if (pronounOffset < 0) continue;
+    const start = match.index + pronounOffset;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-EACH-OF-PRON-002',
+        start,
+        start + match[4].length,
+        match[4],
+        'its',
+        0.98,
+        'AGR',
+        `"Each of ${match[2]}" is singular, so the possessive is "its".`
+      )
+    );
+  }
+
+  // "in a haste" -> "in haste".
+  const IN_A_HASTE = /\bin\s+a\s+haste\b/gi;
+  while ((match = IN_A_HASTE.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'BC-COLLOC-IN-HASTE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        'in haste',
+        0.98,
+        'COLLOC',
+        'The fixed phrase is "in haste", without an article.'
+      )
+    );
+  }
+
+  // Nonrestrictive ", that was ..." -> ", which was ...". Guarded against a
+  // reporting verb before the comma ("He said, that was ...") and pronouns.
+  const NONRESTRICTIVE_THAT =
+    /,\s*(that)\s+(was|were|is|are|has|have|had|does|do)\b/gi;
+  while ((match = NONRESTRICTIVE_THAT.exec(text)) !== null) {
+    const before = text.slice(0, match.index).match(/([A-Za-z]+)\s*$/)?.[1];
+    if (!before) continue;
+    const lower = before.toLowerCase();
+    if (REPORTING_FORMS.has(lower)) continue;
+    if (['i', 'he', 'she', 'we', 'they', 'you', 'it'].includes(lower)) continue;
+    const replacement = `, which ${match[2]}`;
+    candidates.push(
+      makeTextCandidate(
+        'REL-THAT-NONRESTRICTIVE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        'A nonrestrictive relative clause after a comma takes "which", not "that".'
+      )
+    );
+  }
+
+  // "Me and my colleague" -> "My colleague and I"; "Him and his friend" ->
+  // "His friend and he". Object pronouns in subject coordination.
+  const OBJECT_SUBJECT: Record<string, string> = {
+    me: 'I',
+    him: 'he',
+    her: 'she',
+    us: 'we',
+    them: 'they',
+  };
+  const OBJECT_AND_POSSESSIVE =
+    /\b(Me|Him|Her|Us|Them)\s+and\s+(my|his|her|our|their)\s+([a-z]+)\b/gi;
+  while ((match = OBJECT_AND_POSSESSIVE.exec(text)) !== null) {
+    const subject = OBJECT_SUBJECT[match[1].toLowerCase()];
+    if (!subject) continue;
+    const possessive = matchCase(match[1], match[2]);
+    const noun = matchCase(match[3], match[3]);
+    const replacement = `${possessive.charAt(0).toUpperCase()}${possessive.slice(1)} ${noun} and ${subject}`;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-PRON-SUBJECT-COORD-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `Subject coordination takes the subject pronoun "${subject}" and puts the other person first.`
+      )
+    );
+  }
+  const OBJECT_AND_NAME = /\b(Me|Him|Her|Us|Them)\s+and\s+([A-Z][a-z]+)\b/g;
+  while ((match = OBJECT_AND_NAME.exec(text)) !== null) {
+    const subject = OBJECT_SUBJECT[match[1].toLowerCase()];
+    if (!subject) continue;
+    const replacement = `${match[2]} and ${subject}`;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-PRON-SUBJECT-COORD-002',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `Subject coordination takes the subject pronoun "${subject}" and puts the other person first.`
+      )
+    );
+  }
+
+  // "principal of least effort" -> "principle of least effort". The word
+  // "principal" is legitimate for a school head or a sum of money, so only
+  // fixed abstract phrases are rewritten.
+  const PRINCIPLE_PHRASES =
+    /\b(the|a|an)\s+principal\s+of\s+(least|relativity|superposition|conservation|correspondence|equivalence|parsimony|nonviolence|justice)\b/gi;
+  while ((match = PRINCIPLE_PHRASES.exec(text)) !== null) {
+    const replacement = `${match[1]} principle of ${match[2]}`;
+    candidates.push(
+      makeTextCandidate(
+        'SPELL-PRINCIPLE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SPELL',
+        'The abstract rule is a "principle"; "principal" means chief or a school head.'
+      )
+    );
+  }
+
+  // "they're equipment" -> "their equipment". Only before an uncountable noun,
+  // so "they're working" and "there is" are untouched.
+  const THEYRE_MASS = /\b(they're|there)\s+([a-z]+)\b/gi;
+  while ((match = THEYRE_MASS.exec(text)) !== null) {
+    if (!isMassNoun(match[2].toLowerCase())) continue;
+    const replacement = `${matchCase(match[1], 'their')} ${match[2]}`;
+    if (replacement === match[0]) continue;
+    candidates.push(
+      makeTextCandidate(
+        'SPELL-THEIR-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SPELL',
+        `Before the noun "${match[2]}", the possessive "their" is required.`
+      )
+    );
+  }
+
+  // "was lose" -> "was loose". "Lose" is a verb; the adjective is "loose".
+  const COPULA_LOSE =
+    /\b(was|were|is|are|be|been|being|felt|feels|feel|seems|seemed)\s+lose\b/gi;
+  while ((match = COPULA_LOSE.exec(text)) !== null) {
+    const replacement = `${match[1]} loose`;
+    candidates.push(
+      makeTextCandidate(
+        'SPELL-LOOSE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SPELL',
+        'The adjective is "loose"; "lose" is the verb.'
+      )
+    );
+  }
+
+  // "revise more careful" -> "revise more carefully". Only manner verbs that
+  // clearly take an adverbial, so "a more careful review" is untouched.
+  const MANNER_VERB_MORE_ADJ =
+    /\b(revise[sd]?|writes?|wrote|written|speak(?:s|ing)?|spoke|works?|worked|drives?|drove|walks?|walked|runs?|ran|stud(?:y|ies|ied)|reads?|handles?|handled|treat(?:s|ed)?|behave[sd]?|perform(?:s|ed)?|explain(?:s|ed)?|describe[sd]?|analy[sz]e[sd]?|check(?:s|ed)?|plans?|planned|thinks?|thought|acts?|acted|moves?|moved|talks?|talked|listens?|listened|respond(?:s|ed)?|answers?|answered)\s+(more|less)\s+(careful|quick|slow|serious|clear|quiet|loud|frequent|recent|confident|accurate|precise|efficient|effective|thorough|direct|honest)\b/gi;
+  while ((match = MANNER_VERB_MORE_ADJ.exec(text)) !== null) {
+    const adverb = adverbForm(match[3]);
+    if (!adverb) continue;
+    const replacement = `${match[1]} ${match[2]} ${matchCase(match[3], adverb)}`;
+    candidates.push(
+      makeTextCandidate(
+        'BC-ADV-MANNER-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'ADV',
+        `"${match[1]}" is modified by an adverb: "${match[2]} ${adverb}".`
+      )
+    );
+  }
+
+  // "neither X nor the supervisor were" -> "was" (formal proximity agreement).
+  const NEITHER_NOR =
+    /\bneither\s+[^.;,]{1,50}?\bnor\s+(?:the\s+|a\s+|an\s+)?([a-z]+)\s+(were|are|have|do)\b/gi;
+  while ((match = NEITHER_NOR.exec(text)) !== null) {
+    const nearer = match[1].toLowerCase();
+    if (nearer.endsWith('s')) continue;
+    if (['people', 'children', 'men', 'women', 'feet', 'teeth', 'mice', 'data', 'criteria', 'phenomena'].includes(nearer)) continue;
+    const target =
+      match[2].toLowerCase() === 'were'
+        ? 'was'
+        : match[2].toLowerCase() === 'are'
+          ? 'is'
+          : match[2].toLowerCase() === 'have'
+            ? 'has'
+            : 'does';
+    const replacement = `${match[0].slice(0, match[0].length - match[2].length)}${matchCase(match[2], target)}`;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-NEITHER-NOR-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `With "neither ... nor", the verb agrees with the nearer subject "${match[1]}".`
+      )
+    );
+  }
+
+  // "The committee have" -> "The committee has". Institutional collectives are
+  // singular under the engine's neutral/US default, matching the "its" pronoun
+  // rule. Human collectives (team, staff, family) are deliberately untouched.
+  const collectives = [...INSTITUTIONAL_COLLECTIVES].join('|');
+  const INSTITUTIONAL_VERB = new RegExp(
+    `\\b(the|this|that|our)\\s+(${collectives})\\s+(have|are|were|do)\\b`,
+    'gi'
+  );
+  const COLLECTIVE_VERB: Record<string, string> = {
+    have: 'has',
+    are: 'is',
+    were: 'was',
+    do: 'does',
+  };
+  while ((match = INSTITUTIONAL_VERB.exec(text)) !== null) {
+    const target = COLLECTIVE_VERB[match[3].toLowerCase()];
+    if (!target) continue;
+    const replacement = `${match[1]} ${match[2]} ${matchCase(match[3], target)}`;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-COLLECTIVE-VERB-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'AGR',
+        `The institutional collective "${match[2]}" is singular and takes "${target}".`
+      )
+    );
+  }
+
+  // "the amount of mistakes" -> "the number of mistakes": "amount" is for
+  // uncountable mass, "number" for countable plurals.
+  const AMOUNT_OF_PLURAL = /\bamount\s+of\s+([a-z]+)\b/gi;
+  while ((match = AMOUNT_OF_PLURAL.exec(text)) !== null) {
+    if (!isCountPlural(match[1])) continue;
+    candidates.push(
+      makeTextCandidate(
+        'DET-AMOUNT-NUMBER-001',
+        match.index,
+        match.index + 'amount'.length,
+        'amount',
+        matchCase('amount', 'number'),
+        0.98,
+        'AGR',
+        `"${match[1]}" is countable, so use "number of" rather than "amount of".`
+      )
+    );
+  }
+
+  return candidates;
+}
+
 function dedupeAndFilter(
   candidates: CorrectionCandidate[],
   protectedSpans: ProtectedSpan[]
@@ -2381,6 +2956,7 @@ export function analyzeBroadCoverage(
     ...addStructureCandidates(text),
     ...addKindRelativeAgreementCandidates(text),
     ...addMidSentenceCapitalizationCandidates(text),
+    ...addUsageAndFormCandidates(text),
   ];
   return dedupeAndFilter(candidates, protectedSpans);
 }

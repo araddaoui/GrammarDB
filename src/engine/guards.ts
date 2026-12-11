@@ -96,9 +96,11 @@ export function shouldGuardCandidate(
   protectedSpans: ProtectedSpan[],
   config: EngineConfig
 ): { guarded: boolean; guardId?: string; reason?: string } {
-  // EX-PROTECTED-001: Protected content must not be changed (unless rule explicitly ignores protected spans e.g. conditional matrix rules)
-  const ignoresProtected = rule.guards?.includes('ignore_protected_spans');
-  if (!ignoresProtected && isRangeOverlappingProtected(cand.start, cand.end, protectedSpans)) {
+  // EX-PROTECTED-001: Protected content must not be changed. `ignore_protected_spans`
+  // was a legacy escape hatch from the masked pre-pass; leaving it active here let
+  // agreement and perfect-aspect rules rewrite quoted speech. Protection now wins
+  // for every rule, regardless of the tag.
+  if (isRangeOverlappingProtected(cand.start, cand.end, protectedSpans)) {
     return {
       guarded: true,
       guardId: 'EX-PROTECTED-001',
@@ -108,7 +110,7 @@ export function shouldGuardCandidate(
 
   // EX-QUOTE-001: Quoted text guard when quote-preservation mode is active
   const protectQuotes = config.protectQuotes ?? config.skipDirectQuotes ?? true;
-  if (protectQuotes && !ignoresProtected) {
+  if (protectQuotes) {
     const isInsideQuote = protectedSpans.some(
       (s) => s.kind === 'quoted-immutable' && cand.start >= s.start && cand.end <= s.end
     );
@@ -117,6 +119,32 @@ export function shouldGuardCandidate(
         guarded: true,
         guardId: 'EX-QUOTE-001',
         reason: 'Quoted language preserved without silent rewriting.',
+      };
+    }
+  }
+
+  // EX-RESUMP-001: "that/which they were" is only a resumptive pronoun when
+  // the pronoun is the relative clause's redundant subject. After a reporting
+  // verb ("reported that they were confused"), "that" is a complementizer and
+  // "they" is the real subject; deleting it produces "reported that were".
+  if (rule.id === 'SYN-RESUMP-002') {
+    const before = fullText.slice(Math.max(0, cand.start - 48), cand.start);
+    const preceding = before.match(/([A-Za-z]+)\s*$/)?.[1]?.toLowerCase();
+    const REPORTING_VERBS = new Set([
+      'said', 'say', 'says', 'reported', 'report', 'reports', 'stated', 'state',
+      'states', 'claimed', 'claim', 'claims', 'believed', 'believe', 'believes',
+      'thought', 'think', 'thinks', 'suggested', 'suggest', 'suggests', 'noted',
+      'note', 'notes', 'mentioned', 'mention', 'mentions', 'explained', 'explain',
+      'explains', 'admitted', 'admit', 'admits', 'agreed', 'agree', 'agrees',
+      'argued', 'argue', 'argues', 'showed', 'show', 'shows', 'indicated',
+      'indicate', 'indicates', 'observed', 'observe', 'observes', 'found', 'find',
+      'finds', 'learned', 'learn', 'learns', 'discovered', 'discover', 'discovered',
+    ]);
+    if (preceding && REPORTING_VERBS.has(preceding)) {
+      return {
+        guarded: true,
+        guardId: 'EX-RESUMP-001',
+        reason: `"${preceding} that they ..." is a complement clause, not a resumptive relative clause.`,
       };
     }
   }
