@@ -636,6 +636,26 @@ export const MANDATIVE_VERBS: ReadonlySet<string> = new Set([
   'urged',
 ]);
 
+/** Adjectives that trigger the mandative subjunctive ("essential that he be"). */
+export const MANDATIVE_ADJECTIVES: ReadonlySet<string> = new Set([
+  'advisable',
+  'better',
+  'critical',
+  'crucial',
+  'desirable',
+  'essential',
+  'imperative',
+  'important',
+  'mandatory',
+  'necessary',
+  'obligatory',
+  'preferable',
+  'recommended',
+  'required',
+  'urgent',
+  'vital',
+]);
+
 export function isMassNoun(word: string): boolean {
   return MASS_NOUNS.has(word.toLowerCase());
 }

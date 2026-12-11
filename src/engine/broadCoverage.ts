@@ -29,6 +29,7 @@ import {
   COMMON_TYPOS,
   FLAT_ADVERBS,
   IRREGULAR_PLURALS,
+  MANDATIVE_ADJECTIVES,
   MANDATIVE_VERBS,
   MASS_NOUN_PLURALS,
   MODALS,
@@ -631,7 +632,28 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
           NOTIONAL_PLURAL_HEADS.has(quantifierWord) &&
           ['a', 'an'].includes(terms[index - 2]?.normal ?? '')
         ) {
-          return null;
+          // "a number of participants", "a variety of methods": the notional
+          // head is the noun after "of". Agreement follows that noun, not the
+          // quantifier. If the noun after "of" is singular or uncountable the
+          // phrase stays singular ("a variety of evidence was").
+          const notionalHead = nouns[0];
+          if (
+            !notionalHead ||
+            isMassNoun(notionalHead.normal) ||
+            SINGULAR_LOOKING_PLURALS.has(notionalHead.normal)
+          ) {
+            return null;
+          }
+          const pluralHead = isPluralTerm(notionalHead);
+          return {
+            number: pluralHead ? 'plural' : 'singular',
+            agreement: pluralHead ? 'non-third-singular' : 'third-singular',
+            person: 'third',
+            head: quantifier,
+            start: Math.min(start, quantifier.start),
+            end: Math.max(end, notionalHead.end),
+            coordinated: false,
+          };
         }
         if (
           quantifierWord &&
@@ -651,6 +673,25 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
     }
 
     if (hasTag(term, 'Conjunction') && term.normal === 'and' && nouns.length > 0) {
+      // A comma + "and" that follows a clause with its own finite verb starts
+      // a new independent clause, not a coordinated subject. In "the method is
+      // better, and the outcome depends ..." the subject is "the outcome";
+      // "method and outcome" is not a single subject.
+      const commaBefore =
+        terms[index - 1]?.normal === ',' ||
+        /,/.test(terms[index - 1]?.post ?? '');
+      if (commaBefore) {
+        let sawVerbInLeftClause = false;
+        for (let j = index - 2; j >= 0; j--) {
+          const leftTerm = terms[j];
+          if (leftTerm.normal === ',' || /^[.!?;:]$/.test(leftTerm.text)) break;
+          if (isLikelyFiniteVerb(leftTerm, terms, j)) {
+            sawVerbInLeftClause = true;
+            break;
+          }
+        }
+        if (sawVerbInLeftClause) break;
+      }
       // "..., and this is ..." starts a new clause; it is not a coordinated
       // subject ("the author and the athlete").
       const nextWord = terms[index + 1]?.normal;
@@ -704,6 +745,19 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
     // to the matrix clause.
     if (isVerbLike(term) && isPastTense(term)) {
       const next = terms[index + 1];
+      // A past participle immediately before "was/were/has/have" is part of
+      // that auxiliary's verb phrase ("methods was used"), not a finite verb
+      // that closes the clause. Keep walking to the subject.
+      if (
+        next &&
+        ['is', 'are', 'am', 'was', 'were', 'be', 'been', 'being', 'has', 'have', 'had'].includes(
+          next.normal
+        )
+      ) {
+        index--;
+        steps++;
+        continue;
+      }
       if (next && !isNounLike(next)) {
         const relativeBefore = terms
           .slice(Math.max(0, index - 4), index)
@@ -842,10 +896,13 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
 }
 
 function isMandativeContext(terms: Term[], verbIndex: number): boolean {
-  const window = terms.slice(Math.max(0, verbIndex - 6), verbIndex).map((term) => term.normal);
+  const window = terms.slice(Math.max(0, verbIndex - 8), verbIndex).map((term) => term.normal);
   const thatIndex = window.lastIndexOf('that');
   if (thatIndex < 0) return false;
-  return window.slice(0, thatIndex).some((word) => MANDATIVE_VERBS.has(word));
+  const governor = window.slice(0, thatIndex);
+  return governor.some(
+    (word) => MANDATIVE_VERBS.has(word) || MANDATIVE_ADJECTIVES.has(word)
+  );
 }
 
 function isSubjunctiveContext(terms: Term[], verbIndex: number): boolean {
@@ -1029,6 +1086,12 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
 
       const subject = findSubject(sentence.terms, i);
       if (!subject || subject.agreement === 'unknown') continue;
+      // Parenthetical citations ("(see Figure 2)") contain imperatives, not
+      // finite agreement verbs. Do not read the matrix subject into them.
+      {
+        const prefix = sentence.text.slice(0, term.start - sentence.start);
+        if (prefix.lastIndexOf('(') > prefix.lastIndexOf(')')) continue;
+      }
       if (isKindOfQuantifiedAntecedent(sentence.terms, sentence.terms.indexOf(subject.head))) continue;
       // Collectives can take singular or plural agreement; never "correct" a
       // singular verb to a plural one just because the tagger guessed plural.
@@ -1159,6 +1222,39 @@ function addMassNounCandidates(sentences: Sentence[]): CorrectionCandidate[] {
         )
       );
     }
+
+    // Indefinite article + optional adjectives + mass-noun head:
+    // "a new software" -> "new software". The mass noun must be the head; in
+    // "a research study" it is attributive and the article is correct.
+    for (let i = 0; i < sentence.terms.length; i++) {
+      const article = sentence.terms[i];
+      if (article.normal !== 'a' && article.normal !== 'an') continue;
+      if (!hasTag(article, 'Determiner')) continue;
+      let j = i + 1;
+      while (j < sentence.terms.length && hasTag(sentence.terms[j], 'Adjective')) j++;
+      if (j >= sentence.terms.length) continue;
+      const noun = sentence.terms[j];
+      if (!isMassNoun(noun.normal) || hasTag(noun, 'Plural')) continue;
+      const next = sentence.terms[j + 1];
+      if (next && hasTag(next, 'Noun')) continue;
+      const removeEnd = sentence.terms[i + 1]?.start ?? article.end;
+      const original = sentence.text.slice(
+        article.start - sentence.start,
+        removeEnd - sentence.start
+      );
+      candidates.push(
+        makeTextCandidate(
+          'ART-MASS-001',
+          article.start,
+          removeEnd,
+          original,
+          '',
+          0.98,
+          'ART',
+          `"${noun.text}" is uncountable, so the indefinite article is not used.`
+        )
+      );
+    }
   }
 
   return candidates;
@@ -1204,6 +1300,29 @@ function addAdverbCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       const second = sentence.terms[i + 1];
       if (!hasTag(first, 'Adjective')) continue;
       if (!hasTag(second, 'Adjective') && !hasTag(second, 'PastTense')) continue;
+      // A dash or a subordinator marks a predicative adjective ("though
+      // preliminary"), and an adjective before a copula is a subject
+      // complement ("preliminary was sound"); neither modifies a following
+      // adjective and neither takes -ly.
+      if (/[\u2014\u2013-]/.test(first.post ?? '')) continue;
+      if (
+        [
+          'is', 'are', 'was', 'were', 'be', 'been', 'being',
+          'seems', 'seemed', 'remains', 'remained', 'becomes', 'became',
+        ].includes(second.normal)
+      ) {
+        continue;
+      }
+      const previous = sentence.terms[i - 1];
+      if (
+        previous &&
+        [
+          'though', 'although', 'however', 'whether', 'if', 'when', 'while',
+          'because', 'since', 'as', 'unless', 'until',
+        ].includes(previous.normal)
+      ) {
+        continue;
+      }
       // A comma marks a list of adjectives ("essential, urgent"), not an
       // adjective modifying another adjective.
       if (/[,;:]/.test(first.post ?? '')) continue;
@@ -1532,6 +1651,47 @@ function addAuxiliaryBaseCandidates(text: string): CorrectionCandidate[] {
         0.98,
         'TNS',
         `The auxiliary "${match[1]}" requires the base verb "${info.base}", not "${match[3]}".`
+      )
+    );
+  }
+  return candidates;
+}
+
+const IRREGULAR_PAST_TO_PARTICIPLE = (() => {
+  const map = new Map<string, string>();
+  for (const [base, forms] of Object.entries(IRREGULAR_VERBS)) {
+    const past = forms.past.toLowerCase();
+    const participle = forms.participle.toLowerCase();
+    if (past === participle || past === base) continue;
+    map.set(past, participle);
+  }
+  return map;
+})();
+
+/**
+ * "was wrote" -> "was written", "has went" -> "has gone". Only irregular verbs
+ * whose simple-past and participle forms differ are touched, so "was read",
+ * "was left" and "was made" stay intact.
+ */
+function addPassiveParticipleCandidates(text: string): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const AUX_PAST =
+    /\b(is|are|am|was|were|be|been|being|has|have|had)\s+([a-z]+)\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = AUX_PAST.exec(text)) !== null) {
+    const participle = IRREGULAR_PAST_TO_PARTICIPLE.get(match[2].toLowerCase());
+    if (!participle) continue;
+    const replacement = `${match[1]} ${matchCase(match[2], participle)}`;
+    candidates.push(
+      makeTextCandidate(
+        'TNS-AUX-PARTICIPLE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.99,
+        'TNS',
+        `The auxiliary "${match[1]}" takes the past participle "${participle}", not the simple past "${match[2]}".`
       )
     );
   }
@@ -2321,7 +2481,7 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     'into', 'onto', 'over', 'under', 'about', 'despite', 'through',
     'throughout', 'across', 'among', 'between', 'within', 'upon',
     'given', 'considering', 'regarding', 'concerning', 'according', 'based',
-    'compared',
+    'compared', 'due', 'owing', 'thanks',
   ]);
   while ((match = COMMA_SPLICE.exec(text)) !== null) {
     const commaOffset = match[0].indexOf(',');
@@ -2330,6 +2490,7 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     const segment = (prefix.split(/[,.;:!?]/).pop() ?? '').trim();
     const words = segment ? segment.split(/\s+/).filter(Boolean) : [];
     if (words.length < 3) continue;
+    if (/ing$/i.test(words[0])) continue;
     if (DISCOURSE_MARKERS.has(words[words.length - 1].toLowerCase())) continue;
     if (SUBORDINATE_OPENERS.has(words[0].toLowerCase())) continue;
     const tail = text.slice(match.index + match[0].length).match(/^[^.;!?]*/)?.[0] ?? '';
@@ -2348,6 +2509,41 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
         'SYN-COMMA-SPLICE-001',
         start,
         start + 1,
+        ',',
+        ';',
+        0.98,
+        'PUN',
+        'Two independent clauses joined by a comma need a semicolon (or a conjunction).'
+      )
+    );
+  }
+
+  // The same splice with a full noun-phrase subject: "The experiment failed,
+  // the team revised the protocol." Requires a determiner-led subject and a
+  // finite verb, so appositives ("the theory, a model of cognition, was") and
+  // lists do not qualify.
+  const COMMA_SPLICE_NP =
+    /,\s*((?:the|a|an|this|that|these|those|my|our|their|his|her|its)\s+[a-z][a-z-]*(?:\s+[a-z][a-z-]*)?)\s+(is|are|was|were|has|have|had|seems|seemed|remains|remained|shows|showed|became|becomes|works|worked|took|takes|makes|made|gives|gave|began|begins|does|do|did|[a-z]{3,}ed)\b/gi;
+  while ((match = COMMA_SPLICE_NP.exec(text)) !== null) {
+    const prefix = text.slice(0, match.index);
+    const segment = (prefix.split(/[,.;:!?]/).pop() ?? '').trim();
+    const words = segment ? segment.split(/\s+/).filter(Boolean) : [];
+    if (words.length < 3) continue;
+    if (/ing$/i.test(words[0])) continue;
+    if (DISCOURSE_MARKERS.has(words[words.length - 1].toLowerCase())) continue;
+    if (SUBORDINATE_OPENERS.has(words[0].toLowerCase())) continue;
+    const tail = text.slice(match.index + match[0].length).match(/^[^.;!?]*/)?.[0] ?? '';
+    const nextComma = tail.indexOf(',');
+    if (nextComma >= 0) {
+      const afterComma = tail.slice(nextComma + 1).trimStart();
+      const firstWord = afterComma.match(/^([A-Za-z]+)/)?.[1]?.toLowerCase();
+      if (!['and', 'but', 'so', 'yet', 'or', 'nor'].includes(firstWord ?? '')) continue;
+    }
+    candidates.push(
+      makeTextCandidate(
+        'SYN-COMMA-SPLICE-001',
+        match.index,
+        match.index + 1,
         ',',
         ';',
         0.98,
@@ -2461,9 +2657,73 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     );
   }
 
+  // "Not only did he refuse ..., but also she presented ..." -> "but she
+  // also presented ...". With a subject pronoun the focus particle belongs
+  // after the subject, not before it.
+  const BUT_ALSO_PRONOUN = /\bbut also\s+(he|she|they|we|I|you)\s+([a-z]+)\b/gi;
+  while ((match = BUT_ALSO_PRONOUN.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'SYN-PARALLEL-NOT-ONLY-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `but ${match[1]} also ${match[2]}`,
+        0.98,
+        'SYN',
+        'With a subject pronoun, "also" follows the subject: "but she also ...".'
+      )
+    );
+  }
+
+  // "The team analyzed the data, and publishing the results." -> "The team
+  // analyzed the data and published the results." A coordinated second verb
+  // must match the finite past form of the first and needs no comma.
+  const PAST_AND_GERUND =
+    /\b([a-z]{2,}ed)\b([^,.;!?]{0,45}),\s+and\s+([a-z]{2,}ing)(?=\s+(?:the|a|an|this|that|these|those|his|her|their|our|its|them|it|us)\b)/gi;
+  while ((match = PAST_AND_GERUND.exec(text)) !== null) {
+    const base = baseFromGerund(match[3]);
+    if (!base) continue;
+    const pastVerb = simplePast(base);
+    const replacement = `${match[1]}${match[2]} and ${matchCase(match[3], pastVerb)}`;
+    candidates.push(
+      makeTextCandidate(
+        'SYN-PARALLEL-LIST-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        `The coordinated verb must match the finite past form: "${match[1]} ... and ${pastVerb}".`
+      )
+    );
+  }
+
+  // "Although the sample was small, The findings ..." -> lowercase. A
+  // capitalized function word cannot start a new sentence after a comma.
+  const MID_SENTENCE_CASE =
+    /,\s+(The|This|That|These|Those|It|He|She|We|They|There)\s+([a-z][a-z-]*)/g;
+  while ((match = MID_SENTENCE_CASE.exec(text)) !== null) {
+    const before = text.slice(0, match.index);
+    const previousWord = before.match(/([A-Za-z]+)\s*$/)?.[1]?.toLowerCase();
+    if (previousWord && REPORTING_FORMS.has(previousWord)) continue;
+    const lowered = `${match[1].charAt(0).toLowerCase()}${match[1].slice(1)}`;
+    candidates.push(
+      makeTextCandidate(
+        'PUN-MID-SENTENCE-CASE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `, ${lowered} ${match[2]}`,
+        0.98,
+        'PUN',
+        `"${match[1]}" begins a new sentence only after terminal punctuation; after a comma it stays lowercase.`      )
+    );
+  }
+
   return candidates;
 }
-
 
 /**
  * Relative-clause agreement with a quantified "kind of" head:
@@ -2582,6 +2842,11 @@ const CAPABLE_OF_VERBS = new Set([
   'understand', 'recognize', 'recognise', 'implement', 'design', 'build',
   'create', 'generate', 'sustain', 'support', 'defend', 'justify', 'assess',
   'evaluate', 'interpret', 'translate', 'communicate', 'reproduce',
+  'replicate', 'repeating', 'repeat', 'analyze', 'analyse', 'verify', 'test',
+  'validate', 'monitor', 'model', 'compute', 'calculate', 'simulate',
+  'diagnose', 'treat', 'prevent', 'reduce', 'increase', 'improve', 'optimize',
+  'optimise', 'automate', 'integrate', 'scale', 'learn', 'reason', 'plan',
+  'organize', 'organise', 'coordinate', 'supervise', 'negotiate', 'persuade',
 ]);
 
 const REPORTING_FORMS = new Set([
@@ -3011,6 +3276,7 @@ export function analyzeBroadCoverage(
     ...addInfinitiveCandidates(text),
     ...addPrepositionalToCandidates(text),
     ...addAuxiliaryBaseCandidates(text),
+    ...addPassiveParticipleCandidates(text),
     ...addConditionalCandidates(text),
     ...addNegationCandidates(text),
     ...addValencyCandidates(text),

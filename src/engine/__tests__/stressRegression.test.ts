@@ -6,8 +6,6 @@ import { EngineConfig } from '../types';
 const engine = new IdiomOptimaEngine();
 const auto = (text: string): string =>
   engine.process(text, { mode: 'autoApply', minAutoApplyConfidence: 0.98 } as EngineConfig).outputText;
-const auto95 = (text: string): string =>
-  engine.process(text, { mode: 'autoApply', minAutoApplyConfidence: 0.95 } as EngineConfig).outputText;
 
 // Regression coverage for the out-of-distribution stress passage: every case
 // below was either a new error introduced by the engine or a clear miss.
@@ -172,10 +170,21 @@ test('countable plurals take number, not amount', () => {
   );
 });
 
-test('dangling modifiers lowercase a pronoun agent mid-sentence', () => {
-  assert.equal(
-    auto95('She entered the reading room. Walking through the archive, the files were difficult to locate.'),
-    'She entered the reading room. As she walked through the archive, the files were difficult to locate.'
+test('an inferred dangling agent stays a suggestion', () => {
+  const source =
+    'She entered the reading room. Walking through the archive, the files were difficult to locate.';
+  const result = engine.process(source, {
+    mode: 'autoApply',
+    minAutoApplyConfidence: 0.95,
+  } as EngineConfig);
+  assert.equal(result.outputText, source);
+  assert.ok(
+    result.suggestedCandidates.some(
+      (candidate) =>
+        candidate.ruleId === 'SYN-DANG-PRES-PART-001' &&
+        candidate.replacement === 'As she walked through the archive'
+    ),
+    'the inferred rewrite is offered as a suggestion'
   );
 });
 

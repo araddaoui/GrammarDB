@@ -1955,7 +1955,7 @@
       "description": "Prune redundant resumptive pronoun 'they' after relative pronoun 'who' before verb.",
       "match": {
         "type": "regex",
-        "pattern": "\\bwho\\s+they\\s+(completed|participated|worked|lived|studied|reported|demonstrated|wrote)\\b",
+        "pattern": "\\bwho\\s+they\\s+(completed|participated|worked|lived|studied|reported|demonstrated|wrote|protested|objected|complained|resigned|refused|agreed|spoke|arrived|volunteered|responded)\\b",
         "caseInsensitive": true
       },
       "replacement": "who $1",
@@ -4527,6 +4527,123 @@
       }
     },
     {
+      "id": "PREP-INSIST-IN-001",
+      "category": "PREP",
+      "tier": "tier1-local",
+      "status": "stable",
+      "riskLevel": "medium",
+      "priority": 92,
+      "description": "Correct \"insist in\" to \"insist on\".",
+      "match": {
+        "type": "regex",
+        "pattern": "\\b(insist|insists|insisted|insisting)\\s+in\\b",
+        "caseInsensitive": true
+      },
+      "replacement": "$1 on",
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "local_regex"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Dependent preposition for verb \"insist\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "They insisted in reporting every detail.",
+            "expected": "They insisted on reporting every detail."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They insisted on reporting every detail.",
+            "expected": "They insisted on reporting every detail."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-RESULT-TO-001",
+      "category": "PREP",
+      "tier": "tier1-local",
+      "status": "stable",
+      "riskLevel": "medium",
+      "priority": 92,
+      "description": "Correct \"result to\" to \"result in\".",
+      "match": {
+        "type": "regex",
+        "pattern": "\\b(result|results|resulted|resulting)\\s+to\\b",
+        "caseInsensitive": true
+      },
+      "replacement": "$1 in",
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "local_regex"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Dependent preposition for verb \"result\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "The intervention resulted to a significant improvement.",
+            "expected": "The intervention resulted in a significant improvement."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The intervention resulted in a significant improvement.",
+            "expected": "The intervention resulted in a significant improvement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-CONSISTENT-TO-001",
+      "category": "PREP",
+      "tier": "tier1-local",
+      "status": "stable",
+      "riskLevel": "medium",
+      "priority": 92,
+      "description": "Correct \"consistent to\" to \"consistent with\".",
+      "match": {
+        "type": "regex",
+        "pattern": "\\bconsistent\\s+to\\b",
+        "caseInsensitive": true
+      },
+      "replacement": "consistent with",
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "local_regex"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Adjective complementation for \"consistent\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "The results are consistent to the hypothesis.",
+            "expected": "The results are consistent with the hypothesis."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The results are consistent with the hypothesis.",
+            "expected": "The results are consistent with the hypothesis."
+          }
+        ]
+      }
+    },
+    {
       "id": "PREP-DESPITE-OF-001",
       "category": "PREP",
       "tier": "tier1-local",
@@ -5880,8 +5997,8 @@
         "relation": "dangling_present_participle"
       },
       "replacement": "When [Object] was/were [V3] | As [Inferred Agent] [V_past] ...",
-      "confidence": 0.98,
-      "autoApply": true,
+      "confidence": 0.95,
+      "autoApply": false,
       "enabled": true,
       "requires": [
         "clause_analyzer",
@@ -9311,6 +9428,83 @@
           {
             "input": "The committee has reached its decision.",
             "expected": "The committee has reached its decision."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-AUX-PARTICIPLE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 94,
+      "description": "Use the past participle after a be/perfect auxiliary (\"was wrote\" -> \"was written\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "auxiliary_past_participle"
+      },
+      "replacement": {
+        "type": "past_participle_form"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "morphology",
+        "irregular_verb_table"
+      ],
+      "guards": [],
+      "provenance": "Perfect and passive auxiliaries select the past participle.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The report was wrote quickly.",
+            "expected": "The report was written quickly."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The report was written quickly.",
+            "expected": "The report was written quickly."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUN-MID-SENTENCE-CASE-001",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "experimental",
+      "riskLevel": "high",
+      "priority": 92,
+      "description": "Lowercase a sentence-initial function word after a comma.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "mid_sentence_capitalization"
+      },
+      "replacement": {
+        "type": "lowercase_token"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "punctuation_analyzer"
+      ],
+      "guards": [],
+      "provenance": "A comma does not end a sentence, so the following word is not capitalized.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Although the sample was small, The findings were consistent.",
+            "expected": "Although the sample was small, the findings were consistent."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The sample was small, and the findings were consistent.",
+            "expected": "The sample was small, and the findings were consistent."
           }
         ]
       }

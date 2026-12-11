@@ -1731,7 +1731,7 @@
         "description": "Prune redundant resumptive pronoun 'they' after relative pronoun 'who' before verb.",
         "match": {
           "type": "regex",
-          "pattern": "\\bwho\\s+they\\s+(completed|participated|worked|lived|studied|reported|demonstrated|wrote)\\b",
+          "pattern": "\\bwho\\s+they\\s+(completed|participated|worked|lived|studied|reported|demonstrated|wrote|protested|objected|complained|resigned|refused|agreed|spoke|arrived|volunteered|responded)\\b",
           "caseInsensitive": true
         },
         "replacement": "who $1",
@@ -4228,6 +4228,123 @@
         "riskLevel": "medium"
       },
       {
+        "id": "PREP-INSIST-IN-001",
+        "category": "PREP",
+        "tier": "tier1-local",
+        "description": "Correct \"insist in\" to \"insist on\".",
+        "match": {
+          "type": "regex",
+          "pattern": "\\b(insist|insists|insisted|insisting)\\s+in\\b",
+          "caseInsensitive": true
+        },
+        "replacement": "$1 on",
+        "confidence": 0.99,
+        "priority": 92,
+        "autoApply": true,
+        "requires": [
+          "local_regex"
+        ],
+        "guards": [
+          "ignore_protected_spans"
+        ],
+        "examples": {
+          "positive": [
+            {
+              "input": "They insisted in reporting every detail.",
+              "expected": "They insisted on reporting every detail."
+            }
+          ],
+          "negative": [
+            {
+              "input": "They insisted on reporting every detail.",
+              "expected": "They insisted on reporting every detail."
+            }
+          ]
+        },
+        "provenance": "Dependent preposition for verb \"insist\".",
+        "enabled": true,
+        "status": "stable",
+        "riskLevel": "medium"
+      },
+      {
+        "id": "PREP-RESULT-TO-001",
+        "category": "PREP",
+        "tier": "tier1-local",
+        "description": "Correct \"result to\" to \"result in\".",
+        "match": {
+          "type": "regex",
+          "pattern": "\\b(result|results|resulted|resulting)\\s+to\\b",
+          "caseInsensitive": true
+        },
+        "replacement": "$1 in",
+        "confidence": 0.99,
+        "priority": 92,
+        "autoApply": true,
+        "requires": [
+          "local_regex"
+        ],
+        "guards": [
+          "ignore_protected_spans"
+        ],
+        "examples": {
+          "positive": [
+            {
+              "input": "The intervention resulted to a significant improvement.",
+              "expected": "The intervention resulted in a significant improvement."
+            }
+          ],
+          "negative": [
+            {
+              "input": "The intervention resulted in a significant improvement.",
+              "expected": "The intervention resulted in a significant improvement."
+            }
+          ]
+        },
+        "provenance": "Dependent preposition for verb \"result\".",
+        "enabled": true,
+        "status": "stable",
+        "riskLevel": "medium"
+      },
+      {
+        "id": "PREP-CONSISTENT-TO-001",
+        "category": "PREP",
+        "tier": "tier1-local",
+        "description": "Correct \"consistent to\" to \"consistent with\".",
+        "match": {
+          "type": "regex",
+          "pattern": "\\bconsistent\\s+to\\b",
+          "caseInsensitive": true
+        },
+        "replacement": "consistent with",
+        "confidence": 0.99,
+        "priority": 92,
+        "autoApply": true,
+        "requires": [
+          "local_regex"
+        ],
+        "guards": [
+          "ignore_protected_spans"
+        ],
+        "examples": {
+          "positive": [
+            {
+              "input": "The results are consistent to the hypothesis.",
+              "expected": "The results are consistent with the hypothesis."
+            }
+          ],
+          "negative": [
+            {
+              "input": "The results are consistent with the hypothesis.",
+              "expected": "The results are consistent with the hypothesis."
+            }
+          ]
+        },
+        "provenance": "Adjective complementation for \"consistent\".",
+        "enabled": true,
+        "status": "stable",
+        "riskLevel": "medium"
+      },
+      {
         "id": "PREP-DESPITE-OF-001",
         "category": "PREP",
         "tier": "tier1-local",
@@ -6372,6 +6489,9 @@
       "PREP-DEPEND-OF-001",
       "PREP-RESPONSIBLE-OF-001",
       "PREP-COMPLY-TO-001",
+      "PREP-INSIST-IN-001",
+      "PREP-RESULT-TO-001",
+      "PREP-CONSISTENT-TO-001",
       "PREP-DESPITE-OF-001",
       "PREP-DIFFERENT-FROM-001",
       "PREP-CONSIST-IN-001",
@@ -6505,6 +6625,8 @@
       "BC-ADV-MANNER-001",
       "AGR-NEITHER-NOR-001",
       "AGR-COLLECTIVE-VERB-001",
+      "TNS-AUX-PARTICIPLE-001",
+      "PUN-MID-SENTENCE-CASE-001",
       "TNS-TO-INF-001",
       "PREP-TO-GERUND-001",
       "TNS-AUX-BASE-001",
@@ -6547,13 +6669,13 @@
       "PUN-CAP-MID-001"
     ],
     "counts": {
-      "total": 278,
-      "exported": 157,
-      "excluded": 121
+      "total": 283,
+      "exported": 160,
+      "excluded": 123
     }
   },
   "manifest": {
-    "checksum": "cc8ccde2",
+    "checksum": "6bab8436",
     "algorithm": "fnv1a32"
   }
 }

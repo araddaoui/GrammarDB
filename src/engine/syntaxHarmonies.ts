@@ -678,7 +678,7 @@ function extractMandativeSubjunctiveCandidates(
   // Pattern B: Mandative governor + that + singular subject + 3sg -s verb -> bare base verb
   // e.g., "The board suggested that he submits the report early." -> "...that he submit..."
   const mandVerbRegex =
-    /\b(recommended|recommend|recommends|suggested|suggest|suggests|demanded|demand|demands|insisted|insist|insists|required|require|requires|requested|request|requests|urged|urge|urges|ordered|order|orders|proposed|propose|proposes|mandated|mandate|mandates|stipulated|stipulate|stipulates|decreed|decree|decrees)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2})\s+([a-z]+s)\b/gi;
+    /\b(recommended|recommend|recommends|suggested|suggest|suggests|demanded|demand|demands|insisted|insist|insists|required|require|requires|requested|request|requests|urged|urge|urges|ordered|order|orders|proposed|propose|proposes|mandated|mandate|mandates|stipulated|stipulate|stipulates|decreed|decree|decrees|asked|asks|ask|advised|advises|advise|directed|directs|direct|warned|warns|warn)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|every\s+[a-z-]+|all\s+[a-z-]+|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2})\s+(is|[a-z]+s)\b/gi;
 
   while ((m = mandVerbRegex.exec(sentenceText)) !== null) {
     const govVerb = m[1];
@@ -690,7 +690,15 @@ function extractMandativeSubjunctiveCandidates(
       continue;
     }
 
-    const baseVerb = BASE_VERB_3SG_MAP.get(verbLower);
+    // Present copula in a mandative complement: "that the report is submitted"
+    // -> "that the report be submitted". Past "was" is left alone because it
+    // usually signals an epistemic reading ("suggested that he was right").
+    let baseVerb: string | undefined;
+    if (verbLower === 'is') {
+      baseVerb = 'be';
+    } else {
+      baseVerb = BASE_VERB_3SG_MAP.get(verbLower);
+    }
     if (!baseVerb || baseVerb === verbLower) continue;
 
     const verbOffset = m[0].lastIndexOf(verb3sg);
@@ -708,6 +716,38 @@ function extractMandativeSubjunctiveCandidates(
       confidence: 0.98,
       category: 'COND',
       rationale: `Mandative subjunctive governed by '${govVerb}' requires base verb '${baseVerb}' rather than indicative '${verb3sg}'.`,
+      provenance: 'IdiomOptima Layer 2 Mandative Subjunctive Engine',
+    });
+  }
+
+  // Pattern B2: Mandative adjective governor + that + singular subject +
+  // 3sg verb -> bare base verb.
+  // "It is essential that every applicant submits a sample." -> "... submit ..."
+  const mandAdjVerbRegex =
+    /\b(?:is|was|remains?|becomes?|seems?)\s+(?:very\s+|absolutely\s+|critically\s+)?(essential|vital|crucial|imperative|important|necessary|mandatory|obligatory|advisable|urgent|critical|desirable|preferable|required|recommended)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|every\s+[a-z-]+|all\s+[a-z-]+|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2})\s+(is|[a-z]+s)\b/gi;
+
+  while ((m = mandAdjVerbRegex.exec(sentenceText)) !== null) {
+    const adjective = m[1];
+    const verb3sg = m[3];
+    const verbLower = verb3sg.toLowerCase();
+    const baseVerb =
+      verbLower === 'is' ? 'be' : BASE_VERB_3SG_MAP.get(verbLower);
+    if (!baseVerb || baseVerb === verbLower) continue;
+
+    const verbOffset = m[0].lastIndexOf(verb3sg);
+    if (verbOffset === -1) continue;
+    const vStart = sentenceStart + m.index + verbOffset;
+    const vEnd = vStart + verb3sg.length;
+
+    candidates.push({
+      ruleId: 'SUBJ-MAND-VERB-001',
+      start: vStart,
+      end: vEnd,
+      original: verb3sg,
+      replacement: baseVerb,
+      confidence: 0.98,
+      category: 'COND',
+      rationale: `Mandative adjective '${adjective}' requires base verb '${baseVerb}' rather than indicative '${verb3sg}'.`,
       provenance: 'IdiomOptima Layer 2 Mandative Subjunctive Engine',
     });
   }
@@ -861,6 +901,11 @@ const HUMAN_INDIVIDUAL_NOUNS = new Set([
   'journalist', 'journalists', 'reporter', 'reporters', 'friend', 'friends',
   'neighbor', 'neighbors', 'neighbour', 'neighbours', 'partner', 'partners',
   'specialist', 'specialists', 'coordinator', 'coordinators', 'representative', 'representatives',
+  'economist', 'economists', 'practitioner', 'practitioners', 'therapist', 'therapists',
+  'accountant', 'accountants', 'architect', 'architects', 'librarian', 'librarians',
+  'pharmacist', 'pharmacists', 'dentist', 'dentists', 'official', 'officials',
+  'politician', 'politicians', 'spokesperson', 'spokespeople', 'respondent', 'respondents',
+  'interviewee', 'interviewees', 'informant', 'informants',
 ]);
 
 // Verbs typical of sentential ", which ..." clauses referring to a whole previous event rather than the preceding noun
@@ -911,6 +956,14 @@ function extractHumanRelativePronounCandidates(
       const hasFiniteVerbBeforeNoun = INTERVENING_FINITE_VERBS.test(beforeNoun);
       const afterWhich = sentenceText.slice(m.index + m[0].length);
       const hasClosingAppositiveComma = /^[^.!?;\n]+,\s+[a-z]/i.test(afterWhich);
+
+      // A noun inside the predicate ("written by two authors, which improved
+      // the field") is not the antecedent of the comma-"which" clause; the
+      // clause refers to the whole event.
+      const leftClause = beforeNoun.split(/[.!?;:]/).pop() ?? '';
+      const prepositionInLeftClause =
+        /\b(?:by|with|of|from|to|in|on|at|for|among|between|under|over)\b/i.test(leftClause);
+      if (prepositionInLeftClause && hasFiniteVerbBeforeNoun) continue;
 
       // If preceded by a finite verb (e.g. "announced the merger to the employees, which surprised everyone")
       // AND not a closed appositive relative clause AND followed by a sentential event predicate, preserve!
