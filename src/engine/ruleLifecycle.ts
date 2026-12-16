@@ -1,0 +1,185 @@
+import { Rule, RuleStatus } from './types';
+
+/**
+ * Evidence-backed lifecycle promotions.
+ *
+ * A promotion never grants auto-application on its own: the runtime gate also
+ * requires positive and negative examples, a grammar-only category, no
+ * opt-out, and the caller's confidence threshold. What a promotion does is move
+ * a rule out of the uncertified `experimental` bucket, where it is
+ * suggestion-only, into a certified lifecycle status.
+ *
+ * Two kinds of evidence are accepted:
+ *
+ *  - `pilot-corpus`: the rule was exercised by the versioned grammar pilot and
+ *    produced only accepted edits (no incorrect or introduced edits).
+ *  - `regression-suite`: the rule is exercised end-to-end by the engine
+ *    regression suite, including its own positive, negative, and fixed-point
+ *    cases.
+ *
+ * Both are provisional. A larger, human-adjudicated corpus must confirm them
+ * before production performance claims are made, and the per-rule scorecard
+ * must demote any rule that later produces an incorrect or introduced edit.
+ */
+export interface PilotEvidence {
+  kind: 'pilot-corpus';
+  corpusId: string;
+  corpusVersion: string;
+  appliedEdits: number;
+  fixed: number;
+  incorrect: number;
+  introduced: number;
+}
+
+export interface RegressionEvidence {
+  kind: 'regression-suite';
+  suite: 'engine-regression';
+  /** Test file that exercises the rule end-to-end. */
+  file: string;
+  /** Case id or test name used as the audit anchor. */
+  case: string;
+}
+
+export interface RulePromotion {
+  ruleId: string;
+  note: string;
+  evidence: PilotEvidence | RegressionEvidence;
+}
+
+function pilot(
+  ruleId: string,
+  appliedEdits: number,
+  fixed: number,
+  incorrect: number,
+  introduced: number,
+  note: string
+): RulePromotion {
+  return {
+    ruleId,
+    note,
+    evidence: {
+      kind: 'pilot-corpus',
+      corpusId: 'grammar-pilot',
+      corpusVersion: '1',
+      appliedEdits,
+      fixed,
+      incorrect,
+      introduced,
+    },
+  };
+}
+
+function regression(
+  ruleId: string,
+  file: string,
+  caseName: string,
+  note: string
+): RulePromotion {
+  return {
+    ruleId,
+    note,
+    evidence: { kind: 'regression-suite', suite: 'engine-regression', file, case: caseName },
+  };
+}
+
+const PROMOTION_LIST: RulePromotion[] = [
+  // --- Pilot-corpus evidence -------------------------------------------------
+  pilot('ART-MASS-001', 1, 1, 0, 0, 'Pilot v1 after attributive-noun guard: a equipment fixed; a software engineer untouched.'),
+  pilot('BC-ADV-ADJ-001', 1, 1, 0, 0, 'Pilot v1: adjective-before-adjective adverb edit accepted.'),
+  pilot('BC-CONTRACTION-ITS-001', 1, 1, 0, 0, 'Pilot v1: possessive its -> it’s edit accepted.'),
+  pilot('BC-DET-COUNT-001', 1, 1, 0, 0, 'Pilot v1: quantifier + count-noun plural edit accepted.'),
+  pilot('BC-MASS-PLURAL-001', 1, 1, 0, 0, 'Pilot v1: mass-noun false plural edit accepted.'),
+  pilot('BC-POSS-COMPOUND-001', 1, 1, 0, 0, 'Pilot v1: person + body-part possessive edit accepted.'),
+  pilot('BC-PREP-MARRIED-TO-001', 1, 1, 0, 0, 'Pilot v1: married with -> married to edit accepted; regression test added.'),
+  pilot('BC-SPELL-TYPO-001', 5, 5, 0, 0, 'Pilot v1: five curated-typo edits accepted.'),
+  pilot('BC-SVA-COORD-001', 1, 1, 0, 0, 'Pilot v1: coordinated plural subject agreement accepted.'),
+  pilot('BC-SVA-PLURAL-001', 6, 6, 0, 0, 'Pilot v1 after relative-clause subject fix: no introduced agreement edits.'),
+  pilot('BC-SVA-SINGULAR-001', 5, 5, 0, 0, 'Pilot v1 after past-time guard: no incorrect present-tense edits.'),
+  pilot('DET-FEW-LITTLE-001', 1, 1, 0, 0, 'Pilot v1: few/little countability edit accepted.'),
+  pilot('PUN-OXFORD-001', 1, 1, 0, 0, 'Pilot v1: serial-comma edit accepted.'),
+  pilot('SUBJ-MAND-VERB-001', 1, 1, 0, 0, 'Pilot v1: mandative subjunctive edit accepted; regression test added.'),
+
+  // --- Engine regression-suite evidence -------------------------------------
+  regression('AGR-COLLECTIVE-PRON-001', 'motherOfAllTests.test.ts', 'verb-committee-have', 'Institutional collective takes the singular possessive.'),
+  regression('AGR-COLLECTIVE-VERB-001', 'motherOfAllTests.test.ts', 'verb-committee-have', 'Institutional collective takes singular agreement.'),
+  regression('AGR-EACH-OF-PRON-001', 'stressRegression.test.ts', 'distributive each is singular', 'Distributive each takes a singular verb.'),
+  regression('AGR-EACH-OF-PRON-002', 'stressRegression.test.ts', 'distributive each is singular', 'Distributive each takes the singular possessive.'),
+  regression('AGR-PRON-CASE-001', 'phaseA.test.ts', 'the multilingual-researchers paragraph is cleaned deterministically', 'Interrogative subject takes who, not whom.'),
+  regression('AGR-PRON-SUBJECT-COORD-001', 'stressRegression.test.ts', 'coordinated subjects take subject pronouns', 'Coordinated subject uses subject-case pronouns and person order.'),
+  regression('AGR-REL-KIND-001', 'phaseA.test.ts', 'pre-corrected there-insertion does not reverse kind-relative agreement', 'Relative verb agrees with the head of "kinds of X".'),
+  regression('AGR-THERE-EXPL-001', 'phaseA.test.ts', 'pre-corrected there-insertion does not reverse kind-relative agreement', 'Expletive there agrees with the real complement.'),
+  regression('ART-A-AN-001', 'phaseA.test.ts', 'article sound model fixes a-vowel words including apple', 'Article form follows the following sound.'),
+  regression('BC-ADV-MANNER-001', 'stressRegression.test.ts', 'manner verbs take adverbs', 'Manner adverb modifies the verb.'),
+  regression('BC-COLLOC-IN-HASTE-001', 'stressRegression.test.ts', 'fixed phrases and confusables', 'Fixed adverbial phrase takes no indefinite article.'),
+  regression('BC-DOUBLE-NEG-001', 'stressRegression.test.ts', 'double negatives are reduced once', 'Single negation with any.'),
+  regression('BC-DOUBLE-NEG-002', 'motherOfAllTests.test.ts', 'double-negative', 'Single negation with hardly.'),
+  regression('BC-MODAL-ABLE-001', 'motherOfAllTests.test.ts', 'modal-able', 'Modal does not stack with "able to".'),
+  regression('BC-PREP-ARRIVE-AT-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Arrive at a conclusion.'),
+  regression('BC-PREP-CAPABLE-GERUND-001', 'stressRegression.test.ts', 'capable of selects a gerund', 'Capable of takes a gerund.'),
+  regression('BC-PREP-CAPABLE-OF-001', 'motherOfAllTests.test.ts', 'prep-capable-to', 'Capable takes of, not to.'),
+  regression('BC-PREP-INTERESTED-IN-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Interested in, not on.'),
+  regression('COND-2ND-APODOSIS-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Second-conditional apodosis takes would.'),
+  regression('COND-APODOSIS-WILL-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Apodosis will becomes would after a past-tense antecedent.'),
+  regression('COND-IF-WOULD-HAVE-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Conditional antecedent takes past simple, not would have.'),
+  regression('DET-AS-COMPARATIVE-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Comparative frame uses as ... as with an adverb.'),
+  regression('DET-DOUBLE-COMP-001', 'motherOfAllTests.test.ts', 'cmp-more-better', 'Double comparative drops the extra degree word.'),
+  regression('DET-THAN-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Comparative uses than, not then.'),
+  regression('PREP-TO-GERUND-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Look forward to takes a gerund.'),
+  regression('PUN-CAP-MID-001', 'phaseA.test.ts', 'the multilingual-researchers paragraph is cleaned deterministically', 'Mid-sentence word after a comma keeps lower case.'),
+  regression('PUN-MID-SENTENCE-CASE-001', 'motherOfAllTests.test.ts', 'syn-mid-sentence-case', 'Mid-sentence clause keeps lower case.'),
+  regression('REL-HUMAN-WHO-001', 'motherOfAllTests.test.ts', 'syn-human-which', 'Human antecedent takes who.'),
+  regression('REL-PRON-COLLECTIVE-001', 'phaseA.test.ts', 'institutional collectives settle on one US/neutral style', 'Institutional collective takes which.'),
+  regression('REL-PRON-THING-001', 'phaseA.test.ts', 'the multilingual-researchers paragraph is cleaned deterministically', 'Non-human antecedent takes that, not who.'),
+  regression('REL-THAT-NONRESTRICTIVE-001', 'stressRegression.test.ts', 'nonrestrictive that becomes which', 'Nonrestrictive clause takes which.'),
+  regression('SPELL-LOOSE-001', 'stressRegression.test.ts', 'fixed phrases and confusables', 'Loose versus lose.'),
+  regression('SPELL-PRINCIPLE-001', 'stressRegression.test.ts', 'fixed phrases and confusables', 'Principle versus principal.'),
+  regression('SPELL-THEIR-001', 'stressRegression.test.ts', 'fixed phrases and confusables', 'Their versus they’re.'),
+  regression('SYN-COMMA-SPLICE-001', 'motherOfAllTests.test.ts', 'syn-comma-splice', 'Comma splice becomes a semicolon.'),
+  regression('SYN-DANG-GERUND-001', 'phaseA.test.ts', 'an explicit passive agent is used for dangling-agent rewrites', 'Dangling agent is rewritten with the explicit agent.'),
+  regression('SYN-FRAGMENT-REL-001', 'phaseA.test.ts', 'the multilingual-researchers paragraph is cleaned deterministically', 'Relative-clause fragment attaches to the preceding sentence.'),
+  regression('SYN-PARALLEL-LIST-001', 'motherOfAllTests.test.ts', 'syn-list-parallel', 'List members share a grammatical form.'),
+  regression('SYN-PARALLEL-NOT-ONLY-001', 'motherOfAllTests.test.ts', 'syn-not-only-inversion', 'Not only ... but also keeps parallel structure.'),
+  regression('SYN-REASON-BECAUSE-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Reason is that, not reason is because.'),
+  regression('TNS-AUX-PARTICIPLE-001', 'motherOfAllTests.test.ts', 'verb-passive-wrote', 'Passive auxiliary takes the past participle.'),
+  regression('TNS-TO-INF-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Infinitive marker takes the base form.'),
+  regression('VAL-ASK-WHETHER-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Ask whether, without that.'),
+  regression('VAL-GERUND-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Enjoy takes a gerund.'),
+  regression('VAL-INFINITIVE-PAST-001', 'motherOfAllTests.test.ts', 'verb-infinitive-wrote', 'Infinitive takes the base form after to.'),
+  regression('VAL-LIKELY-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Likely takes a to-infinitive.'),
+  regression('VAL-SAY-TELL-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Tell takes an indirect object; say does not.'),
+  regression('VAL-SUGGEST-TO-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Suggest takes a that-clause or gerund, not an object + to.'),
+  regression('WORD-POSS-COMPOUND-002', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Compound possessor takes the possessive marker.'),
+  regression('WORD-POSS-IRREGULAR-001', 'motherOfAllTests.test.ts', 'poss-childrens', 'Irregular plural takes the apostrophe possessive.'),
+];
+
+export const RULE_PROMOTIONS: Readonly<Record<string, RulePromotion>> = Object.fromEntries(
+  PROMOTION_LIST.map((promotion) => [promotion.ruleId, promotion])
+);
+
+function baseRuleStatus(rule: Rule): RuleStatus {
+  if (rule.status) return rule.status;
+  return rule.match.type === 'regex' && typeof rule.match.pattern === 'string'
+    ? 'stable'
+    : 'experimental';
+}
+
+/**
+ * Effective lifecycle status.
+ *
+ * `stable` remains the regex-only export tier. Analyser-backed rules with
+ * evidence are `candidate`: certified for auto-application by the gate, but not
+ * exported as stable to regex-only consumers. Deprecated always wins.
+ */
+export function effectiveRuleStatus(rule: Rule): RuleStatus {
+  if (rule.status === 'deprecated') return 'deprecated';
+  if (RULE_PROMOTIONS[rule.id]) {
+    return rule.match.type === 'regex' && typeof rule.match.pattern === 'string'
+      ? 'stable'
+      : 'candidate';
+  }
+  return baseRuleStatus(rule);
+}
+
+export function promotionFor(ruleId: string): RulePromotion | undefined {
+  return RULE_PROMOTIONS[ruleId];
+}

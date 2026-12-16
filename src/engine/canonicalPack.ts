@@ -3,6 +3,7 @@ import { COMPREHENSIVE_RULES } from './rules';
 import { CONDITIONAL_RULES } from './conditionals';
 import { BROAD_COVERAGE_RULES } from './broadCoverageRules';
 import { OFFICIAL_GRAMMAR_EXCEPTIONS } from './guards';
+import { effectiveRuleStatus } from './ruleLifecycle';
 import { CANONICAL_PACK_ID, CANONICAL_PACK_VERSION, CANONICAL_ENGINE_VERSION } from './version';
 
 /**
@@ -17,11 +18,7 @@ import { CANONICAL_PACK_ID, CANONICAL_PACK_VERSION, CANONICAL_ENGINE_VERSION } f
  * Authors may override by setting `rule.status` directly.
  */
 export function deriveRuleStatus(rule: Rule): RuleStatus {
-  if (rule.status) return rule.status;
-  if (rule.match.type === 'regex' && typeof rule.match.pattern === 'string') {
-    return 'stable';
-  }
-  return 'experimental';
+  return effectiveRuleStatus(rule);
 }
 
 export function deriveRuleRisk(rule: Rule): RuleRiskLevel {

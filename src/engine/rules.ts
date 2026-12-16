@@ -705,6 +705,10 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     autoApply: true,
     requires: ['conditional-matrix-analyzer'],
     guards: ['ignore_protected_spans'],
+    examples: {
+      positive: [{ input: 'If she had saved more last year, she can afford a house today.', expected: 'If she had saved more last year, she could afford a house today.' }],
+      negative: [{ input: 'If she had saved more last year, she could afford a house today.', expected: 'If she had saved more last year, she could afford a house today.' }],
+    },
     provenance: 'Mixed conditional with past condition and present outcome requires conditional "could".',
     enabled: true,
   },
@@ -722,6 +726,10 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     autoApply: true,
     requires: ['conditional-matrix-analyzer'],
     guards: ['ignore_protected_spans'],
+    examples: {
+      positive: [{ input: 'If he had taken the medicine, he may feel better today.', expected: 'If he had taken the medicine, he might feel better today.' }],
+      negative: [{ input: 'If he had taken the medicine, he might feel better today.', expected: 'If he had taken the medicine, he might feel better today.' }],
+    },
     provenance: 'Mixed conditional with past condition and present outcome requires conditional "might".',
     enabled: true,
   },
@@ -760,6 +768,10 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     autoApply: true,
     requires: ['conditional-matrix-analyzer'],
     guards: ['ignore_protected_spans'],
+    examples: {
+      positive: [{ input: 'If they had left earlier, they will have arrived on time.', expected: 'If they had left earlier, they would have arrived on time.' }],
+      negative: [{ input: 'If they had left earlier, they would have arrived on time.', expected: 'If they had left earlier, they would have arrived on time.' }],
+    },
     provenance: 'Third conditional counterfactual condition requires "would have".',
     enabled: true,
   },
@@ -798,24 +810,11 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     autoApply: true,
     requires: ['conditional-matrix-analyzer'],
     guards: ['ignore_protected_spans'],
-    provenance: 'Second conditional hypothetical condition requires "could".',
-    enabled: true,
-  },
-  {
-    id: 'COND-1ST-PROT-WILL-001',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    description: "Remove erroneous future modal 'will' from first conditional protasis.",
-    match: {
-      type: 'dependency_pattern',
+    examples: {
+      positive: [{ input: 'If I had more time, I can visit the museum.', expected: 'If I had more time, I could visit the museum.' }],
+      negative: [{ input: 'If I had more time, I could visit the museum.', expected: 'If I had more time, I could visit the museum.' }],
     },
-    replacement: '',
-    confidence: 0.985,
-    priority: 96,
-    autoApply: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'First conditional protasis requires present tense.',
+    provenance: 'Second conditional hypothetical condition requires "could".',
     enabled: true,
   },
   {
@@ -1145,7 +1144,10 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: "Correct embedded indirect question inversion following matrix cognitive/reporting verbs (e.g. 'wonder where is he' -> 'where he is').",
     match: {
       type: 'regex',
-      pattern: '\\b(realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since))',
+      // The trailing subject is followed either by the end of the clause or by a
+      // participial predicate ("why was the reaction delayed"); in both cases
+      // the finite verb moves after the subject.
+      pattern: '\\b(realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en)\\b)',
       caseInsensitive: true,
     },
     replacement: '$1 $2 $4 $3',
@@ -1332,10 +1334,10 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: 'Correct subject-verb agreement between plural scientific nouns and 3rd-person singular verbs (e.g. "results shows" -> "results show").',
     match: {
       type: 'regex',
-      pattern: '\\b(results|findings|data|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+(shows|demonstrates|indicates|reveals|suggests|confirms|supports|exhibits|proves|concludes|suffers|differs|requires)\\b',
+      pattern: '\\b(results|findings|data|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+((?:show|demonstrate|indicate|reveal|suggest|confirm|support|exhibit|prove|conclude|suffer|differ|require))s\\b',
       caseInsensitive: true,
     },
-    replacement: '$1 show', // Handled with general mapping in replace
+    replacement: '$1 $2',
     confidence: 0.99,
     priority: 93,
     autoApply: true,
@@ -1378,10 +1380,10 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: 'Correct "findings demonstrates/indicates" to plural verb.',
     match: {
       type: 'regex',
-      pattern: '\\b(the\\s+findings|findings)\\s+(demonstrates|indicates|reveals|suggests)\\b',
+      pattern: '\\b(the\\s+findings|findings)\\s+((?:demonstrate|indicate|reveal|suggest))s\\b',
       caseInsensitive: true,
     },
-    replacement: '$1 demonstrate',
+    replacement: '$1 $2',
     confidence: 0.99,
     priority: 95,
     autoApply: true,
@@ -1789,21 +1791,21 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     id: 'AGR-NEITHER-OF-001',
     category: 'AGR',
     tier: 'tier1-local',
-    description: 'Correct "Neither of the [plural] are/were" to singular auxiliary.',
+    description: 'Correct "Neither of the [plural] are" to singular "is".',
     match: {
       type: 'regex',
-      pattern: '\\bNeither\\s+of\\s+(?:the\\s+)?([a-z]+s)\\s+(are|were)\\b',
+      pattern: '\\bNeither\\s+of\\s+(?:the\\s+)?([a-z]+s)\\s+are\\b',
       caseInsensitive: true,
     },
-    replacement: 'Neither of the $1 is', // specialized below
+    replacement: 'Neither of the $1 is',
     confidence: 0.985,
     priority: 90,
     autoApply: true,
     requires: ['local_regex'],
     guards: ['ignore_protected_spans'],
     examples: {
-      positive: [{ input: 'Neither of the hypotheses were confirmed.', expected: 'Neither of the hypotheses was confirmed.' }],
-      negative: [{ input: 'Neither of the hypotheses was confirmed.', expected: 'Neither of the hypotheses was confirmed.' }],
+      positive: [{ input: 'Neither of the hypotheses are confirmed.', expected: 'Neither of the hypotheses is confirmed.' }],
+      negative: [{ input: 'Neither of the hypotheses is confirmed.', expected: 'Neither of the hypotheses is confirmed.' }],
     },
     provenance: 'Formal correlative singular concordance.',
     enabled: true,
@@ -2631,10 +2633,13 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     id: 'PREP-MENTION-ABOUT-001',
     category: 'PREP',
     tier: 'tier1-local',
-    description: "Prune redundant preposition 'about' after 'mention'.",
+    description: "Prune redundant preposition 'about' after the verb 'mention'.",
     match: {
       type: 'regex',
-      pattern: '\\b(mention|mentions|mentioned|mentioning)\\s+about\\b',
+      // "a mention about" / "no mention about" is a noun phrase, not the verb;
+      // only prune when "mention" is not preceded by a determiner/quantifier.
+      pattern:
+        "(?<!\\b(?:a|an|the|this|that|these|those|no|any|every|some|one|his|her|their|our|your|its|much|more|less|little)\\s)\\b(mention|mentions|mentioned|mentioning)\\s+about\\b",
       caseInsensitive: true,
     },
     replacement: '$1',
@@ -3566,7 +3571,12 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: 'Correct copula agreement "plural noun + is" to "are" (e.g. "the findings is" -> "the findings are").',
     match: {
       type: 'regex',
-      pattern: '\\b((?:the\\s+)?(?:' + AGR_PLURAL_NOUNS + '))\\s+is\\b',
+      // "Neither/either/one of the [plural]" takes a singular verb even though
+      // the closest noun is plural; let the distributor rules handle it.
+      pattern:
+        '(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:' +
+        AGR_PLURAL_NOUNS +
+        '))\\s+is\\b',
       caseInsensitive: true,
     },
     replacement: '$1 are',
@@ -3589,7 +3599,12 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: 'Correct copula agreement "plural noun + was" to "were".',
     match: {
       type: 'regex',
-      pattern: '\\b((?:the\\s+)?(?:' + AGR_PLURAL_NOUNS + '))\\s+was\\b',
+      // "Neither/either/one of the [plural]" takes a singular verb even though
+      // the closest noun is plural; let the distributor rules handle it.
+      pattern:
+        '(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:' +
+        AGR_PLURAL_NOUNS +
+        '))\\s+was\\b',
       caseInsensitive: true,
     },
     replacement: '$1 were',
@@ -3612,7 +3627,12 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: 'Correct auxiliary agreement "plural noun + has" to "have".',
     match: {
       type: 'regex',
-      pattern: '\\b((?:the\\s+)?(?:' + AGR_PLURAL_NOUNS + '))\\s+has\\b',
+      // "Neither/either/one of the [plural]" takes a singular verb even though
+      // the closest noun is plural; let the distributor rules handle it.
+      pattern:
+        '(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:' +
+        AGR_PLURAL_NOUNS +
+        '))\\s+has\\b',
       caseInsensitive: true,
     },
     replacement: '$1 have',

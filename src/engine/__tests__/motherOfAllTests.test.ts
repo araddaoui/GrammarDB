@@ -72,6 +72,25 @@ test('mother: suggestion-only cases do not change the text', () => {
   assert.deepEqual(failures, [], failures.join('\n\n'));
 });
 
+test('mother: concision is suggested but never auto-applied', () => {
+  const cases = MOTHER_CASES.filter((c) => c.tier === 'out-of-scope');
+  const failures: string[] = [];
+  for (const testCase of cases) {
+    const result = run(testCase.source, DEFAULT);
+    if (result.outputText !== testCase.source) {
+      failures.push(
+        `${describe(testCase)}\n  actual: ${JSON.stringify(result.outputText)}\n  rules: ${JSON.stringify(
+          result.appliedCandidates.map((c) => c.ruleId)
+        )}`
+      );
+    }
+    if (!result.suggestedCandidates.some((c) => c.replacement && c.replacement !== c.original)) {
+      failures.push(`${describe(testCase)}\n  expected a concision suggestion, got none`);
+    }
+  }
+  assert.deepEqual(failures, [], failures.join('\n\n'));
+});
+
 test('mother: must-not-change cases are untouched', () => {
   const cases = MOTHER_CASES.filter((c) => c.tier === 'nochange');
   const failures: string[] = [];

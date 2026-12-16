@@ -1,4 +1,5 @@
 import { CorrectionCandidate, Rule } from './types';
+import { COMPREHENSIVE_RULES } from './rules';
 import { segmentSentences } from './segmenter';
 import { IRREGULAR_VERBS } from '../data/irregularVerbs';
 
@@ -51,128 +52,23 @@ const PAST_OUTCOME_MARKERS = /\b(yesterday|last year|last month|last week|back t
 const PAST_PARTICIPLE_PATTERN =
   '(?:\\w+ed|\\w+en|\\w+t|been|done|gone|seen|taken|found|known|had|come|become|invested|dropped|bought|made|thought|written|built|paid|chosen|spoken|met|sent|left|kept|given|lost|brought|felt|broken|heard|caught|run|won)';
 
-export const CONDITIONAL_RULES: Rule[] = [
-  {
-    id: 'COND-MIX-PAST-PRES-001',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    priority: 96,
-    description: "Harmonize future modal 'will' to conditional 'would' in apodosis referencing present outcome of past counterfactual condition.",
-    match: { type: 'dependency_pattern' },
-    replacement: 'would',
-    confidence: 0.985,
-    autoApply: true,
-    enabled: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'Layer 1 Systematic Conditional Harmonizer: Mixed Conditional (Past Condition -> Present Consequence).',
-  },
-  {
-    id: 'COND-MIX-PAST-PRES-002',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    priority: 96,
-    description: "Harmonize modal 'can' to 'could' in apodosis referencing present outcome of past counterfactual condition.",
-    match: { type: 'dependency_pattern' },
-    replacement: 'could',
-    confidence: 0.985,
-    autoApply: true,
-    enabled: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'Layer 1 Systematic Conditional Harmonizer: Mixed Conditional (Past Condition -> Present Consequence).',
-  },
-  {
-    id: 'COND-MIX-PAST-PRES-003',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    priority: 96,
-    description: "Harmonize modal 'may' to 'might' in apodosis referencing present outcome of past counterfactual condition.",
-    match: { type: 'dependency_pattern' },
-    replacement: 'might',
-    confidence: 0.985,
-    autoApply: true,
-    enabled: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'Layer 1 Systematic Conditional Harmonizer: Mixed Conditional (Past Condition -> Present Consequence).',
-  },
-  {
-    id: 'COND-3RD-APODOSIS-001',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    priority: 96,
-    description: "Harmonize future modal 'will' to 'would have + past participle' in third conditional counterfactual past apodosis.",
-    match: { type: 'dependency_pattern' },
-    replacement: 'would have',
-    confidence: 0.985,
-    autoApply: true,
-    enabled: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'Layer 1 Systematic Conditional Harmonizer: Third Conditional (Past Counterfactual Matrix).',
-  },
-  {
-    id: 'COND-3RD-WILLHAVE-001',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    priority: 96,
-    description: "Harmonize 'will have' to 'would have' in third conditional counterfactual past apodosis.",
-    match: { type: 'dependency_pattern' },
-    replacement: 'would have',
-    confidence: 0.985,
-    autoApply: true,
-    enabled: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'Layer 1 Systematic Conditional Harmonizer: Third Conditional (Past Counterfactual Matrix).',
-  },
-  {
-    id: 'COND-2ND-APODOSIS-001',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    priority: 96,
-    description: "Harmonize future modal 'will' to 'would' in second conditional hypothetical apodosis.",
-    match: { type: 'dependency_pattern' },
-    replacement: 'would',
-    confidence: 0.985,
-    autoApply: true,
-    enabled: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'Layer 1 Systematic Conditional Harmonizer: Second Conditional (Hypothetical Present Matrix).',
-  },
-  {
-    id: 'COND-2ND-CAN-001',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    priority: 96,
-    description: "Harmonize modal 'can' to 'could' in second conditional hypothetical apodosis.",
-    match: { type: 'dependency_pattern' },
-    replacement: 'could',
-    confidence: 0.985,
-    autoApply: true,
-    enabled: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'Layer 1 Systematic Conditional Harmonizer: Second Conditional (Hypothetical Present Matrix).',
-  },
-  {
-    id: 'COND-1ST-PROT-WILL-001',
-    category: 'COND',
-    tier: 'tier2-syntax',
-    priority: 96,
-    description: "Remove erroneous future modal 'will' from first conditional protasis.",
-    match: { type: 'dependency_pattern' },
-    replacement: '',
-    confidence: 0.985,
-    autoApply: true,
-    enabled: true,
-    requires: ['conditional-matrix-analyzer'],
-    guards: ['ignore_protected_spans'],
-    provenance: 'Layer 1 Systematic Conditional Harmonizer: First Conditional (Protasis Present Frame).',
-  },
-];
+/**
+ * Rule metadata for the conditional analyser is authored in `rules.ts` so
+ * every rule id has exactly one definition. This module owns the analyser and
+ * re-exports the conditional subset that it can emit.
+ */
+const CONDITIONAL_RULE_IDS = new Set([
+  'COND-MIX-PAST-PRES-001',
+  'COND-MIX-PAST-PRES-002',
+  'COND-MIX-PAST-PRES-003',
+  'COND-3RD-APODOSIS-001',
+  'COND-3RD-WILLHAVE-001',
+  'COND-2ND-APODOSIS-001',
+  'COND-2ND-CAN-001',
+]);
+export const CONDITIONAL_RULES: Rule[] = COMPREHENSIVE_RULES.filter((rule) =>
+  CONDITIONAL_RULE_IDS.has(rule.id)
+);
 
 interface ClauseInfo {
   protasisText: string;

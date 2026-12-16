@@ -12,9 +12,15 @@
     "rules:export": "tsx scripts/export-canonical-rules.ts",
     "rules:validate": "tsx scripts/validate-rules.ts",
     "rules:check": "tsx scripts/check-rule-drift.ts",
+    "rules:ledger": "tsx scripts/rule-ledger.ts",
+    "rules:ledger:check": "tsx scripts/rule-ledger.ts --check",
+    "rules:evidence": "tsx scripts/rule-evidence.ts",
+    "rules:evidence:gate": "tsx scripts/rule-evidence.ts --gate",
     "rules:audit": "tsx scripts/rule-audit.ts",
     "baseline:divergence": "tsx scripts/divergence.ts",
     "bench": "tsx scripts/benchmark.ts",
+    "eval:grammar": "tsx scripts/evaluate-grammar.ts",
+    "eval:grammar:gate": "tsx scripts/evaluate-grammar.ts --gate",
     "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {

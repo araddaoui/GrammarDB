@@ -1567,7 +1567,7 @@
         "description": "Correct embedded indirect question inversion following matrix cognitive/reporting verbs (e.g. 'wonder where is he' -> 'where he is').",
         "match": {
           "type": "regex",
-          "pattern": "\\b(realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since))",
+          "pattern": "\\b(realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en)\\b)",
           "caseInsensitive": true
         },
         "replacement": "$1 $2 $4 $3",
@@ -1770,10 +1770,10 @@
         "description": "Correct subject-verb agreement between plural scientific nouns and 3rd-person singular verbs (e.g. \"results shows\" -> \"results show\").",
         "match": {
           "type": "regex",
-          "pattern": "\\b(results|findings|data|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+(shows|demonstrates|indicates|reveals|suggests|confirms|supports|exhibits|proves|concludes|suffers|differs|requires)\\b",
+          "pattern": "\\b(results|findings|data|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+((?:show|demonstrate|indicate|reveal|suggest|confirm|support|exhibit|prove|conclude|suffer|differ|require))s\\b",
           "caseInsensitive": true
         },
-        "replacement": "$1 show",
+        "replacement": "$1 $2",
         "confidence": 0.99,
         "priority": 93,
         "autoApply": true,
@@ -1848,10 +1848,10 @@
         "description": "Correct \"findings demonstrates/indicates\" to plural verb.",
         "match": {
           "type": "regex",
-          "pattern": "\\b(the\\s+findings|findings)\\s+(demonstrates|indicates|reveals|suggests)\\b",
+          "pattern": "\\b(the\\s+findings|findings)\\s+((?:demonstrate|indicate|reveal|suggest))s\\b",
           "caseInsensitive": true
         },
-        "replacement": "$1 demonstrate",
+        "replacement": "$1 $2",
         "confidence": 0.99,
         "priority": 95,
         "autoApply": true,
@@ -2550,10 +2550,10 @@
         "id": "AGR-NEITHER-OF-001",
         "category": "AGR",
         "tier": "tier1-local",
-        "description": "Correct \"Neither of the [plural] are/were\" to singular auxiliary.",
+        "description": "Correct \"Neither of the [plural] are\" to singular \"is\".",
         "match": {
           "type": "regex",
-          "pattern": "\\bNeither\\s+of\\s+(?:the\\s+)?([a-z]+s)\\s+(are|were)\\b",
+          "pattern": "\\bNeither\\s+of\\s+(?:the\\s+)?([a-z]+s)\\s+are\\b",
           "caseInsensitive": true
         },
         "replacement": "Neither of the $1 is",
@@ -2569,14 +2569,14 @@
         "examples": {
           "positive": [
             {
-              "input": "Neither of the hypotheses were confirmed.",
-              "expected": "Neither of the hypotheses was confirmed."
+              "input": "Neither of the hypotheses are confirmed.",
+              "expected": "Neither of the hypotheses is confirmed."
             }
           ],
           "negative": [
             {
-              "input": "Neither of the hypotheses was confirmed.",
-              "expected": "Neither of the hypotheses was confirmed."
+              "input": "Neither of the hypotheses is confirmed.",
+              "expected": "Neither of the hypotheses is confirmed."
             }
           ]
         },
@@ -3958,10 +3958,10 @@
         "id": "PREP-MENTION-ABOUT-001",
         "category": "PREP",
         "tier": "tier1-local",
-        "description": "Prune redundant preposition 'about' after 'mention'.",
+        "description": "Prune redundant preposition 'about' after the verb 'mention'.",
         "match": {
           "type": "regex",
-          "pattern": "\\b(mention|mentions|mentioned|mentioning)\\s+about\\b",
+          "pattern": "(?<!\\b(?:a|an|the|this|that|these|those|no|any|every|some|one|his|her|their|our|your|its|much|more|less|little)\\s)\\b(mention|mentions|mentioned|mentioning)\\s+about\\b",
           "caseInsensitive": true
         },
         "replacement": "$1",
@@ -5916,7 +5916,7 @@
         "description": "Correct copula agreement \"plural noun + is\" to \"are\" (e.g. \"the findings is\" -> \"the findings are\").",
         "match": {
           "type": "regex",
-          "pattern": "\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+is\\b",
+          "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+is\\b",
           "caseInsensitive": true
         },
         "replacement": "$1 are",
@@ -5955,7 +5955,7 @@
         "description": "Correct copula agreement \"plural noun + was\" to \"were\".",
         "match": {
           "type": "regex",
-          "pattern": "\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+was\\b",
+          "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+was\\b",
           "caseInsensitive": true
         },
         "replacement": "$1 were",
@@ -5994,7 +5994,7 @@
         "description": "Correct auxiliary agreement \"plural noun + has\" to \"have\".",
         "match": {
           "type": "regex",
-          "pattern": "\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+has\\b",
+          "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+has\\b",
           "caseInsensitive": true
         },
         "replacement": "$1 have",
@@ -6551,7 +6551,6 @@
       "COND-3RD-WILLHAVE-001",
       "COND-2ND-APODOSIS-001",
       "COND-2ND-CAN-001",
-      "COND-1ST-PROT-WILL-001",
       "AGR-HEAD-001",
       "AGR-HEAD-EMBED-001",
       "STYLE-DANGLING-001",
@@ -6669,13 +6668,13 @@
       "PUN-CAP-MID-001"
     ],
     "counts": {
-      "total": 283,
+      "total": 282,
       "exported": 160,
-      "excluded": 123
+      "excluded": 122
     }
   },
   "manifest": {
-    "checksum": "6bab8436",
+    "checksum": "8e34fe22",
     "algorithm": "fnv1a32"
   }
 }

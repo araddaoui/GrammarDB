@@ -8,17 +8,19 @@
  * passive, parallelism), punctuation/spelling/possessive/concise prose,
  * protected spans and dialect/precision traps.
  *
- * Each case declares one of three tiers:
- *   - `auto`     the engine must apply the correction automatically
- *   - `suggest`  the text must be left alone (a suggestion may be offered)
- *   - `nochange` the text is already correct and must survive untouched
+ * Each case declares one of four tiers:
+ *   - `auto`        the engine must apply the grammar correction automatically
+ *   - `suggest`     the text must be left alone (a suggestion may be offered)
+ *   - `nochange`    the text is already correct and must survive untouched
+ *   - `out-of-scope` the change is style/concision, not grammar; it must stay a
+ *                    suggestion and never be auto-applied
  *
  * The golden direction is `source -> target`. The fixed-point direction is
  * `target -> target`; a single change there is a regression, because the
  * engine would "correct" prose that is already correct.
  */
 
-export type MotherTier = 'auto' | 'suggest' | 'nochange';
+export type MotherTier = 'auto' | 'suggest' | 'nochange' | 'out-of-scope';
 
 export interface MotherCase {
   /** Stable identifier used in failure messages. */
@@ -382,35 +384,35 @@ export const MOTHER_CASES: MotherCase[] = [
   {
     id: 'concise-delve',
     family: 'concise',
-    tier: 'auto',
+    tier: 'out-of-scope',
     source: 'The authors delve into the implications of their findings.',
     target: 'The authors examine the implications of their findings.',
   },
   {
     id: 'concise-pivotal',
     family: 'concise',
-    tier: 'auto',
+    tier: 'out-of-scope',
     source: 'The intervention played a pivotal role in reducing dropout rates.',
     target: 'The intervention helped reduce dropout rates.',
   },
   {
     id: 'concise-etc',
     family: 'concise',
-    tier: 'auto',
+    tier: 'out-of-scope',
     source: 'The survey measured variables such as age, income, and education, etc.',
     target: 'The survey measured variables such as age, income, and education.',
   },
   {
     id: 'concise-in-order-to',
     family: 'concise',
-    tier: 'auto',
+    tier: 'out-of-scope',
     source: 'In order to improve accuracy, the team recalibrated the instrument.',
     target: 'To improve accuracy, the team recalibrated the instrument.',
   },
   {
     id: 'concise-due-to-the-fact',
     family: 'concise',
-    tier: 'auto',
+    tier: 'out-of-scope',
     source: 'Due to the fact that the sample was small, the results are tentative.',
     target: 'Because the sample was small, the results are tentative.',
   },

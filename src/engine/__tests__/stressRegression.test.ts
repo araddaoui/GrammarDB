@@ -194,3 +194,19 @@ test('a human collective is never forced into plural agreement', () => {
     'The team works with software for analysis.'
   );
 });
+
+test('mandative governors take the subjunctive base verb', () => {
+  assert.equal(
+    auto('The board suggested that he submits the report early.'),
+    'The board suggested that he submit the report early.'
+  );
+  assert.equal(
+    auto('It is essential that every applicant submits a sample.'),
+    'It is essential that every applicant submit a sample.'
+  );
+  // A factive "suggests that" clause is not mandative.
+  assert.equal(
+    auto('The study suggests that exercise reduces cognitive decline.'),
+    'The study suggests that exercise reduces cognitive decline.'
+  );
+});

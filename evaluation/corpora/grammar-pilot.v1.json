@@ -1,0 +1,1750 @@
+{
+  "corpusId": "idiomoptima.grammar.pilot",
+  "version": "1.0.0",
+  "status": "seed-provisional",
+  "description": "Grammar-only pilot gold corpus. Dev cases migrate the legacy benchmark; holdout cases are seed-authored and cover single-family grammar errors, mechanics, clean controls, protected controls, and short mixed paragraphs. Labels have not been human-adjudicated.",
+  "createdAt": "2026-12-15T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "dev-clean-001",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "The quick brown fox jumps over the lazy dog.",
+      "expectedOutput": "The quick brown fox jumps over the lazy dog.",
+      "goldIssues": [],
+      "source": "migrated:src/benchmark/corpus.json#clean-001",
+      "tags": [
+        "pangram"
+      ]
+    },
+    {
+      "id": "dev-clean-002",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "Our team meets on Mondays.",
+      "expectedOutput": "Our team meets on Mondays.",
+      "goldIssues": [],
+      "source": "migrated:src/benchmark/corpus.json#clean-002"
+    },
+    {
+      "id": "dev-clean-003",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "She said, \"I will be there at noon.\"",
+      "expectedOutput": "She said, \"I will be there at noon.\"",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 10,
+          "end": 36,
+          "reason": "quoted material"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#clean-003",
+      "tags": [
+        "quote"
+      ]
+    },
+    {
+      "id": "dev-clean-004",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "The report was well-written and concise.",
+      "expectedOutput": "The report was well-written and concise.",
+      "goldIssues": [],
+      "source": "migrated:src/benchmark/corpus.json#clean-004"
+    },
+    {
+      "id": "dev-clean-005",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "He doesn't know the answer.",
+      "expectedOutput": "He doesn't know the answer.",
+      "goldIssues": [],
+      "source": "migrated:src/benchmark/corpus.json#clean-005"
+    },
+    {
+      "id": "dev-clean-006",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "This is an apple.",
+      "expectedOutput": "This is an apple.",
+      "goldIssues": [],
+      "source": "migrated:src/benchmark/corpus.json#clean-006"
+    },
+    {
+      "id": "dev-clean-007",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "An hour has passed.",
+      "expectedOutput": "An hour has passed.",
+      "goldIssues": [],
+      "source": "migrated:src/benchmark/corpus.json#clean-007"
+    },
+    {
+      "id": "dev-clean-008",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "A university was founded in 1890.",
+      "expectedOutput": "A university was founded in 1890.",
+      "goldIssues": [],
+      "source": "migrated:src/benchmark/corpus.json#clean-008"
+    },
+    {
+      "id": "dev-clean-009",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "Use `const x = 1;` to declare a constant.",
+      "expectedOutput": "Use `const x = 1;` to declare a constant.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 4,
+          "end": 18,
+          "reason": "inline code"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#clean-009",
+      "tags": [
+        "inline-code"
+      ]
+    },
+    {
+      "id": "dev-clean-010",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "Visit https://example.com for details.",
+      "expectedOutput": "Visit https://example.com for details.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 6,
+          "end": 25,
+          "reason": "url"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#clean-010",
+      "tags": [
+        "url"
+      ]
+    },
+    {
+      "id": "dev-guard-001",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "Use `const x  = 1;` to declare a constant.",
+      "expectedOutput": "Use `const x  = 1;` to declare a constant.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 4,
+          "end": 19,
+          "reason": "inline code"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#guard-001",
+      "tags": [
+        "inline-code"
+      ]
+    },
+    {
+      "id": "dev-guard-002",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "Email me at a.b@example.com please.",
+      "expectedOutput": "Email me at a.b@example.com please.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 12,
+          "end": 27,
+          "reason": "email"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#guard-002",
+      "tags": [
+        "email"
+      ]
+    },
+    {
+      "id": "dev-guard-003",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "He said \"This is  a test.\"",
+      "expectedOutput": "He said \"This is  a test.\"",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 8,
+          "end": 26,
+          "reason": "quoted material"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#guard-003",
+      "tags": [
+        "quote-immutability"
+      ]
+    },
+    {
+      "id": "dev-guard-004",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "See the citation [12] for details.",
+      "expectedOutput": "See the citation [12] for details.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 17,
+          "end": 21,
+          "reason": "citation"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#guard-004",
+      "tags": [
+        "citation"
+      ]
+    },
+    {
+      "id": "dev-guard-005",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "The identity is E = mc^2 exactly.",
+      "expectedOutput": "The identity is E = mc^2 exactly.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 16,
+          "end": 24,
+          "reason": "equation"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#guard-005",
+      "tags": [
+        "equation"
+      ]
+    },
+    {
+      "id": "dev-guard-006",
+      "split": "dev",
+      "stratum": "protected",
+      "input": "Press Ctrl+C to copy the selection.",
+      "expectedOutput": "Press Ctrl+C to copy the selection.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 6,
+          "end": 12,
+          "reason": "keyboard shortcut/protected token"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#guard-006",
+      "tags": [
+        "keyboard"
+      ]
+    },
+    {
+      "id": "dev-mech-001",
+      "split": "dev",
+      "stratum": "mechanical",
+      "input": "Hello  world.",
+      "expectedOutput": "Hello world.",
+      "goldIssues": [
+        {
+          "id": "dev-mech-001-i1",
+          "start": 5,
+          "end": 7,
+          "original": "  ",
+          "accepted": [
+            " "
+          ],
+          "category": "PUN"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#mech-001",
+      "tags": [
+        "double-space"
+      ]
+    },
+    {
+      "id": "dev-mech-002",
+      "split": "dev",
+      "stratum": "mechanical",
+      "input": "Hello , world .",
+      "expectedOutput": "Hello, world.",
+      "goldIssues": [
+        {
+          "id": "dev-mech-002-i1",
+          "start": 5,
+          "end": 7,
+          "original": " ,",
+          "accepted": [
+            ","
+          ],
+          "category": "PUN"
+        },
+        {
+          "id": "dev-mech-002-i2",
+          "start": 13,
+          "end": 15,
+          "original": " .",
+          "accepted": [
+            "."
+          ],
+          "category": "PUN"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#mech-002",
+      "tags": [
+        "space-before-punct"
+      ]
+    },
+    {
+      "id": "dev-mech-003",
+      "split": "dev",
+      "stratum": "mechanical",
+      "input": "Alot of people came.",
+      "expectedOutput": "A lot of people came.",
+      "goldIssues": [
+        {
+          "id": "dev-mech-003-i1",
+          "start": 0,
+          "end": 4,
+          "original": "Alot",
+          "accepted": [
+            "A lot"
+          ],
+          "category": "SPELL"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#mech-003"
+    },
+    {
+      "id": "dev-mech-004",
+      "split": "dev",
+      "stratum": "mechanical",
+      "input": "The the cat sat on the mat.",
+      "expectedOutput": "The cat sat on the mat.",
+      "goldIssues": [
+        {
+          "id": "dev-mech-004-i1",
+          "start": 0,
+          "end": 7,
+          "original": "The the",
+          "accepted": [
+            "The"
+          ],
+          "category": "SPELL"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#mech-004",
+      "tags": [
+        "duplicated-word"
+      ]
+    },
+    {
+      "id": "dev-mech-005",
+      "split": "dev",
+      "stratum": "mechanical",
+      "input": "wait for me .",
+      "expectedOutput": "wait for me.",
+      "goldIssues": [
+        {
+          "id": "dev-mech-005-i1",
+          "start": 11,
+          "end": 13,
+          "original": " .",
+          "accepted": [
+            "."
+          ],
+          "category": "PUN"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#mech-005"
+    },
+    {
+      "id": "dev-mech-006",
+      "split": "dev",
+      "stratum": "mechanical",
+      "input": "I recieve mail every day.",
+      "expectedOutput": "I receive mail every day.",
+      "goldIssues": [
+        {
+          "id": "dev-mech-006-i1",
+          "start": 2,
+          "end": 9,
+          "original": "recieve",
+          "accepted": [
+            "receive"
+          ],
+          "category": "SPELL"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#mech-006"
+    },
+    {
+      "id": "dev-mech-007",
+      "split": "dev",
+      "stratum": "mechanical",
+      "input": "Its a good day.",
+      "expectedOutput": "It's a good day.",
+      "goldIssues": [
+        {
+          "id": "dev-mech-007-i1",
+          "start": 0,
+          "end": 3,
+          "original": "Its",
+          "accepted": [
+            "It's"
+          ],
+          "category": "WORD"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#mech-007"
+    },
+    {
+      "id": "dev-mech-008",
+      "split": "dev",
+      "stratum": "mechanical",
+      "input": "This is a apple.",
+      "expectedOutput": "This is an apple.",
+      "goldIssues": [
+        {
+          "id": "dev-mech-008-i1",
+          "start": 8,
+          "end": 15,
+          "original": "a apple",
+          "accepted": [
+            "an apple"
+          ],
+          "category": "ART"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#mech-008"
+    },
+    {
+      "id": "dev-parser-001",
+      "split": "dev",
+      "stratum": "grammar",
+      "input": "The dogs is barking loudly.",
+      "expectedOutput": "The dogs are barking loudly.",
+      "goldIssues": [
+        {
+          "id": "dev-parser-001-i1",
+          "start": 9,
+          "end": 11,
+          "original": "is",
+          "accepted": [
+            "are"
+          ],
+          "category": "AGR"
+        }
+      ],
+      "source": "migrated-and-adapted:src/benchmark/corpus.json#parser-001",
+      "notes": "Migrated from the legacy benchmark parser split; it contains a genuine grammar error."
+    },
+    {
+      "id": "dev-parser-002",
+      "split": "dev",
+      "stratum": "grammar",
+      "input": "The information are accurate.",
+      "expectedOutput": "The information is accurate.",
+      "goldIssues": [
+        {
+          "id": "dev-parser-002-i1",
+          "start": 16,
+          "end": 19,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR"
+        }
+      ],
+      "source": "migrated-and-adapted:src/benchmark/corpus.json#parser-002",
+      "notes": "Migrated from the legacy benchmark parser split; it contains a genuine grammar error."
+    },
+    {
+      "id": "dev-parser-003",
+      "split": "dev",
+      "stratum": "grammar",
+      "input": "She go to school every day.",
+      "expectedOutput": "She goes to school every day.",
+      "goldIssues": [
+        {
+          "id": "dev-parser-003-i1",
+          "start": 4,
+          "end": 6,
+          "original": "go",
+          "accepted": [
+            "goes"
+          ],
+          "category": "AGR"
+        }
+      ],
+      "source": "migrated-and-adapted:src/benchmark/corpus.json#parser-003",
+      "notes": "Migrated from the legacy benchmark parser split; it contains a genuine grammar error."
+    },
+    {
+      "id": "dev-parser-004",
+      "split": "dev",
+      "stratum": "grammar",
+      "input": "He is more taller than me.",
+      "expectedOutput": "He is taller than me.",
+      "goldIssues": [
+        {
+          "id": "dev-parser-004-i1",
+          "start": 6,
+          "end": 25,
+          "original": "more taller than me",
+          "accepted": [
+            "taller than me",
+            "taller than I am"
+          ],
+          "category": "SYN"
+        }
+      ],
+      "source": "migrated-and-adapted:src/benchmark/corpus.json#parser-004",
+      "notes": "Adapted to gold-standard-first policy: the benchmark expected no change because the current engine lacked an analyser; the grammar gold set records the genuine error as a target so current coverage is measured honestly."
+    },
+    {
+      "id": "dev-parser-005",
+      "split": "dev",
+      "stratum": "grammar",
+      "input": "I am agree with you.",
+      "expectedOutput": "I agree with you.",
+      "goldIssues": [
+        {
+          "id": "dev-parser-005-i1",
+          "start": 2,
+          "end": 10,
+          "original": "am agree",
+          "accepted": [
+            "agree"
+          ],
+          "category": "SYN"
+        }
+      ],
+      "source": "migrated-and-adapted:src/benchmark/corpus.json#parser-005",
+      "notes": "Adapted to gold-standard-first policy: the benchmark expected no change because the current engine lacked an analyser; the grammar gold set records the genuine error as a target so current coverage is measured honestly."
+    },
+    {
+      "id": "dev-broad-sample-001",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Body builders who inject steroids into their bodies to increase muscle strength, muscle endurance and upper arms in the hope of achieving a better physique often suffer from several adverse effect. Steroids renders the musculatures of the body less responsive to training. The author and the athlete's body seemingly registers certain gains, but the writer brain is also affected: Open AI and similar tools may diminish cognitive dysfunctional abilities and imaginary faculties. Athletes should consult his doctor before using performance-enhancing drugs. This finding is consistent woth the earlier research, aboves all.",
+      "expectedOutput": "Bodybuilders who inject steroids into their bodies to increase muscle strength, muscle endurance, and upper arms in the hope of achieving a better physique often suffer from several adverse effects. Steroids render the musculature of the body less responsive to training. The author and the athlete's body seemingly register certain gains, but the writer's brain is also affected: OpenAI and similar tools may diminish cognitively dysfunctional abilities and imaginative faculties. Athletes should consult their doctor before using performance-enhancing drugs. This finding is consistent with the earlier research, above all.",
+      "goldIssues": [
+        {
+          "id": "dev-broad-sample-001-i1",
+          "start": 0,
+          "end": 13,
+          "original": "Body builders",
+          "accepted": [
+            "Bodybuilders"
+          ],
+          "category": "SPELL"
+        },
+        {
+          "id": "dev-broad-sample-001-i2",
+          "start": 88,
+          "end": 101,
+          "original": "endurance and",
+          "accepted": [
+            "endurance, and"
+          ],
+          "category": "PUN"
+        },
+        {
+          "id": "dev-broad-sample-001-i3",
+          "start": 190,
+          "end": 196,
+          "original": "effect",
+          "accepted": [
+            "effects"
+          ],
+          "category": "NUM"
+        },
+        {
+          "id": "dev-broad-sample-001-i4",
+          "start": 207,
+          "end": 214,
+          "original": "renders",
+          "accepted": [
+            "render"
+          ],
+          "category": "AGR"
+        },
+        {
+          "id": "dev-broad-sample-001-i5",
+          "start": 219,
+          "end": 231,
+          "original": "musculatures",
+          "accepted": [
+            "musculature"
+          ],
+          "category": "NUM"
+        },
+        {
+          "id": "dev-broad-sample-001-i6",
+          "start": 317,
+          "end": 326,
+          "original": "registers",
+          "accepted": [
+            "register"
+          ],
+          "category": "AGR"
+        },
+        {
+          "id": "dev-broad-sample-001-i7",
+          "start": 350,
+          "end": 356,
+          "original": "writer",
+          "accepted": [
+            "writer's"
+          ],
+          "category": "PUN"
+        },
+        {
+          "id": "dev-broad-sample-001-i8",
+          "start": 381,
+          "end": 388,
+          "original": "Open AI",
+          "accepted": [
+            "OpenAI"
+          ],
+          "category": "SPELL"
+        },
+        {
+          "id": "dev-broad-sample-001-i9",
+          "start": 420,
+          "end": 429,
+          "original": "cognitive",
+          "accepted": [
+            "cognitively"
+          ],
+          "category": "ADV"
+        },
+        {
+          "id": "dev-broad-sample-001-i10",
+          "start": 458,
+          "end": 467,
+          "original": "imaginary",
+          "accepted": [
+            "imaginative"
+          ],
+          "category": "WORD"
+        },
+        {
+          "id": "dev-broad-sample-001-i11",
+          "start": 503,
+          "end": 513,
+          "original": "his doctor",
+          "accepted": [
+            "their doctor"
+          ],
+          "category": "PRON"
+        },
+        {
+          "id": "dev-broad-sample-001-i12",
+          "start": 583,
+          "end": 587,
+          "original": "woth",
+          "accepted": [
+            "with"
+          ],
+          "category": "SPELL"
+        },
+        {
+          "id": "dev-broad-sample-001-i13",
+          "start": 610,
+          "end": 616,
+          "original": "aboves",
+          "accepted": [
+            "above"
+          ],
+          "category": "SPELL"
+        }
+      ],
+      "source": "migrated:src/benchmark/corpus.json#broad-sample-001",
+      "notes": "The legacy benchmark goldEdits included his->their while its expectedOutput still said \"his\"; this gold case recomputes expectedOutput from the annotated edits."
+    },
+    {
+      "id": "dev-art-mass-001",
+      "split": "dev",
+      "stratum": "grammar",
+      "input": "The lab will provide a equipment.",
+      "expectedOutput": "The lab will provide equipment.",
+      "goldIssues": [
+        {
+          "id": "dev-art-mass-001-i1",
+          "start": 21,
+          "end": 32,
+          "original": "a equipment",
+          "accepted": [
+            "equipment"
+          ],
+          "category": "ART",
+          "note": "Uncountable equipment rejects the indefinite article."
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1#art-mass-regression",
+      "tags": [
+        "mass-noun",
+        "article"
+      ]
+    },
+    {
+      "id": "dev-art-mass-negative-001",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "She is a software engineer at a large company.",
+      "expectedOutput": "She is a software engineer at a large company.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1#art-mass-attributive-negative",
+      "tags": [
+        "mass-noun",
+        "attributive-noun",
+        "negative-control"
+      ]
+    },
+    {
+      "id": "dev-art-mass-negative-002",
+      "split": "dev",
+      "stratum": "clean",
+      "input": "The team installed new software on the machine.",
+      "expectedOutput": "The team installed new software on the machine.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1#art-mass-no-article-negative",
+      "tags": [
+        "mass-noun",
+        "negative-control"
+      ]
+    },
+    {
+      "id": "holdout-clean-001",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "The number of applicants has increased since January.",
+      "expectedOutput": "The number of applicants has increased since January.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "subject-number"
+      ]
+    },
+    {
+      "id": "holdout-clean-002",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "Each of the students was given a separate copy of the syllabus.",
+      "expectedOutput": "Each of the students was given a separate copy of the syllabus.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "each-singular"
+      ]
+    },
+    {
+      "id": "holdout-clean-003",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "The committee, which met twice last week, has not yet reached a decision.",
+      "expectedOutput": "The committee, which met twice last week, has not yet reached a decision.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "relative-clause"
+      ]
+    },
+    {
+      "id": "holdout-clean-004",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "Neither the manager nor the employees were aware of the change.",
+      "expectedOutput": "Neither the manager nor the employees were aware of the change.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "neither-nor"
+      ]
+    },
+    {
+      "id": "holdout-clean-005",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "If I had known about the delay, I would have called you.",
+      "expectedOutput": "If I had known about the delay, I would have called you.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "conditional-past"
+      ]
+    },
+    {
+      "id": "holdout-clean-006",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "The research focuses on how children acquire a second language.",
+      "expectedOutput": "The research focuses on how children acquire a second language.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "embedded-question"
+      ]
+    },
+    {
+      "id": "holdout-clean-007",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "The organisation publishes its annual report in July.",
+      "expectedOutput": "The organisation publishes its annual report in July.",
+      "goldIssues": [],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "dialect-uk"
+      ]
+    },
+    {
+      "id": "holdout-protected-001",
+      "split": "holdout",
+      "stratum": "protected",
+      "input": "Send the draft to editor@example.org before Friday.",
+      "expectedOutput": "Send the draft to editor@example.org before Friday.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 18,
+          "end": 36,
+          "reason": "email"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "protected",
+        "email"
+      ]
+    },
+    {
+      "id": "holdout-protected-002",
+      "split": "holdout",
+      "stratum": "protected",
+      "input": "The error appears when you run `npm run build` in the terminal.",
+      "expectedOutput": "The error appears when you run `npm run build` in the terminal.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 31,
+          "end": 46,
+          "reason": "inline code"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "protected",
+        "inline code"
+      ]
+    },
+    {
+      "id": "holdout-protected-003",
+      "split": "holdout",
+      "stratum": "protected",
+      "input": "The result agrees with the earlier study [14].",
+      "expectedOutput": "The result agrees with the earlier study [14].",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 41,
+          "end": 45,
+          "reason": "citation"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "protected",
+        "citation"
+      ]
+    },
+    {
+      "id": "holdout-protected-004",
+      "split": "holdout",
+      "stratum": "protected",
+      "input": "She wrote, \"The results are  final.\"",
+      "expectedOutput": "She wrote, \"The results are  final.\"",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 11,
+          "end": 36,
+          "reason": "quoted material"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "protected",
+        "quoted material"
+      ]
+    },
+    {
+      "id": "holdout-protected-005",
+      "split": "holdout",
+      "stratum": "protected",
+      "input": "See https://example.org/docs for the full specification.",
+      "expectedOutput": "See https://example.org/docs for the full specification.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 4,
+          "end": 28,
+          "reason": "url"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "protected",
+        "url"
+      ]
+    },
+    {
+      "id": "holdout-agr-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The list of approved vendors need to be updated.",
+      "expectedOutput": "The list of approved vendors needs to be updated.",
+      "goldIssues": [
+        {
+          "id": "holdout-agr-001-i1",
+          "start": 29,
+          "end": 33,
+          "original": "need",
+          "accepted": [
+            "needs"
+          ],
+          "category": "AGR"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "agreement",
+        "intervening-of-phrase"
+      ]
+    },
+    {
+      "id": "holdout-agr-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "There is many reasons to review the proposal carefully.",
+      "expectedOutput": "There are many reasons to review the proposal carefully.",
+      "goldIssues": [
+        {
+          "id": "holdout-agr-002-i1",
+          "start": 6,
+          "end": 8,
+          "original": "is",
+          "accepted": [
+            "are"
+          ],
+          "category": "AGR"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "agreement",
+        "existential-there"
+      ]
+    },
+    {
+      "id": "holdout-agr-003",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The reports that the auditor submitted was incomplete.",
+      "expectedOutput": "The reports that the auditor submitted were incomplete.",
+      "goldIssues": [
+        {
+          "id": "holdout-agr-003-i1",
+          "start": 39,
+          "end": 42,
+          "original": "was",
+          "accepted": [
+            "were"
+          ],
+          "category": "AGR"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "agreement",
+        "relative-clause"
+      ]
+    },
+    {
+      "id": "holdout-ten-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "By the time we arrived, the meeting already started.",
+      "expectedOutput": "By the time we arrived, the meeting had already started.",
+      "goldIssues": [
+        {
+          "id": "holdout-ten-001-i1",
+          "start": 36,
+          "end": 51,
+          "original": "already started",
+          "accepted": [
+            "had already started"
+          ],
+          "category": "TNS"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "tense",
+        "past-perfect"
+      ]
+    },
+    {
+      "id": "holdout-ten-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She has finished the report yesterday.",
+      "expectedOutput": "She finished the report yesterday.",
+      "goldIssues": [
+        {
+          "id": "holdout-ten-002-i1",
+          "start": 4,
+          "end": 16,
+          "original": "has finished",
+          "accepted": [
+            "finished"
+          ],
+          "category": "TNS"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "tense",
+        "definite-past-time"
+      ]
+    },
+    {
+      "id": "holdout-art-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He is honest man respected by his colleagues.",
+      "expectedOutput": "He is an honest man respected by his colleagues.",
+      "goldIssues": [
+        {
+          "id": "holdout-art-001-i1",
+          "start": 6,
+          "end": 12,
+          "original": "honest",
+          "accepted": [
+            "an honest"
+          ],
+          "category": "ART"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "article",
+        "a-vs-an"
+      ]
+    },
+    {
+      "id": "holdout-art-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The sun rises in east every morning.",
+      "expectedOutput": "The sun rises in the east every morning.",
+      "goldIssues": [
+        {
+          "id": "holdout-art-002-i1",
+          "start": 14,
+          "end": 21,
+          "original": "in east",
+          "accepted": [
+            "in the east"
+          ],
+          "category": "ART"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "article",
+        "definite-article"
+      ]
+    },
+    {
+      "id": "holdout-prep-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She is married with a software engineer.",
+      "expectedOutput": "She is married to a software engineer.",
+      "goldIssues": [
+        {
+          "id": "holdout-prep-001-i1",
+          "start": 7,
+          "end": 19,
+          "original": "married with",
+          "accepted": [
+            "married to"
+          ],
+          "category": "PREP"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "preposition",
+        "complementation"
+      ]
+    },
+    {
+      "id": "holdout-prep-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "We discussed about the budget for two hours.",
+      "expectedOutput": "We discussed the budget for two hours.",
+      "goldIssues": [
+        {
+          "id": "holdout-prep-002-i1",
+          "start": 3,
+          "end": 18,
+          "original": "discussed about",
+          "accepted": [
+            "discussed"
+          ],
+          "category": "PREP"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "preposition",
+        "transitive-verb"
+      ]
+    },
+    {
+      "id": "holdout-word-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The committee made a unanimous decide to postpone the launch.",
+      "expectedOutput": "The committee made a unanimous decision to postpone the launch.",
+      "goldIssues": [
+        {
+          "id": "holdout-word-001-i1",
+          "start": 31,
+          "end": 37,
+          "original": "decide",
+          "accepted": [
+            "decision"
+          ],
+          "category": "WORD"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "word-form",
+        "noun"
+      ]
+    },
+    {
+      "id": "holdout-word-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Her explanation was very clear and logic.",
+      "expectedOutput": "Her explanation was very clear and logical.",
+      "goldIssues": [
+        {
+          "id": "holdout-word-002-i1",
+          "start": 35,
+          "end": 40,
+          "original": "logic",
+          "accepted": [
+            "logical"
+          ],
+          "category": "WORD"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "word-form",
+        "adjective"
+      ]
+    },
+    {
+      "id": "holdout-pron-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The new employees introduced himself to the team.",
+      "expectedOutput": "The new employees introduced themselves to the team.",
+      "goldIssues": [
+        {
+          "id": "holdout-pron-001-i1",
+          "start": 29,
+          "end": 36,
+          "original": "himself",
+          "accepted": [
+            "themselves"
+          ],
+          "category": "PRON"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "pronoun",
+        "reflexive-agreement"
+      ]
+    },
+    {
+      "id": "holdout-pron-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The book which cover is torn belongs to the library.",
+      "expectedOutput": "The book whose cover is torn belongs to the library.",
+      "goldIssues": [
+        {
+          "id": "holdout-pron-002-i1",
+          "start": 9,
+          "end": 14,
+          "original": "which",
+          "accepted": [
+            "whose"
+          ],
+          "category": "PRON"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "pronoun",
+        "possessive-relative"
+      ]
+    },
+    {
+      "id": "holdout-pron-003",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Between you and I, the plan needs revision.",
+      "expectedOutput": "Between you and me, the plan needs revision.",
+      "goldIssues": [
+        {
+          "id": "holdout-pron-003-i1",
+          "start": 8,
+          "end": 17,
+          "original": "you and I",
+          "accepted": [
+            "you and me"
+          ],
+          "category": "PRON"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "pronoun",
+        "case-after-preposition"
+      ]
+    },
+    {
+      "id": "holdout-cond-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "If she would have studied harder, she would have passed the exam.",
+      "expectedOutput": "If she had studied harder, she would have passed the exam.",
+      "goldIssues": [
+        {
+          "id": "holdout-cond-001-i1",
+          "start": 7,
+          "end": 25,
+          "original": "would have studied",
+          "accepted": [
+            "had studied"
+          ],
+          "category": "COND"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "conditional",
+        "past-unreal"
+      ]
+    },
+    {
+      "id": "holdout-syn-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He suggested that she goes to the doctor immediately.",
+      "expectedOutput": "He suggested that she go to the doctor immediately.",
+      "goldIssues": [
+        {
+          "id": "holdout-syn-001-i1",
+          "start": 22,
+          "end": 26,
+          "original": "goes",
+          "accepted": [
+            "go"
+          ],
+          "category": "SYN"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "syntax",
+        "mandative-subjunctive"
+      ]
+    },
+    {
+      "id": "holdout-syn-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The man who I met him yesterday is my uncle.",
+      "expectedOutput": "The man who I met yesterday is my uncle.",
+      "goldIssues": [
+        {
+          "id": "holdout-syn-002-i1",
+          "start": 18,
+          "end": 22,
+          "original": "him ",
+          "accepted": [
+            ""
+          ],
+          "category": "SYN"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "syntax",
+        "relative-clause"
+      ]
+    },
+    {
+      "id": "holdout-mod-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "You must to finish the assignment before noon.",
+      "expectedOutput": "You must finish the assignment before noon.",
+      "goldIssues": [
+        {
+          "id": "holdout-mod-001-i1",
+          "start": 4,
+          "end": 18,
+          "original": "must to finish",
+          "accepted": [
+            "must finish"
+          ],
+          "category": "MODAL"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "modal",
+        "bare-infinitive"
+      ]
+    },
+    {
+      "id": "holdout-mod-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She can sings very well.",
+      "expectedOutput": "She can sing very well.",
+      "goldIssues": [
+        {
+          "id": "holdout-mod-002-i1",
+          "start": 4,
+          "end": 13,
+          "original": "can sings",
+          "accepted": [
+            "can sing"
+          ],
+          "category": "MODAL"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "modal",
+        "bare-infinitive"
+      ]
+    },
+    {
+      "id": "holdout-pun-001",
+      "split": "holdout",
+      "stratum": "mechanical",
+      "input": "Although it was raining, we decided to go for a walk",
+      "expectedOutput": "Although it was raining, we decided to go for a walk.",
+      "goldIssues": [
+        {
+          "id": "holdout-pun-001-i1",
+          "start": 48,
+          "end": 52,
+          "original": "walk",
+          "accepted": [
+            "walk."
+          ],
+          "category": "PUN"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "punctuation",
+        "terminal-period"
+      ]
+    },
+    {
+      "id": "holdout-pun-002",
+      "split": "holdout",
+      "stratum": "mechanical",
+      "input": "The company hired three new staff: a designer a developer, and a project manager.",
+      "expectedOutput": "The company hired three new staff: a designer, a developer, and a project manager.",
+      "goldIssues": [
+        {
+          "id": "holdout-pun-002-i1",
+          "start": 37,
+          "end": 47,
+          "original": "designer a",
+          "accepted": [
+            "designer, a"
+          ],
+          "category": "PUN"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "punctuation",
+        "comma-in-list"
+      ]
+    },
+    {
+      "id": "holdout-spell-001",
+      "split": "holdout",
+      "stratum": "mechanical",
+      "input": "The manager will definately review the proposal tomorrow.",
+      "expectedOutput": "The manager will definitely review the proposal tomorrow.",
+      "goldIssues": [
+        {
+          "id": "holdout-spell-001-i1",
+          "start": 17,
+          "end": 27,
+          "original": "definately",
+          "accepted": [
+            "definitely"
+          ],
+          "category": "SPELL"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "spelling"
+      ]
+    },
+    {
+      "id": "holdout-spell-002",
+      "split": "holdout",
+      "stratum": "mechanical",
+      "input": "The team achived its target ahead of schedule.",
+      "expectedOutput": "The team achieved its target ahead of schedule.",
+      "goldIssues": [
+        {
+          "id": "holdout-spell-002-i1",
+          "start": 9,
+          "end": 16,
+          "original": "achived",
+          "accepted": [
+            "achieved"
+          ],
+          "category": "SPELL"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "spelling"
+      ]
+    },
+    {
+      "id": "holdout-num-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "There are less chairs in this room than in the other one.",
+      "expectedOutput": "There are fewer chairs in this room than in the other one.",
+      "goldIssues": [
+        {
+          "id": "holdout-num-001-i1",
+          "start": 10,
+          "end": 14,
+          "original": "less",
+          "accepted": [
+            "fewer"
+          ],
+          "category": "NUM"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "countability",
+        "less-vs-fewer"
+      ]
+    },
+    {
+      "id": "holdout-mixed-001",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Last week, the team conduct a survey of local businesses. The results shows that most owners wants clearer regulations. Although the sample was small, the findings was consistent with earlier studies.",
+      "expectedOutput": "Last week, the team conducted a survey of local businesses. The results show that most owners want clearer regulations. Although the sample was small, the findings were consistent with earlier studies.",
+      "goldIssues": [
+        {
+          "id": "holdout-mixed-001-i1",
+          "start": 20,
+          "end": 27,
+          "original": "conduct",
+          "accepted": [
+            "conducted"
+          ],
+          "category": "TNS"
+        },
+        {
+          "id": "holdout-mixed-001-i2",
+          "start": 70,
+          "end": 75,
+          "original": "shows",
+          "accepted": [
+            "show"
+          ],
+          "category": "AGR"
+        },
+        {
+          "id": "holdout-mixed-001-i3",
+          "start": 93,
+          "end": 98,
+          "original": "wants",
+          "accepted": [
+            "want"
+          ],
+          "category": "AGR"
+        },
+        {
+          "id": "holdout-mixed-001-i4",
+          "start": 164,
+          "end": 178,
+          "original": "was consistent",
+          "accepted": [
+            "were consistent"
+          ],
+          "category": "AGR"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "agreement",
+        "tense",
+        "paragraph"
+      ]
+    },
+    {
+      "id": "holdout-mixed-002",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Each of the new employees have received their badge, but none of them has completed the online training yet. The supervisor said that she will follows up with anyone who have not finished the modules by Friday.",
+      "expectedOutput": "Each of the new employees has received their badge, but none of them has completed the online training yet. The supervisor said that she will follow up with anyone who has not finished the modules by Friday.",
+      "goldIssues": [
+        {
+          "id": "holdout-mixed-002-i1",
+          "start": 26,
+          "end": 39,
+          "original": "have received",
+          "accepted": [
+            "has received"
+          ],
+          "category": "AGR"
+        },
+        {
+          "id": "holdout-mixed-002-i2",
+          "start": 138,
+          "end": 150,
+          "original": "will follows",
+          "accepted": [
+            "will follow"
+          ],
+          "category": "MODAL"
+        },
+        {
+          "id": "holdout-mixed-002-i3",
+          "start": 166,
+          "end": 174,
+          "original": "who have",
+          "accepted": [
+            "who has"
+          ],
+          "category": "AGR"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "agreement",
+        "modal",
+        "paragraph"
+      ]
+    },
+    {
+      "id": "holdout-mixed-003",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The researchers was surprised by the amount of errors in the dataset. After they corrected the labels, the results become much more reliable and the model performed better. However, each team member need to document their changes before the paper is submit.",
+      "expectedOutput": "The researchers were surprised by the number of errors in the dataset. After they corrected the labels, the results became much more reliable and the model performed better. However, each team member needs to document their changes before the paper is submitted.",
+      "goldIssues": [
+        {
+          "id": "holdout-mixed-003-i1",
+          "start": 4,
+          "end": 19,
+          "original": "researchers was",
+          "accepted": [
+            "researchers were"
+          ],
+          "category": "AGR"
+        },
+        {
+          "id": "holdout-mixed-003-i2",
+          "start": 37,
+          "end": 53,
+          "original": "amount of errors",
+          "accepted": [
+            "number of errors"
+          ],
+          "category": "NUM"
+        },
+        {
+          "id": "holdout-mixed-003-i3",
+          "start": 107,
+          "end": 121,
+          "original": "results become",
+          "accepted": [
+            "results became"
+          ],
+          "category": "TNS"
+        },
+        {
+          "id": "holdout-mixed-003-i4",
+          "start": 192,
+          "end": 203,
+          "original": "member need",
+          "accepted": [
+            "member needs"
+          ],
+          "category": "AGR"
+        },
+        {
+          "id": "holdout-mixed-003-i5",
+          "start": 247,
+          "end": 256,
+          "original": "is submit",
+          "accepted": [
+            "is submitted"
+          ],
+          "category": "SYN"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "agreement",
+        "tense",
+        "countability",
+        "paragraph"
+      ]
+    },
+    {
+      "id": "holdout-mixed-004",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "When the manager asked why the report was late, the analyst explained that she has forgotten to attach the file. She also said that the figures in the appendix was outdated and that the appendixes needed to be revise.",
+      "expectedOutput": "When the manager asked why the report was late, the analyst explained that she had forgotten to attach the file. She also said that the figures in the appendix were outdated and that the appendixes needed to be revised.",
+      "goldIssues": [
+        {
+          "id": "holdout-mixed-004-i1",
+          "start": 79,
+          "end": 92,
+          "original": "has forgotten",
+          "accepted": [
+            "had forgotten"
+          ],
+          "category": "TNS"
+        },
+        {
+          "id": "holdout-mixed-004-i2",
+          "start": 160,
+          "end": 172,
+          "original": "was outdated",
+          "accepted": [
+            "were outdated"
+          ],
+          "category": "AGR"
+        },
+        {
+          "id": "holdout-mixed-004-i3",
+          "start": 204,
+          "end": 216,
+          "original": "to be revise",
+          "accepted": [
+            "to be revised"
+          ],
+          "category": "SYN"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "tense",
+        "agreement",
+        "passive",
+        "paragraph"
+      ]
+    },
+    {
+      "id": "holdout-mixed-005",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The workshop was designed for students whom want to improve there writing skills. Participants should bring there own laptops and must to register in advance.",
+      "expectedOutput": "The workshop was designed for students who want to improve their writing skills. Participants should bring their own laptops and must register in advance.",
+      "goldIssues": [
+        {
+          "id": "holdout-mixed-005-i1",
+          "start": 39,
+          "end": 48,
+          "original": "whom want",
+          "accepted": [
+            "who want"
+          ],
+          "category": "PRON"
+        },
+        {
+          "id": "holdout-mixed-005-i2",
+          "start": 60,
+          "end": 73,
+          "original": "there writing",
+          "accepted": [
+            "their writing"
+          ],
+          "category": "WORD"
+        },
+        {
+          "id": "holdout-mixed-005-i3",
+          "start": 108,
+          "end": 117,
+          "original": "there own",
+          "accepted": [
+            "their own"
+          ],
+          "category": "WORD"
+        },
+        {
+          "id": "holdout-mixed-005-i4",
+          "start": 130,
+          "end": 146,
+          "original": "must to register",
+          "accepted": [
+            "must register"
+          ],
+          "category": "MODAL"
+        }
+      ],
+      "source": "seed-authored:grammar-pilot.v1",
+      "tags": [
+        "pronoun",
+        "word-form",
+        "modal",
+        "paragraph"
+      ]
+    }
+  ]
+}

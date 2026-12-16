@@ -1,4 +1,5 @@
 import {
+  AppliedEditTrace,
   CorrectionCandidate,
   EngineConfig,
   EngineResult,
@@ -19,6 +20,7 @@ import { BROAD_COVERAGE_RULES } from './broadCoverageRules';
 import { buildCanonicalExceptionPack, buildCanonicalRulePack } from './canonicalPack';
 import { RuleStore, tryCreateRuleStore } from './ruleStore';
 import { DEFAULT_MIN_AUTO_APPLY_CONFIDENCE } from './policy';
+import { decideAutoApply } from './autoApplyPolicy';
 
 export class IdiomOptimaEngine {
   private rules: Rule[];
@@ -134,6 +136,7 @@ export class IdiomOptimaEngine {
     const appliedCandidates: CorrectionCandidate[] = [];
     const suggestedCandidates: CorrectionCandidate[] = [];
     const suppressedCandidates: CorrectionCandidate[] = [];
+    const editTrace: AppliedEditTrace[] = [];
 
     // Oscillation detector: track past states to stop loops (EX-LOOP-001)
     const seenStates = new Set<string>();
@@ -404,8 +407,28 @@ export class IdiomOptimaEngine {
         passCandidates.push(cand);
       }
 
-      // 5. Candidate scoring & conflict resolution
+      // 5. Candidate scoring & conflict resolution. Auto-eligible candidates
+      // win overlaps against suggestion-only candidates: a rule that has been
+      // held back by the lifecycle gate must not block a stable correction
+      // that covers the same span.
+      const minAutoApply =
+        config.minAutoApplyConfidence ?? DEFAULT_MIN_AUTO_APPLY_CONFIDENCE;
+      const autoApplyDecisions = new Map<
+        CorrectionCandidate,
+        ReturnType<typeof decideAutoApply>
+      >();
+      for (const cand of passCandidates) {
+        const rule = this.rules.find((r) => r.id === cand.ruleId);
+        autoApplyDecisions.set(
+          cand,
+          decideAutoApply(rule, cand, config, minAutoApply)
+        );
+      }
+
       passCandidates.sort((a, b) => {
+        const autoA = autoApplyDecisions.get(a)?.eligible ? 1 : 0;
+        const autoB = autoApplyDecisions.get(b)?.eligible ? 1 : 0;
+        if (autoA !== autoB) return autoB - autoA;
         const ruleA = this.rules.find((r) => r.id === a.ruleId);
         const ruleB = this.rules.find((r) => r.id === b.ruleId);
         const prioA = ruleA?.priority || 0;
@@ -439,15 +462,9 @@ export class IdiomOptimaEngine {
         const rule = this.rules.find((r) => r.id === cand.ruleId);
         const minAutoApply =
           config.minAutoApplyConfidence ?? DEFAULT_MIN_AUTO_APPLY_CONFIDENCE;
-        const isEligibleAuto =
-          cand.confidence >= minAutoApply &&
-          rule?.autoApply !== false &&
-          (rule?.tier === 'tier1-local' || rule?.tier === 'tier2-syntax' || rule?.tier === undefined) &&
-          rule?.action !== 'suggest' &&
-          rule?.category !== 'STYLE' &&
-          config.mode === 'autoApply';
+        const autoApplyDecision = decideAutoApply(rule, cand, config, minAutoApply);
 
-        if (isEligibleAuto) {
+        if (autoApplyDecision.eligible) {
           cand.status = 'auto_applied';
           appliedCandidates.push(cand);
         } else if (cand.confidence >= 0.90 || config.mode === 'suggest') {
@@ -464,6 +481,14 @@ export class IdiomOptimaEngine {
         let appliedInPass = false;
         for (const cand of sortedToApply) {
           if (cand.status === 'auto_applied') {
+            editTrace.push({
+              ruleId: cand.ruleId,
+              pass: passesExecuted,
+              start: cand.start,
+              end: cand.end,
+              original: cand.original,
+              replacement: cand.replacement,
+            });
             mutableText =
               mutableText.slice(0, cand.start) +
               cand.replacement +
@@ -522,6 +547,7 @@ export class IdiomOptimaEngine {
       passesExecuted,
       processingTimeMs: Math.round(duration * 100) / 100,
       hasChanged: inputText !== currentText,
+      editTrace,
       clauses,
       discourseEscalations: escalations,
       stylisticAdvisories: advisories,

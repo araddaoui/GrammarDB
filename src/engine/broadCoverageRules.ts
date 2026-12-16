@@ -380,7 +380,9 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
   },
   {
     id: 'BC-COLLOC-IN-HASTE-001',
-    category: 'COLLOC',
+    // The legacy id says COLLOC, but "in a haste" is an article/countability
+    // error, not a style preference, so it belongs to the grammar-only scope.
+    category: 'ART',
     tier: 'tier1-local',
     description: 'Use "in haste" without an article.',
     match: { type: 'morphosyntactic_pattern', relation: 'fixed_phrase' },
@@ -566,25 +568,6 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
       negative: [{ input: 'The committee has reached its decision.', expected: 'The committee has reached its decision.' }],
     },
     provenance: 'Neutral/US default treats institutional collectives as singular.',
-    enabled: true,
-  },
-  {
-    id: 'DET-AMOUNT-NUMBER-001',
-    category: 'AGR',
-    tier: 'tier2-syntax',
-    description: 'Use "number of" with a countable plural ("amount of mistakes").',
-    match: { type: 'morphosyntactic_pattern', relation: 'countability_quantifier' },
-    replacement: { type: 'count_noun_quantifier' },
-    confidence: 0.98,
-    priority: 92,
-    autoApply: true,
-    requires: ['pos_tagger'],
-    guards: [],
-    examples: {
-      positive: [{ input: 'The amount of mistakes was surprising.', expected: 'The number of mistakes was surprising.' }],
-      negative: [{ input: 'The amount of water was surprising.', expected: 'The amount of water was surprising.' }],
-    },
-    provenance: '"Amount" quantifies mass nouns; "number" quantifies count plurals.',
     enabled: true,
   },
   {

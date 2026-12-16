@@ -215,6 +215,21 @@ export interface StylisticAdvisory {
   severity: 'suggestion' | 'warning';
 }
 
+/**
+ * One auto-applied edit in the order the engine applied it. Offsets are in the
+ * coordinates of the pass input, so replaying the trace pass by pass (edits
+ * within a pass are applied right-to-left) reconstructs the final text and
+ * makes it possible to attribute output characters to the rule that wrote them.
+ */
+export interface AppliedEditTrace {
+  ruleId: string;
+  pass: number;
+  start: number;
+  end: number;
+  original: string;
+  replacement: string;
+}
+
 export interface EngineResult {
   originalText: string;
   outputText: string;
@@ -228,6 +243,7 @@ export interface EngineResult {
   passesExecuted: number;
   processingTimeMs: number;
   hasChanged: boolean;
+  editTrace?: AppliedEditTrace[];
   clauses?: ClauseSpan[];
   discourseEscalations?: DiscourseEscalationCandidate[];
   stylisticAdvisories?: StylisticAdvisory[];

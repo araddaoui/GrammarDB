@@ -745,6 +745,21 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
     // to the matrix clause.
     if (isVerbLike(term) && isPastTense(term)) {
       const next = terms[index + 1];
+      const relativeBefore = terms
+        .slice(Math.max(0, index - 4), index)
+        .some((candidate) => RELATIVE_PRONOUNS.has(candidate.normal));
+
+      // In "the man who I met is ..." / "the man who met me is ...", the past
+      // verb belongs to the relative clause and the matrix subject is to its
+      // left. Do not read the relative clause's subject or object as the
+      // subject of the matrix verb.
+      if (relativeBefore) {
+        sawFiniteVerb = true;
+        index--;
+        steps++;
+        continue;
+      }
+
       // A past participle immediately before "was/were/has/have" is part of
       // that auxiliary's verb phrase ("methods was used"), not a finite verb
       // that closes the clause. Keep walking to the subject.
@@ -759,15 +774,6 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
         continue;
       }
       if (next && !isNounLike(next)) {
-        const relativeBefore = terms
-          .slice(Math.max(0, index - 4), index)
-          .some((candidate) => RELATIVE_PRONOUNS.has(candidate.normal));
-        if (relativeBefore) {
-          sawFiniteVerb = true;
-          index--;
-          steps++;
-          continue;
-        }
         break;
       }
     }
@@ -1038,6 +1044,13 @@ function addSpellingCandidates(text: string, sentences: Sentence[]): CorrectionC
   return candidates;
 }
 
+/**
+ * Past-time adverbials that make a base-form verb a past-tense form rather
+ * than a present-tense agreement error ("Last week, the team conduct ...").
+ */
+const PAST_TIME_ADVERBIAL =
+  /\b(?:yesterday|last\s+(?:night|week|month|year|decade|century)|(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year|decade)s?\s+ago|previously|formerly|in\s+(?:19|20)\d{2})\b/i;
+
 function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
   const AUXILIARIES_BEFORE_BASE = new Set([
@@ -1117,6 +1130,16 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       const current = verbAgreement(term);
       if (!current) continue;
       if (current.agreement === subject.agreement) continue;
+
+      // A base form in a past-time frame is a past-tense verb, not a
+      // present-tense agreement error ("Last week, the team conduct ...").
+      if (
+        subject.agreement === 'third-singular' &&
+        current.agreement === 'non-third-singular' &&
+        PAST_TIME_ADVERBIAL.test(sentence.text)
+      ) {
+        continue;
+      }
 
       let target = agreeVerb(current.base, subject.agreement, subject.person);
       // Preserve the tense of the copula: "were" -> "was", not "is".
@@ -2044,7 +2067,18 @@ function expectedIndefiniteArticle(word: string): 'a' | 'an' {
 }
 
 /** Determiners, quantifiers, comparatives and articles. */
-function addDeterminerCandidates(text: string): CorrectionCandidate[] {
+function nextTermAfter(sentences: Sentence[], offset: number): Term | null {
+  let best: Term | null = null;
+  for (const sentence of sentences) {
+    for (const term of sentence.terms) {
+      if (term.start < offset) continue;
+      if (!best || term.start < best.start) best = term;
+    }
+  }
+  return best;
+}
+
+function addDeterminerCandidates(text: string, sentences: Sentence[]): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
   let match: RegExpExecArray | null;
 
@@ -2226,6 +2260,18 @@ function addDeterminerCandidates(text: string): CorrectionCandidate[] {
   while ((match = MASS_ARTICLE.exec(text)) !== null) {
     const word = match[2];
     if (!isMassNoun(word.toLowerCase())) continue;
+    // "a software engineer", "a data scientist", "a research paper": the mass
+    // noun is attributive, not the head, so the article belongs to the
+    // following count noun and must stay.
+    const follower = nextTermAfter(sentences, match.index + match[0].length);
+    if (
+      follower &&
+      /^[A-Za-z]/.test(follower.text) &&
+      hasTag(follower, 'Noun') &&
+      !hasTag(follower, 'Verb')
+    ) {
+      continue;
+    }
     const replacement = /^[A-Z]/.test(match[1])
       ? `${word.charAt(0).toUpperCase()}${word.slice(1)}`
       : word;
@@ -2639,7 +2685,10 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
   const DANGLE =
     /(^|[.!?]\s+)([A-Z][a-z]+ing)\b([^,]{0,60}),\s*((?:the|a|an|this|that|these|those)\s+[a-z]+[^.;!?]{0,60})\./g;
   while ((match = DANGLE.exec(text)) !== null) {
-    if (!/\b(me|my|mine|I)\b/.test(match[4])) continue;
+    // The agent cue must be an agent phrase ("without me", "by me"), not any
+    // first-person word. "the paintings caught my attention" does not name an
+    // agent, so the rewrite stays a suggestion (or is not offered at all).
+    if (!/\b(?:by|without|for|to|with|around|near|behind|beside)\s+me\b/i.test(match[4])) continue;
     const base = baseFromGerund(match[2]);
     if (!base) continue;
     const replacement = `${match[1]}When I ${simplePast(base)}${match[3]}, ${match[4]}.`;
@@ -2990,7 +3039,7 @@ function addUsageAndFormCandidates(text: string): CorrectionCandidate[] {
         match[0],
         'in haste',
         0.98,
-        'COLLOC',
+        'ART',
         'The fixed phrase is "in haste", without an article.'
       )
     );
@@ -3281,7 +3330,7 @@ export function analyzeBroadCoverage(
     ...addNegationCandidates(text),
     ...addValencyCandidates(text),
     ...addPrepositionFrameCandidates(text),
-    ...addDeterminerCandidates(text),
+    ...addDeterminerCandidates(text, sentences),
     ...addPronounAndRelativeCandidates(text),
     ...addPossessiveFamilyCandidates(text),
     ...addStructureCandidates(text),

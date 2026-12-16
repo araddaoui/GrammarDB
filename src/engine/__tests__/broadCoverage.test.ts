@@ -28,6 +28,50 @@ test('several requires a plural count noun', () => {
   assert.deepEqual(replacements('It has several adverse effects.', 'BC-DET-COUNT-001'), []);
 });
 
+test('mass-noun articles are deleted only when the mass noun is the head', () => {
+  assert.ok(
+    replacements('The lab will provide a equipment.', 'ART-MASS-001').includes(
+      'a equipment->equipment'
+    )
+  );
+  // "software"/"data"/"research" are attributive here; the article belongs to
+  // the following count noun and must not be deleted.
+  assert.deepEqual(replacements('She is a software engineer.', 'ART-MASS-001'), []);
+  assert.deepEqual(replacements('He is a data scientist.', 'ART-MASS-001'), []);
+  assert.deepEqual(replacements('This is a research paper.', 'ART-MASS-001'), []);
+  assert.deepEqual(replacements('They installed a software on the machine.', 'ART-MASS-001'), [
+    'a ->',
+    'a software->software',
+  ]);
+});
+
+test('subject selection does not leak out of a relative clause', () => {
+  assert.deepEqual(
+    replacements('The man who I met him yesterday is my uncle.', 'BC-SVA-PLURAL-001'),
+    []
+  );
+  assert.deepEqual(replacements('The man who I saw is my uncle.', 'BC-SVA-PLURAL-001'), []);
+  assert.deepEqual(replacements('The dogs is barking loudly.', 'BC-SVA-PLURAL-001'), ['is->are']);
+});
+
+test('past-time frames do not trigger present-tense agreement', () => {
+  assert.deepEqual(
+    replacements('Last week, the team conduct a survey.', 'BC-SVA-SINGULAR-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('The team conduct a survey every week.', 'BC-SVA-SINGULAR-001'),
+    ['conduct->conducts']
+  );
+});
+
+test('married with is corrected to married to', () => {
+  assert.deepEqual(
+    replacements('She is married with a software engineer.', 'BC-PREP-MARRIED-TO-001'),
+    ['married with->married to']
+  );
+});
+
 test('mass nouns reject false plurals', () => {
   assert.deepEqual(replacements('The musculatures grows.', 'BC-MASS-PLURAL-001'), ['musculatures->musculature']);
   assert.deepEqual(replacements('The musculature grows.', 'BC-MASS-PLURAL-001'), []);
@@ -320,6 +364,15 @@ test('sentence-structure families', () => {
   );
   assert.deepEqual(
     replacements('Walking through the corridor, I missed the lecture.', 'SYN-DANG-GERUND-001'),
+    []
+  );
+  // "my attention" is not an agent cue; inferring an agent here would rewrite
+  // a sentence whose original agent is simply unspecified.
+  assert.deepEqual(
+    replacements(
+      'Walking through the corridor, the paintings caught my attention.',
+      'SYN-DANG-GERUND-001'
+    ),
     []
   );
 });

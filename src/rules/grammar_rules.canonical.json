@@ -1133,7 +1133,21 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Mixed conditional with past condition and present outcome requires conditional \"could\"."
+      "provenance": "Mixed conditional with past condition and present outcome requires conditional \"could\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "If she had saved more last year, she can afford a house today.",
+            "expected": "If she had saved more last year, she could afford a house today."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If she had saved more last year, she could afford a house today.",
+            "expected": "If she had saved more last year, she could afford a house today."
+          }
+        ]
+      }
     },
     {
       "id": "COND-MIX-PAST-PRES-003",
@@ -1156,7 +1170,21 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Mixed conditional with past condition and present outcome requires conditional \"might\"."
+      "provenance": "Mixed conditional with past condition and present outcome requires conditional \"might\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "If he had taken the medicine, he may feel better today.",
+            "expected": "If he had taken the medicine, he might feel better today."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If he had taken the medicine, he might feel better today.",
+            "expected": "If he had taken the medicine, he might feel better today."
+          }
+        ]
+      }
     },
     {
       "id": "COND-3RD-APODOSIS-001",
@@ -1216,13 +1244,27 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Third conditional counterfactual condition requires \"would have\"."
+      "provenance": "Third conditional counterfactual condition requires \"would have\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "If they had left earlier, they will have arrived on time.",
+            "expected": "If they had left earlier, they would have arrived on time."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If they had left earlier, they would have arrived on time.",
+            "expected": "If they had left earlier, they would have arrived on time."
+          }
+        ]
+      }
     },
     {
       "id": "COND-2ND-APODOSIS-001",
       "category": "COND",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 96,
       "description": "Harmonize future modal 'will' to 'would' in second conditional hypothetical apodosis.",
@@ -1276,30 +1318,21 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Second conditional hypothetical condition requires \"could\"."
-    },
-    {
-      "id": "COND-1ST-PROT-WILL-001",
-      "category": "COND",
-      "tier": "tier2-syntax",
-      "status": "experimental",
-      "riskLevel": "high",
-      "priority": 96,
-      "description": "Remove erroneous future modal 'will' from first conditional protasis.",
-      "match": {
-        "type": "dependency_pattern"
-      },
-      "replacement": "",
-      "confidence": 0.985,
-      "autoApply": true,
-      "enabled": true,
-      "requires": [
-        "conditional-matrix-analyzer"
-      ],
-      "guards": [
-        "ignore_protected_spans"
-      ],
-      "provenance": "First conditional protasis requires present tense."
+      "provenance": "Second conditional hypothetical condition requires \"could\".",
+      "examples": {
+        "positive": [
+          {
+            "input": "If I had more time, I can visit the museum.",
+            "expected": "If I had more time, I could visit the museum."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If I had more time, I could visit the museum.",
+            "expected": "If I had more time, I could visit the museum."
+          }
+        ]
+      }
     },
     {
       "id": "COND-MIXED-APODOSIS-001",
@@ -1791,7 +1824,7 @@
       "description": "Correct embedded indirect question inversion following matrix cognitive/reporting verbs (e.g. 'wonder where is he' -> 'where he is').",
       "match": {
         "type": "regex",
-        "pattern": "\\b(realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since))",
+        "pattern": "\\b(realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en)\\b)",
         "caseInsensitive": true
       },
       "replacement": "$1 $2 $4 $3",
@@ -2072,10 +2105,10 @@
       "description": "Correct subject-verb agreement between plural scientific nouns and 3rd-person singular verbs (e.g. \"results shows\" -> \"results show\").",
       "match": {
         "type": "regex",
-        "pattern": "\\b(results|findings|data|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+(shows|demonstrates|indicates|reveals|suggests|confirms|supports|exhibits|proves|concludes|suffers|differs|requires)\\b",
+        "pattern": "\\b(results|findings|data|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+((?:show|demonstrate|indicate|reveal|suggest|confirm|support|exhibit|prove|conclude|suffer|differ|require))s\\b",
         "caseInsensitive": true
       },
-      "replacement": "$1 show",
+      "replacement": "$1 $2",
       "confidence": 0.99,
       "autoApply": true,
       "enabled": true,
@@ -2150,10 +2183,10 @@
       "description": "Correct \"findings demonstrates/indicates\" to plural verb.",
       "match": {
         "type": "regex",
-        "pattern": "\\b(the\\s+findings|findings)\\s+(demonstrates|indicates|reveals|suggests)\\b",
+        "pattern": "\\b(the\\s+findings|findings)\\s+((?:demonstrate|indicate|reveal|suggest))s\\b",
         "caseInsensitive": true
       },
-      "replacement": "$1 demonstrate",
+      "replacement": "$1 $2",
       "confidence": 0.99,
       "autoApply": true,
       "enabled": true,
@@ -2852,10 +2885,10 @@
       "status": "stable",
       "riskLevel": "medium",
       "priority": 90,
-      "description": "Correct \"Neither of the [plural] are/were\" to singular auxiliary.",
+      "description": "Correct \"Neither of the [plural] are\" to singular \"is\".",
       "match": {
         "type": "regex",
-        "pattern": "\\bNeither\\s+of\\s+(?:the\\s+)?([a-z]+s)\\s+(are|were)\\b",
+        "pattern": "\\bNeither\\s+of\\s+(?:the\\s+)?([a-z]+s)\\s+are\\b",
         "caseInsensitive": true
       },
       "replacement": "Neither of the $1 is",
@@ -2872,14 +2905,14 @@
       "examples": {
         "positive": [
           {
-            "input": "Neither of the hypotheses were confirmed.",
-            "expected": "Neither of the hypotheses was confirmed."
+            "input": "Neither of the hypotheses are confirmed.",
+            "expected": "Neither of the hypotheses is confirmed."
           }
         ],
         "negative": [
           {
-            "input": "Neither of the hypotheses was confirmed.",
-            "expected": "Neither of the hypotheses was confirmed."
+            "input": "Neither of the hypotheses is confirmed.",
+            "expected": "Neither of the hypotheses is confirmed."
           }
         ]
       }
@@ -4260,10 +4293,10 @@
       "status": "stable",
       "riskLevel": "medium",
       "priority": 91,
-      "description": "Prune redundant preposition 'about' after 'mention'.",
+      "description": "Prune redundant preposition 'about' after the verb 'mention'.",
       "match": {
         "type": "regex",
-        "pattern": "\\b(mention|mentions|mentioned|mentioning)\\s+about\\b",
+        "pattern": "(?<!\\b(?:a|an|the|this|that|these|those|no|any|every|some|one|his|her|their|our|your|its|much|more|less|little)\\s)\\b(mention|mentions|mentioned|mentioning)\\s+about\\b",
         "caseInsensitive": true
       },
       "replacement": "$1",
@@ -6187,7 +6220,7 @@
       "id": "SUBJ-MAND-VERB-001",
       "category": "COND",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 95,
       "description": "Convert third-person singular indicative verbs to the bare subjunctive base form in mandative \"that\"-clauses.",
@@ -6272,7 +6305,7 @@
       "id": "REL-HUMAN-WHO-001",
       "category": "PRON",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 95,
       "description": "Replace non-human relative pronoun \"which\" with \"who\" when governed by an individual human antecedent (preserving collective institutions, prepositional \"which\", and sentential clauses).",
@@ -7671,7 +7704,7 @@
       "id": "PUN-OXFORD-001",
       "category": "PUN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 87,
       "description": "Insert missing Oxford/serial comma before \"and/or\" in 3+ item parallel noun/adjective series (avoiding appositives and clause commas).",
@@ -7903,7 +7936,7 @@
       "description": "Correct copula agreement \"plural noun + is\" to \"are\" (e.g. \"the findings is\" -> \"the findings are\").",
       "match": {
         "type": "regex",
-        "pattern": "\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+is\\b",
+        "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+is\\b",
         "caseInsensitive": true
       },
       "replacement": "$1 are",
@@ -7942,7 +7975,7 @@
       "description": "Correct copula agreement \"plural noun + was\" to \"were\".",
       "match": {
         "type": "regex",
-        "pattern": "\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+was\\b",
+        "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+was\\b",
         "caseInsensitive": true
       },
       "replacement": "$1 were",
@@ -7981,7 +8014,7 @@
       "description": "Correct auxiliary agreement \"plural noun + has\" to \"have\".",
       "match": {
         "type": "regex",
-        "pattern": "\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+has\\b",
+        "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+has\\b",
         "caseInsensitive": true
       },
       "replacement": "$1 have",
@@ -8287,7 +8320,7 @@
       "id": "BC-SPELL-TYPO-001",
       "category": "SPELL",
       "tier": "tier1-local",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 96,
       "description": "Correct a word listed in the curated common-typo lexicon.",
@@ -8370,7 +8403,7 @@
       "id": "BC-SVA-COORD-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 95,
       "description": "Agree a verb with a coordinated (and) subject.",
@@ -8412,7 +8445,7 @@
       "id": "BC-SVA-PLURAL-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 94,
       "description": "Agree a present-tense verb with a plural subject.",
@@ -8454,7 +8487,7 @@
       "id": "BC-SVA-SINGULAR-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 93,
       "description": "Agree a present-tense verb with a singular subject.",
@@ -8496,7 +8529,7 @@
       "id": "BC-DET-COUNT-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Make a count noun plural after a plural-only quantifier (several, many, few, both).",
@@ -8538,7 +8571,7 @@
       "id": "BC-MASS-PLURAL-001",
       "category": "NUM",
       "tier": "tier1-local",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 95,
       "description": "Remove a false plural from an uncountable (mass) noun.",
@@ -8578,7 +8611,7 @@
       "id": "BC-POSS-COMPOUND-001",
       "category": "WORD",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 91,
       "description": "Add a possessive to a person + body-part compound (writer brain -> writer's brain).",
@@ -8619,7 +8652,7 @@
       "id": "BC-ADV-ADJ-001",
       "category": "ADV",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 91,
       "description": "Use an adverb form when an adjective modifies another adjective.",
@@ -8744,7 +8777,7 @@
       "id": "BC-CONTRACTION-ITS-001",
       "category": "WORD",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Use the contraction \"it's\" when \"its\" is followed by a determiner, auxiliary, or predicate rather than a noun.",
@@ -8825,7 +8858,7 @@
       "id": "ART-MASS-001",
       "category": "ART",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 94,
       "description": "Delete the indefinite article before an uncountable noun (\"a software\" -> \"software\").",
@@ -8864,7 +8897,7 @@
       "id": "VAL-INFINITIVE-PAST-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 93,
       "description": "Use the base form after the infinitive marker \"to\" (\"asked to wrote\" -> \"asked to write\").",
@@ -8902,7 +8935,7 @@
       "id": "BC-PREP-CAPABLE-GERUND-001",
       "category": "PREP",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 93,
       "description": "Use a gerund after \"capable of\" (\"capable of handle\" -> \"capable of handling\").",
@@ -8941,7 +8974,7 @@
       "id": "BC-MODAL-ABLE-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Remove the stacked \"able to\" after a modal (\"can able to solve\" -> \"can solve\").",
@@ -8979,7 +9012,7 @@
       "id": "AGR-EACH-OF-PRON-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 93,
       "description": "Agree the verb with singular \"each of them/us/you\".",
@@ -9017,7 +9050,7 @@
       "id": "AGR-EACH-OF-PRON-002",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Use singular \"its\" for the possessive of \"each of them/us/you\".",
@@ -9053,9 +9086,9 @@
     },
     {
       "id": "BC-COLLOC-IN-HASTE-001",
-      "category": "COLLOC",
+      "category": "ART",
       "tier": "tier1-local",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 93,
       "description": "Use \"in haste\" without an article.",
@@ -9092,7 +9125,7 @@
       "id": "REL-THAT-NONRESTRICTIVE-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Use \"which\" for a nonrestrictive relative clause after a comma.",
@@ -9130,7 +9163,7 @@
       "id": "AGR-PRON-SUBJECT-COORD-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Use subject pronouns in coordinated subjects (\"Me and my colleague\" -> \"My colleague and I\").",
@@ -9206,7 +9239,7 @@
       "id": "SPELL-PRINCIPLE-001",
       "category": "SPELL",
       "tier": "tier1-local",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 94,
       "description": "Use \"principle\" in fixed abstract phrases (\"principal of least effort\").",
@@ -9243,7 +9276,7 @@
       "id": "SPELL-THEIR-001",
       "category": "SPELL",
       "tier": "tier1-local",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Use possessive \"their\" before an uncountable noun (\"they're equipment\").",
@@ -9282,7 +9315,7 @@
       "id": "SPELL-LOOSE-001",
       "category": "SPELL",
       "tier": "tier1-local",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 94,
       "description": "Use the adjective \"loose\" after a copula (\"was lose\" -> \"was loose\").",
@@ -9321,7 +9354,7 @@
       "id": "BC-ADV-MANNER-001",
       "category": "ADV",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Use an adverb after a manner verb (\"revise more careful\" -> \"revise more carefully\").",
@@ -9398,7 +9431,7 @@
       "id": "AGR-COLLECTIVE-VERB-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 93,
       "description": "Agree an institutional collective with a singular verb.",
@@ -9436,7 +9469,7 @@
       "id": "TNS-AUX-PARTICIPLE-001",
       "category": "TNS",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 94,
       "description": "Use the past participle after a be/perfect auxiliary (\"was wrote\" -> \"was written\").",
@@ -9475,7 +9508,7 @@
       "id": "PUN-MID-SENTENCE-CASE-001",
       "category": "PUN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Lowercase a sentence-initial function word after a comma.",
@@ -9513,7 +9546,7 @@
       "id": "TNS-TO-INF-001",
       "category": "TNS",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use the base verb after the infinitival particle \"to\".",
@@ -9555,7 +9588,7 @@
       "id": "PREP-TO-GERUND-001",
       "category": "PREP",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use a gerund after prepositional \"to\" (look forward to, object to, prior to).",
@@ -9639,7 +9672,7 @@
       "id": "COND-IF-WOULD-HAVE-001",
       "category": "COND",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use the past simple, not \"would have\", in a hypothetical if-clause.",
@@ -9681,7 +9714,7 @@
       "id": "COND-APODOSIS-WILL-001",
       "category": "COND",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use \"would\" in the main clause of a hypothetical conditional.",
@@ -9723,7 +9756,7 @@
       "id": "VAL-LIKELY-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use a passive infinitive after likely/unlikely/able/unable.",
@@ -9765,7 +9798,7 @@
       "id": "BC-DOUBLE-NEG-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Remove a second negative after a negated auxiliary.",
@@ -9807,7 +9840,7 @@
       "id": "BC-DOUBLE-NEG-002",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Remove a redundant negative with hardly/scarcely/barely.",
@@ -9849,7 +9882,7 @@
       "id": "VAL-SAY-TELL-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use \"tell\" when \"say\" has a personal object.",
@@ -9891,7 +9924,7 @@
       "id": "VAL-SUGGEST-TO-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use a that-clause or gerund after suggest/recommend.",
@@ -9933,7 +9966,7 @@
       "id": "VAL-ASK-WHETHER-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use whether/if directly after asked + object.",
@@ -9975,7 +10008,7 @@
       "id": "VAL-GERUND-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use a gerund after enjoy/finish/avoid/mind/practise/imagine.",
@@ -10017,7 +10050,7 @@
       "id": "BC-PREP-INTERESTED-IN-001",
       "category": "PREP",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use \"interested in\".",
@@ -10059,7 +10092,7 @@
       "id": "BC-PREP-ARRIVE-AT-001",
       "category": "PREP",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use \"arrive at\" for a conclusion or point.",
@@ -10101,7 +10134,7 @@
       "id": "BC-PREP-CAPABLE-OF-001",
       "category": "PREP",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use \"capable of\" + gerund.",
@@ -10143,7 +10176,7 @@
       "id": "BC-PREP-MARRIED-TO-001",
       "category": "PREP",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use \"married to\" for a spouse.",
@@ -10311,7 +10344,7 @@
       "id": "DET-FEW-LITTLE-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use few/fewer with a count plural.",
@@ -10353,7 +10386,7 @@
       "id": "AGR-THERE-EXPL-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Agree the expletive \"there\" with a plural complement.",
@@ -10395,7 +10428,7 @@
       "id": "DET-DOUBLE-COMP-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Remove a redundant more/most before a comparative or superlative.",
@@ -10437,7 +10470,7 @@
       "id": "DET-THAN-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use \"than\" in comparisons, not the time adverb \"then\".",
@@ -10479,7 +10512,7 @@
       "id": "DET-AS-COMPARATIVE-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use the positive form inside \"as ... as\", not a comparative.",
@@ -10521,7 +10554,7 @@
       "id": "ART-A-AN-001",
       "category": "ART",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Choose a/an by the sound of the following word.",
@@ -10563,7 +10596,7 @@
       "id": "AGR-PRON-CASE-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use who as the subject of an embedded clause.",
@@ -10605,7 +10638,7 @@
       "id": "REL-PRON-THING-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use which/that for a non-person antecedent.",
@@ -10647,7 +10680,7 @@
       "id": "REL-PRON-COLLECTIVE-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use which/that for an institutional antecedent.",
@@ -10689,7 +10722,7 @@
       "id": "AGR-COLLECTIVE-PRON-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use a singular pronoun for an institutional collective noun.",
@@ -10731,7 +10764,7 @@
       "id": "WORD-POSS-IRREGULAR-001",
       "category": "WORD",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Add the possessive apostrophe to irregular plurals.",
@@ -10773,7 +10806,7 @@
       "id": "WORD-POSS-COMPOUND-002",
       "category": "WORD",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Mark a person + object compound as possessive.",
@@ -10815,7 +10848,7 @@
       "id": "SYN-REASON-BECAUSE-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use \"is that\" for a reason clause.",
@@ -10857,7 +10890,7 @@
       "id": "SYN-COMMA-SPLICE-001",
       "category": "PUN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Replace a comma splice with a semicolon.",
@@ -10941,7 +10974,7 @@
       "id": "SYN-FRAGMENT-REL-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Attach a relative-pronoun fragment to the preceding sentence.",
@@ -10983,7 +11016,7 @@
       "id": "SYN-PARALLEL-NOT-ONLY-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Keep the two \"not only ... but also\" members in the same form.",
@@ -11025,7 +11058,7 @@
       "id": "SYN-PARALLEL-LIST-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Keep a coordinated to-verb list parallel.",
@@ -11067,7 +11100,7 @@
       "id": "SYN-DANG-GERUND-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Resolve a dangling gerund opener with an explicit agent.",
@@ -11109,7 +11142,7 @@
       "id": "AGR-REL-KIND-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Agree a relative clause with a quantified \"kind of\" head.",
@@ -11151,7 +11184,7 @@
       "id": "PUN-CAP-MID-001",
       "category": "PUN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Lowercase a common word capitalized after a comma + coordinator.",
