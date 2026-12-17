@@ -182,10 +182,10 @@
         "description": "Correct modal auxiliary with redundant 'to' infinitive marker (e.g., 'must to consider' -> 'must consider').",
         "match": {
           "type": "regex",
-          "pattern": "\\b(must|can|could|should|would|might|may|shall|will)\\s+to\\s+([a-z]+)\\b",
+          "pattern": "\\b(must|can|could|should|would|might|may|shall|will|can't|cannot|couldn't|won't|wouldn't|shouldn't|mustn't|needn't|shan't)\\s+((?:(?:hardly|barely|scarcely|really|actually|still|just|even|also|only|never|always|often|usually|sometimes)\\s+)?)to\\s+([a-z]+)\\b",
           "caseInsensitive": true
         },
-        "replacement": "$1 $2",
+        "replacement": "$1 $2$3",
         "confidence": 0.99,
         "priority": 92,
         "autoApply": true,
@@ -1567,7 +1567,7 @@
         "description": "Correct embedded indirect question inversion following matrix cognitive/reporting verbs (e.g. 'wonder where is he' -> 'where he is').",
         "match": {
           "type": "regex",
-          "pattern": "\\b(realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en)\\b)",
+          "pattern": "\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en)\\b)",
           "caseInsensitive": true
         },
         "replacement": "$1 $2 $4 $3",
@@ -1770,7 +1770,7 @@
         "description": "Correct subject-verb agreement between plural scientific nouns and 3rd-person singular verbs (e.g. \"results shows\" -> \"results show\").",
         "match": {
           "type": "regex",
-          "pattern": "\\b(results|findings|data|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+((?:show|demonstrate|indicate|reveal|suggest|confirm|support|exhibit|prove|conclude|suffer|differ|require))s\\b",
+          "pattern": "\\b(results|findings|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+((?:show|demonstrate|indicate|reveal|suggest|confirm|support|exhibit|prove|conclude|suffer|differ|require))s\\b",
           "caseInsensitive": true
         },
         "replacement": "$1 $2",
@@ -2592,10 +2592,10 @@
         "description": "Correct \"Neither of the ... were\" to \"was\".",
         "match": {
           "type": "regex",
-          "pattern": "\\bNeither\\s+of\\s+(?:the\\s+)?([a-z]+s)\\s+were\\b",
+          "pattern": "\\b(Neither|neither)\\s+of\\s+(the\\s+)?([a-z]{3,}s)\\s+were\\b",
           "caseInsensitive": true
         },
-        "replacement": "Neither of the $1 was",
+        "replacement": "$1 of $2$3 was",
         "confidence": 0.99,
         "priority": 93,
         "autoApply": true,
@@ -5053,10 +5053,10 @@
         "description": "Correct tautological \"the reason is because\" to \"the reason is that\".",
         "match": {
           "type": "regex",
-          "pattern": "\\b(?:the\\s+)?reason\\s+(?:why\\s+)?is\\s+because\\b",
+          "pattern": "\\b(reason|explanation)\\b(?:\\s+why)?\\s+is\\s+because\\b",
           "caseInsensitive": true
         },
-        "replacement": "the reason is that",
+        "replacement": "$1 is that",
         "confidence": 0.99,
         "priority": 91,
         "autoApply": true,
@@ -6684,16 +6684,28 @@
       "PRON-WHOSE-REL-001",
       "SYN-RESUMPTIVE-001",
       "PUN-SENTENCE-FINAL-001",
-      "PUN-LIST-COMMA-001"
+      "PUN-LIST-COMMA-001",
+      "TNS-FUTURE-TIME-CLAUSE-001",
+      "TNS-PARTICIPLE-PAST-001",
+      "PRON-REFLEXIVE-SELF-001",
+      "TNS-DO-SUPPORT-BASE-001",
+      "WORD-PARTICIPLE-ADJ-001",
+      "BC-ADV-COPULA-001",
+      "WORD-WEATHER-WHETHER-001",
+      "WORD-AFFECT-EFFECT-001",
+      "PRON-POSS-PRONOUN-001",
+      "BC-ADV-MANNER-OBJ-001",
+      "PUN-CONJUNCTIVE-ADVERB-001",
+      "WORD-WHOS-WHOSE-001"
     ],
     "counts": {
-      "total": 301,
+      "total": 313,
       "exported": 160,
-      "excluded": 141
+      "excluded": 153
     }
   },
   "manifest": {
-    "checksum": "571aacb5",
+    "checksum": "e28f56f6",
     "algorithm": "fnv1a32"
   }
 }

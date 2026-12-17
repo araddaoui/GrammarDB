@@ -1,0 +1,1928 @@
+{
+  "corpusId": "idiomoptima.grammar.adversarial",
+  "version": "1.0.0",
+  "status": "seed-provisional",
+  "description": "Seed-authored 50-sentence adversarial grammar corpus derived from the mother-of-all-tests passage. Labels cover genuine grammar errors, accepted alternatives, restraint traps, and must-not-change spans; they are not human-adjudicated.",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "mother-adversarial-01",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The number of participants who completed the survey were unexpectedly low, and each of the researchers have an explanation for this.",
+      "goldIssues": [
+        {
+          "id": "s01-i1",
+          "start": 45,
+          "end": 56,
+          "original": "survey were",
+          "accepted": [
+            "survey was"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s01-i2",
+          "start": 91,
+          "end": 107,
+          "original": "researchers have",
+          "accepted": [
+            "researchers has"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The number of participants who completed the survey was unexpectedly low, and each of the researchers has an explanation for this.",
+      "source": "seed:mother-of-all-tests#1",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-02",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Between you and I, the committee has decided to postpone the launch until it will finish the safety review.",
+      "goldIssues": [
+        {
+          "id": "s02-i1",
+          "start": 0,
+          "end": 17,
+          "original": "Between you and I",
+          "accepted": [
+            "Between you and me"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        },
+        {
+          "id": "s02-i2",
+          "start": 77,
+          "end": 88,
+          "original": "will finish",
+          "accepted": [
+            "finishes",
+            "has finished"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "Between you and me, the committee has decided to postpone the launch until it finishes the safety review.",
+      "source": "seed:mother-of-all-tests#2",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-03",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Despite of the bad weather, the researchers continued to collecting data from every school which they visited.",
+      "goldIssues": [
+        {
+          "id": "s03-i1",
+          "start": 0,
+          "end": 10,
+          "original": "Despite of",
+          "accepted": [
+            "Despite"
+          ],
+          "category": "PREP",
+          "severity": "major"
+        },
+        {
+          "id": "s03-i2",
+          "start": 54,
+          "end": 67,
+          "original": "to collecting",
+          "accepted": [
+            "to collect"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "Despite the bad weather, the researchers continued to collect data from every school which they visited.",
+      "source": "seed:mother-of-all-tests#3",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-04",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The results were more better than we expected, although the sample were quite small.",
+      "goldIssues": [
+        {
+          "id": "s04-i1",
+          "start": 17,
+          "end": 28,
+          "original": "more better",
+          "accepted": [
+            "better"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s04-i2",
+          "start": 60,
+          "end": 71,
+          "original": "sample were",
+          "accepted": [
+            "sample was"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The results were better than we expected, although the sample was quite small.",
+      "source": "seed:mother-of-all-tests#4",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-05",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "If I would have known about the deadline, I would of submitted the report earlier.",
+      "goldIssues": [
+        {
+          "id": "s05-i1",
+          "start": 0,
+          "end": 21,
+          "original": "If I would have known",
+          "accepted": [
+            "If I had known"
+          ],
+          "category": "COND",
+          "severity": "major"
+        },
+        {
+          "id": "s05-i2",
+          "start": 44,
+          "end": 62,
+          "original": "would of submitted",
+          "accepted": [
+            "would have submitted"
+          ],
+          "category": "MODAL",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "If I had known about the deadline, I would have submitted the report earlier.",
+      "source": "seed:mother-of-all-tests#5",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-06",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Neither the students nor the teacher were aware that the experiment had already began.",
+      "goldIssues": [
+        {
+          "id": "s06-i1",
+          "start": 21,
+          "end": 41,
+          "original": "nor the teacher were",
+          "accepted": [
+            "nor the teacher was"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s06-i2",
+          "start": 68,
+          "end": 85,
+          "original": "had already began",
+          "accepted": [
+            "had already begun"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "Neither the students nor the teacher was aware that the experiment had already begun.",
+      "source": "seed:mother-of-all-tests#6",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-07",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The woman who I spoke to her yesterday is a professor which teaches physics.",
+      "goldIssues": [
+        {
+          "id": "s07-i1",
+          "start": 16,
+          "end": 28,
+          "original": "spoke to her",
+          "accepted": [
+            "spoke to"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        },
+        {
+          "id": "s07-i2",
+          "start": 44,
+          "end": 59,
+          "original": "professor which",
+          "accepted": [
+            "professor who"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The woman who I spoke to yesterday is a professor who teaches physics.",
+      "source": "seed:mother-of-all-tests#7",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-08",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Its important that every applicant submit there applications before Friday, and the committee will announce the shortlist next week.",
+      "goldIssues": [
+        {
+          "id": "s08-i1",
+          "start": 0,
+          "end": 13,
+          "original": "Its important",
+          "accepted": [
+            "It's important"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s08-i2",
+          "start": 42,
+          "end": 60,
+          "original": "there applications",
+          "accepted": [
+            "their applications"
+          ],
+          "category": "SPELL",
+          "severity": "major"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 35,
+          "end": 41,
+          "reason": "mandative subjunctive after \"every applicant\""
+        }
+      ],
+      "expectedOutput": "It's important that every applicant submit their applications before Friday, and the committee will announce the shortlist next week.",
+      "source": "seed:mother-of-all-tests#8",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-09",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The report which cover was torn belonged to the library, whose books was always this messy.",
+      "goldIssues": [
+        {
+          "id": "s09-i1",
+          "start": 4,
+          "end": 22,
+          "original": "report which cover",
+          "accepted": [
+            "report whose cover"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        },
+        {
+          "id": "s09-i2",
+          "start": 63,
+          "end": 72,
+          "original": "books was",
+          "accepted": [
+            "books were"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The report whose cover was torn belonged to the library, whose books were always this messy.",
+      "source": "seed:mother-of-all-tests#9",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-10",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The new employees introduced himself to the team and then begun to review the documents their selfs.",
+      "goldIssues": [
+        {
+          "id": "s10-i1",
+          "start": 18,
+          "end": 36,
+          "original": "introduced himself",
+          "accepted": [
+            "introduced themselves"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        },
+        {
+          "id": "s10-i2",
+          "start": 53,
+          "end": 63,
+          "original": "then begun",
+          "accepted": [
+            "then began"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s10-i3",
+          "start": 88,
+          "end": 99,
+          "original": "their selfs",
+          "accepted": [
+            "themselves"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The new employees introduced themselves to the team and then began to review the documents themselves.",
+      "source": "seed:mother-of-all-tests#10",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-11",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The team conducted a survey last week and find that the information were inaccurate.",
+      "goldIssues": [
+        {
+          "id": "s11-i1",
+          "start": 38,
+          "end": 51,
+          "original": "and find that",
+          "accepted": [
+            "and found that"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s11-i2",
+          "start": 56,
+          "end": 72,
+          "original": "information were",
+          "accepted": [
+            "information was"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The team conducted a survey last week and found that the information was inaccurate.",
+      "source": "seed:mother-of-all-tests#11",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-12",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "He is honest man whom everyone respects, but he don't never listen to advice.",
+      "goldIssues": [
+        {
+          "id": "s12-i1",
+          "start": 6,
+          "end": 16,
+          "original": "honest man",
+          "accepted": [
+            "an honest man"
+          ],
+          "category": "ART",
+          "severity": "major"
+        },
+        {
+          "id": "s12-i2",
+          "start": 45,
+          "end": 66,
+          "original": "he don't never listen",
+          "accepted": [
+            "he doesn't ever listen"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 17,
+          "end": 39,
+          "reason": "object pronoun is correct in the relative clause"
+        }
+      ],
+      "expectedOutput": "He is an honest man whom everyone respects, but he doesn't ever listen to advice.",
+      "source": "seed:mother-of-all-tests#12",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-13",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "She can sings very well, but she has forgot the lyrics of the song which was sang at the concert.",
+      "goldIssues": [
+        {
+          "id": "s13-i1",
+          "start": 4,
+          "end": 13,
+          "original": "can sings",
+          "accepted": [
+            "can sing"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s13-i2",
+          "start": 33,
+          "end": 43,
+          "original": "has forgot",
+          "accepted": [
+            "has forgotten"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s13-i3",
+          "start": 73,
+          "end": 81,
+          "original": "was sang",
+          "accepted": [
+            "was sung"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "She can sing very well, but she has forgotten the lyrics of the song which was sung at the concert.",
+      "source": "seed:mother-of-all-tests#13",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-14",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The meeting already started by the time we arrived, so we missed the most important part of the presentation.",
+      "goldIssues": [
+        {
+          "id": "s14-i1",
+          "start": 4,
+          "end": 27,
+          "original": "meeting already started",
+          "accepted": [
+            "meeting had already started"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The meeting had already started by the time we arrived, so we missed the most important part of the presentation.",
+      "source": "seed:mother-of-all-tests#14",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-15",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "She has finished the report yesterday, and then she submitted it to the manager which approved it.",
+      "goldIssues": [
+        {
+          "id": "s15-i1",
+          "start": 0,
+          "end": 16,
+          "original": "She has finished",
+          "accepted": [
+            "She finished"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s15-i2",
+          "start": 72,
+          "end": 85,
+          "original": "manager which",
+          "accepted": [
+            "manager who"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "She finished the report yesterday, and then she submitted it to the manager who approved it.",
+      "source": "seed:mother-of-all-tests#15",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-16",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Although it was raining, we decided to go for a walk, so we was soaked when we returned home.",
+      "goldIssues": [
+        {
+          "id": "s16-i1",
+          "start": 57,
+          "end": 63,
+          "original": "we was",
+          "accepted": [
+            "we were"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "Although it was raining, we decided to go for a walk, so we were soaked when we returned home.",
+      "source": "seed:mother-of-all-tests#16",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-17",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The company hired three new staff: a designer a developer, and a project manager, but neither of them have started yet.",
+      "goldIssues": [
+        {
+          "id": "s17-i1",
+          "start": 37,
+          "end": 57,
+          "original": "designer a developer",
+          "accepted": [
+            "designer, a developer"
+          ],
+          "category": "PUN",
+          "severity": "major"
+        },
+        {
+          "id": "s17-i2",
+          "start": 97,
+          "end": 114,
+          "original": "them have started",
+          "accepted": [
+            "them has started"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The company hired three new staff: a designer, a developer, and a project manager, but neither of them has started yet.",
+      "source": "seed:mother-of-all-tests#17",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-18",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The supervisor said that she will follows up with anyone whom has not finished the modules by Friday.",
+      "goldIssues": [
+        {
+          "id": "s18-i1",
+          "start": 29,
+          "end": 41,
+          "original": "will follows",
+          "accepted": [
+            "will follow"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s18-i2",
+          "start": 50,
+          "end": 65,
+          "original": "anyone whom has",
+          "accepted": [
+            "anyone who has"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The supervisor said that she will follow up with anyone who has not finished the modules by Friday.",
+      "source": "seed:mother-of-all-tests#18",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-19",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "By the time the auditor arrived, the meeting already started and the chair had already left, which made everyone frustrating.",
+      "goldIssues": [
+        {
+          "id": "s19-i1",
+          "start": 37,
+          "end": 60,
+          "original": "meeting already started",
+          "accepted": [
+            "meeting had already started"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s19-i2",
+          "start": 104,
+          "end": 124,
+          "original": "everyone frustrating",
+          "accepted": [
+            "everyone frustrated"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "By the time the auditor arrived, the meeting had already started and the chair had already left, which made everyone frustrated.",
+      "source": "seed:mother-of-all-tests#19",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-20",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "This finding is consistent to the previous study, whereas the earlier results was more useful and logic.",
+      "goldIssues": [
+        {
+          "id": "s20-i1",
+          "start": 16,
+          "end": 29,
+          "original": "consistent to",
+          "accepted": [
+            "consistent with"
+          ],
+          "category": "PREP",
+          "severity": "major"
+        },
+        {
+          "id": "s20-i2",
+          "start": 70,
+          "end": 81,
+          "original": "results was",
+          "accepted": [
+            "results were"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s20-i3",
+          "start": 94,
+          "end": 103,
+          "original": "and logic",
+          "accepted": [
+            "and logical"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "This finding is consistent with the previous study, whereas the earlier results were more useful and logical.",
+      "source": "seed:mother-of-all-tests#20",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-21",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The committee made a unanimous decide to postpone the launch because the equipment was no longer useful.",
+      "goldIssues": [
+        {
+          "id": "s21-i1",
+          "start": 21,
+          "end": 37,
+          "original": "unanimous decide",
+          "accepted": [
+            "unanimous decision"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The committee made a unanimous decision to postpone the launch because the equipment was no longer useful.",
+      "source": "seed:mother-of-all-tests#21",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-22",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The workshop was designed for students whom want to improve there writing skills and who needs more practice.",
+      "goldIssues": [
+        {
+          "id": "s22-i1",
+          "start": 30,
+          "end": 48,
+          "original": "students whom want",
+          "accepted": [
+            "students who want"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        },
+        {
+          "id": "s22-i2",
+          "start": 60,
+          "end": 73,
+          "original": "there writing",
+          "accepted": [
+            "their writing"
+          ],
+          "category": "SPELL",
+          "severity": "major"
+        },
+        {
+          "id": "s22-i3",
+          "start": 85,
+          "end": 94,
+          "original": "who needs",
+          "accepted": [
+            "who need"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The workshop was designed for students who want to improve their writing skills and who need more practice.",
+      "source": "seed:mother-of-all-tests#22",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-23",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Participants should bring there own laptops and must to register in advance; otherwise, they can't to access the online platform.",
+      "goldIssues": [
+        {
+          "id": "s23-i1",
+          "start": 26,
+          "end": 35,
+          "original": "there own",
+          "accepted": [
+            "their own"
+          ],
+          "category": "SPELL",
+          "severity": "major"
+        },
+        {
+          "id": "s23-i2",
+          "start": 48,
+          "end": 64,
+          "original": "must to register",
+          "accepted": [
+            "must register"
+          ],
+          "category": "MODAL",
+          "severity": "major"
+        },
+        {
+          "id": "s23-i3",
+          "start": 93,
+          "end": 108,
+          "original": "can't to access",
+          "accepted": [
+            "can't access"
+          ],
+          "category": "MODAL",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "Participants should bring their own laptops and must register in advance; otherwise, they can't access the online platform.",
+      "source": "seed:mother-of-all-tests#23",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-24",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The sun rises in east every morning, and the light is so beautiful that it makes me feel happily.",
+      "goldIssues": [
+        {
+          "id": "s24-i1",
+          "start": 14,
+          "end": 21,
+          "original": "in east",
+          "accepted": [
+            "in the east"
+          ],
+          "category": "ART",
+          "severity": "major"
+        },
+        {
+          "id": "s24-i2",
+          "start": 84,
+          "end": 96,
+          "original": "feel happily",
+          "accepted": [
+            "feel happy"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The sun rises in the east every morning, and the light is so beautiful that it makes me feel happy.",
+      "source": "seed:mother-of-all-tests#24",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-25",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "He is more taller than me, but I am agree with the plan that we need to work more harder.",
+      "goldIssues": [
+        {
+          "id": "s25-i1",
+          "start": 6,
+          "end": 17,
+          "original": "more taller",
+          "accepted": [
+            "taller"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s25-i2",
+          "start": 31,
+          "end": 41,
+          "original": "I am agree",
+          "accepted": [
+            "I agree"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        },
+        {
+          "id": "s25-i3",
+          "start": 77,
+          "end": 88,
+          "original": "more harder",
+          "accepted": [
+            "harder"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "He is taller than me, but I agree with the plan that we need to work harder.",
+      "source": "seed:mother-of-all-tests#25",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-26",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Walking through the corridor, the paintings caught my attention. I could hardly to believe that they were so old.",
+      "goldIssues": [
+        {
+          "id": "s26-i1",
+          "start": 0,
+          "end": 28,
+          "original": "Walking through the corridor",
+          "accepted": [
+            "As we walked through the corridor",
+            "As I walked through the corridor"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        },
+        {
+          "id": "s26-i2",
+          "start": 67,
+          "end": 90,
+          "original": "could hardly to believe",
+          "accepted": [
+            "could hardly believe"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 91,
+          "end": 112,
+          "reason": "complement clause; \"they\" is the real subject"
+        }
+      ],
+      "expectedOutput": "As we walked through the corridor, the paintings caught my attention. I could hardly believe that they were so old.",
+      "source": "seed:mother-of-all-tests#26",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-27",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The article was wrote by two authors, who's research was widely cited, but the paper itself were poorly organized.",
+      "goldIssues": [
+        {
+          "id": "s27-i1",
+          "start": 12,
+          "end": 21,
+          "original": "was wrote",
+          "accepted": [
+            "was written"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s27-i2",
+          "start": 38,
+          "end": 52,
+          "original": "who's research",
+          "accepted": [
+            "whose research"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s27-i3",
+          "start": 79,
+          "end": 96,
+          "original": "paper itself were",
+          "accepted": [
+            "paper itself was"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The article was written by two authors, whose research was widely cited, but the paper itself was poorly organized.",
+      "source": "seed:mother-of-all-tests#27",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-28",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Each of the students have to submit an assignment, and every one of the essays are graded by two teachers.",
+      "goldIssues": [
+        {
+          "id": "s28-i1",
+          "start": 12,
+          "end": 25,
+          "original": "students have",
+          "accepted": [
+            "students has"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s28-i2",
+          "start": 72,
+          "end": 82,
+          "original": "essays are",
+          "accepted": [
+            "essays is"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "Each of the students has to submit an assignment, and every one of the essays is graded by two teachers.",
+      "source": "seed:mother-of-all-tests#28",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-29",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The data suggests that the new method is more efficient and accurate than the old one, however the sample size was too small to draw a firm conclusion.",
+      "goldIssues": [
+        {
+          "id": "s29-i1",
+          "start": 85,
+          "end": 94,
+          "original": ", however",
+          "accepted": [
+            "; however,"
+          ],
+          "category": "PUN",
+          "severity": "major"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 4,
+          "end": 17,
+          "reason": "both \"data suggests\" and \"data suggest\" are acceptable; preserve"
+        }
+      ],
+      "expectedOutput": "The data suggests that the new method is more efficient and accurate than the old one; however, the sample size was too small to draw a firm conclusion.",
+      "source": "seed:mother-of-all-tests#29",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-30",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The team is looking forward to receive your feedback and would appreciate it if you could reply as soon as possible.",
+      "goldIssues": [
+        {
+          "id": "s30-i1",
+          "start": 20,
+          "end": 38,
+          "original": "forward to receive",
+          "accepted": [
+            "forward to receiving"
+          ],
+          "category": "PREP",
+          "severity": "major"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 57,
+          "end": 76,
+          "reason": "no spurious parallel-form edit"
+        }
+      ],
+      "expectedOutput": "The team is looking forward to receiving your feedback and would appreciate it if you could reply as soon as possible.",
+      "source": "seed:mother-of-all-tests#30",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-31",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Its not clear weather the meeting will be hold tomorrow or not.",
+      "goldIssues": [
+        {
+          "id": "s31-i1",
+          "start": 0,
+          "end": 7,
+          "original": "Its not",
+          "accepted": [
+            "It's not"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s31-i2",
+          "start": 8,
+          "end": 21,
+          "original": "clear weather",
+          "accepted": [
+            "clear whether"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s31-i3",
+          "start": 34,
+          "end": 46,
+          "original": "will be hold",
+          "accepted": [
+            "will be held"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "It's not clear whether the meeting will be held tomorrow or not.",
+      "source": "seed:mother-of-all-tests#31",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-32",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The new policy effects every employee in the company and it's implementation will be carefully monitored.",
+      "goldIssues": [
+        {
+          "id": "s32-i1",
+          "start": 8,
+          "end": 22,
+          "original": "policy effects",
+          "accepted": [
+            "policy affects"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s32-i2",
+          "start": 57,
+          "end": 76,
+          "original": "it's implementation",
+          "accepted": [
+            "its implementation"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The new policy affects every employee in the company and its implementation will be carefully monitored.",
+      "source": "seed:mother-of-all-tests#32",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-33",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "She did not went to the conference because she was feeling very sick and her doctor advised she to rest.",
+      "goldIssues": [
+        {
+          "id": "s33-i1",
+          "start": 4,
+          "end": 16,
+          "original": "did not went",
+          "accepted": [
+            "did not go"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        },
+        {
+          "id": "s33-i2",
+          "start": 84,
+          "end": 95,
+          "original": "advised she",
+          "accepted": [
+            "advised her"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "She did not go to the conference because she was feeling very sick and her doctor advised her to rest.",
+      "source": "seed:mother-of-all-tests#33",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-34",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "We have no idea why was the experiment delayed, but the results will be announce next week.",
+      "goldIssues": [
+        {
+          "id": "s34-i1",
+          "start": 16,
+          "end": 46,
+          "original": "why was the experiment delayed",
+          "accepted": [
+            "why the experiment was delayed"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        },
+        {
+          "id": "s34-i2",
+          "start": 64,
+          "end": 80,
+          "original": "will be announce",
+          "accepted": [
+            "will be announced"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "We have no idea why the experiment was delayed, but the results will be announced next week.",
+      "source": "seed:mother-of-all-tests#34",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-35",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The list of items are attached to the email; please review them and send me your feedbacks before Friday.",
+      "goldIssues": [
+        {
+          "id": "s35-i1",
+          "start": 12,
+          "end": 21,
+          "original": "items are",
+          "accepted": [
+            "items is"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s35-i2",
+          "start": 76,
+          "end": 90,
+          "original": "your feedbacks",
+          "accepted": [
+            "your feedback"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The list of items is attached to the email; please review them and send me your feedback before Friday.",
+      "source": "seed:mother-of-all-tests#35",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-36",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "There is many reasons why the project failed, but the main reason is because the team did not had enough time.",
+      "goldIssues": [
+        {
+          "id": "s36-i1",
+          "start": 0,
+          "end": 21,
+          "original": "There is many reasons",
+          "accepted": [
+            "There are many reasons"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s36-i2",
+          "start": 59,
+          "end": 76,
+          "original": "reason is because",
+          "accepted": [
+            "reason is that"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        },
+        {
+          "id": "s36-i3",
+          "start": 86,
+          "end": 97,
+          "original": "did not had",
+          "accepted": [
+            "did not have"
+          ],
+          "category": "TNS",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "There are many reasons why the project failed, but the main reason is that the team did not have enough time.",
+      "source": "seed:mother-of-all-tests#36",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-37",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The report was written by she and I, but neither of us were satisfied with the final version.",
+      "goldIssues": [
+        {
+          "id": "s37-i1",
+          "start": 23,
+          "end": 35,
+          "original": "by she and I",
+          "accepted": [
+            "by her and me"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        },
+        {
+          "id": "s37-i2",
+          "start": 41,
+          "end": 59,
+          "original": "neither of us were",
+          "accepted": [
+            "neither of us was"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The report was written by her and me, but neither of us was satisfied with the final version.",
+      "source": "seed:mother-of-all-tests#37",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-38",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The company's profits has increased since the new manager took over, and its employees are more happier than ever.",
+      "goldIssues": [
+        {
+          "id": "s38-i1",
+          "start": 14,
+          "end": 25,
+          "original": "profits has",
+          "accepted": [
+            "profits have"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s38-i2",
+          "start": 91,
+          "end": 103,
+          "original": "more happier",
+          "accepted": [
+            "happier"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The company's profits have increased since the new manager took over, and its employees are happier than ever.",
+      "source": "seed:mother-of-all-tests#38",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-39",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The teacher asked the students to read the text careful and to discuss it with their partners.",
+      "goldIssues": [
+        {
+          "id": "s39-i1",
+          "start": 43,
+          "end": 55,
+          "original": "text careful",
+          "accepted": [
+            "text carefully"
+          ],
+          "category": "ADV",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The teacher asked the students to read the text carefully and to discuss it with their partners.",
+      "source": "seed:mother-of-all-tests#39",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-40",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The number of errors in the first draft were surprising, and the student did not know how to correct them.",
+      "goldIssues": [
+        {
+          "id": "s40-i1",
+          "start": 34,
+          "end": 44,
+          "original": "draft were",
+          "accepted": [
+            "draft was"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The number of errors in the first draft was surprising, and the student did not know how to correct them.",
+      "source": "seed:mother-of-all-tests#40",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-41",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "My sister-in-law's house is the biggest in the street, but her garden is smaller than our.",
+      "goldIssues": [
+        {
+          "id": "s41-i1",
+          "start": 81,
+          "end": 89,
+          "original": "than our",
+          "accepted": [
+            "than ours"
+          ],
+          "category": "PRON",
+          "severity": "major"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 3,
+          "end": 18,
+          "reason": "compound possessive is correct"
+        }
+      ],
+      "expectedOutput": "My sister-in-law's house is the biggest in the street, but her garden is smaller than ours.",
+      "source": "seed:mother-of-all-tests#41",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-42",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "He suggested me to apply for the scholarship, but I insisted in completing my application myself.",
+      "goldIssues": [
+        {
+          "id": "s42-i1",
+          "start": 3,
+          "end": 24,
+          "original": "suggested me to apply",
+          "accepted": [
+            "suggested that I apply"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        },
+        {
+          "id": "s42-i2",
+          "start": 52,
+          "end": 63,
+          "original": "insisted in",
+          "accepted": [
+            "insisted on"
+          ],
+          "category": "PREP",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "He suggested that I apply for the scholarship, but I insisted on completing my application myself.",
+      "source": "seed:mother-of-all-tests#42",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-43",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The experiment failed; the team revised the protocol, despite of the limited time they had.",
+      "goldIssues": [
+        {
+          "id": "s43-i1",
+          "start": 54,
+          "end": 64,
+          "original": "despite of",
+          "accepted": [
+            "despite"
+          ],
+          "category": "PREP",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The experiment failed; the team revised the protocol, despite the limited time they had.",
+      "source": "seed:mother-of-all-tests#43",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-44",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The results of the survey shows that many people prefers to work from home, although some managers disagrees.",
+      "goldIssues": [
+        {
+          "id": "s44-i1",
+          "start": 19,
+          "end": 31,
+          "original": "survey shows",
+          "accepted": [
+            "survey show"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s44-i2",
+          "start": 42,
+          "end": 56,
+          "original": "people prefers",
+          "accepted": [
+            "people prefer"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s44-i3",
+          "start": 90,
+          "end": 108,
+          "original": "managers disagrees",
+          "accepted": [
+            "managers disagree"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The results of the survey show that many people prefer to work from home, although some managers disagree.",
+      "source": "seed:mother-of-all-tests#44",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-45",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "I look forward to meet you next week, and I hope you will enjoy to stay in our city.",
+      "goldIssues": [
+        {
+          "id": "s45-i1",
+          "start": 7,
+          "end": 22,
+          "original": "forward to meet",
+          "accepted": [
+            "forward to meeting"
+          ],
+          "category": "PREP",
+          "severity": "major"
+        },
+        {
+          "id": "s45-i2",
+          "start": 58,
+          "end": 71,
+          "original": "enjoy to stay",
+          "accepted": [
+            "enjoy staying"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "I look forward to meeting you next week, and I hope you will enjoy staying in our city.",
+      "source": "seed:mother-of-all-tests#45",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-46",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The childs toys were scattered across the floor, and the childrens books were on the teacher desk.",
+      "goldIssues": [
+        {
+          "id": "s46-i1",
+          "start": 4,
+          "end": 15,
+          "original": "childs toys",
+          "accepted": [
+            "child's toys"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s46-i2",
+          "start": 57,
+          "end": 72,
+          "original": "childrens books",
+          "accepted": [
+            "children's books"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        },
+        {
+          "id": "s46-i3",
+          "start": 85,
+          "end": 97,
+          "original": "teacher desk",
+          "accepted": [
+            "teacher's desk"
+          ],
+          "category": "WORD",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "The child's toys were scattered across the floor, and the children's books were on the teacher's desk.",
+      "source": "seed:mother-of-all-tests#46",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-47",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Although the sample was small, the findings was consistent with the hypothesis, and the results was replicated.",
+      "goldIssues": [
+        {
+          "id": "s47-i1",
+          "start": 35,
+          "end": 47,
+          "original": "findings was",
+          "accepted": [
+            "findings were"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        },
+        {
+          "id": "s47-i2",
+          "start": 88,
+          "end": 99,
+          "original": "results was",
+          "accepted": [
+            "results were"
+          ],
+          "category": "AGR",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "Although the sample was small, the findings were consistent with the hypothesis, and the results were replicated.",
+      "source": "seed:mother-of-all-tests#47",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-48",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "If the researcher would have access to a good editor, the manuscript will be more likely accepted.",
+      "goldIssues": [
+        {
+          "id": "s48-i1",
+          "start": 0,
+          "end": 28,
+          "original": "If the researcher would have",
+          "accepted": [
+            "If the researcher had"
+          ],
+          "category": "COND",
+          "severity": "major"
+        },
+        {
+          "id": "s48-i2",
+          "start": 69,
+          "end": 76,
+          "original": "will be",
+          "accepted": [
+            "would be"
+          ],
+          "category": "COND",
+          "severity": "major"
+        },
+        {
+          "id": "s48-i3",
+          "start": 82,
+          "end": 97,
+          "original": "likely accepted",
+          "accepted": [
+            "likely to be accepted"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        }
+      ],
+      "expectedOutput": "If the researcher had access to a good editor, the manuscript would be more likely to be accepted.",
+      "source": "seed:mother-of-all-tests#48",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-49",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The participants were asked to read the text, answer the questions, and then writing a summary.",
+      "goldIssues": [
+        {
+          "id": "s49-i1",
+          "start": 72,
+          "end": 94,
+          "original": "then writing a summary",
+          "accepted": [
+            "then write a summary"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 46,
+          "end": 66,
+          "reason": "correct bare infinitive in the list"
+        }
+      ],
+      "expectedOutput": "The participants were asked to read the text, answer the questions, and then write a summary.",
+      "source": "seed:mother-of-all-tests#49",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    },
+    {
+      "id": "mother-adversarial-50",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Not only he is a skilled linguist, but he also teaches with great enthusiasm, and his advice was simple: \"Read every sentence aloud\".",
+      "goldIssues": [
+        {
+          "id": "s50-i1",
+          "start": 0,
+          "end": 14,
+          "original": "Not only he is",
+          "accepted": [
+            "Not only is he"
+          ],
+          "category": "SYN",
+          "severity": "major"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 105,
+          "end": 132,
+          "reason": "quoted material is protected"
+        }
+      ],
+      "expectedOutput": "Not only is he a skilled linguist, but he also teaches with great enthusiasm, and his advice was simple: \"Read every sentence aloud\".",
+      "source": "seed:mother-of-all-tests#50",
+      "tags": [
+        "grammar-adversarial",
+        "mother-of-all-tests"
+      ],
+      "notes": "Seed-authored adversarial sentence; labels are provisional and await human adjudication."
+    }
+  ]
+}

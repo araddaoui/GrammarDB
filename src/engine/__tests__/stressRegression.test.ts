@@ -170,21 +170,24 @@ test('countable plurals take number, not amount', () => {
   );
 });
 
-test('an inferred dangling agent stays a suggestion', () => {
+test('an inferred dangling agent is rewritten deterministically', () => {
   const source =
     'She entered the reading room. Walking through the archive, the files were difficult to locate.';
   const result = engine.process(source, {
     mode: 'autoApply',
     minAutoApplyConfidence: 0.95,
   } as EngineConfig);
-  assert.equal(result.outputText, source);
+  assert.equal(
+    result.outputText,
+    'She entered the reading room. As she walked through the archive, the files were difficult to locate.'
+  );
   assert.ok(
-    result.suggestedCandidates.some(
+    result.appliedCandidates.some(
       (candidate) =>
         candidate.ruleId === 'SYN-DANG-PRES-PART-001' &&
         candidate.replacement === 'As she walked through the archive'
     ),
-    'the inferred rewrite is offered as a suggestion'
+    'the inferred rewrite is applied deterministically'
   );
 });
 

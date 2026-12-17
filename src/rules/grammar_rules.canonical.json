@@ -180,10 +180,10 @@
       "description": "Correct modal auxiliary with redundant 'to' infinitive marker (e.g., 'must to consider' -> 'must consider').",
       "match": {
         "type": "regex",
-        "pattern": "\\b(must|can|could|should|would|might|may|shall|will)\\s+to\\s+([a-z]+)\\b",
+        "pattern": "\\b(must|can|could|should|would|might|may|shall|will|can't|cannot|couldn't|won't|wouldn't|shouldn't|mustn't|needn't|shan't)\\s+((?:(?:hardly|barely|scarcely|really|actually|still|just|even|also|only|never|always|often|usually|sometimes)\\s+)?)to\\s+([a-z]+)\\b",
         "caseInsensitive": true
       },
-      "replacement": "$1 $2",
+      "replacement": "$1 $2$3",
       "confidence": 0.99,
       "autoApply": true,
       "enabled": true,
@@ -1824,7 +1824,7 @@
       "description": "Correct embedded indirect question inversion following matrix cognitive/reporting verbs (e.g. 'wonder where is he' -> 'where he is').",
       "match": {
         "type": "regex",
-        "pattern": "\\b(realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en)\\b)",
+        "pattern": "\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en)\\b)",
         "caseInsensitive": true
       },
       "replacement": "$1 $2 $4 $3",
@@ -2105,7 +2105,7 @@
       "description": "Correct subject-verb agreement between plural scientific nouns and 3rd-person singular verbs (e.g. \"results shows\" -> \"results show\").",
       "match": {
         "type": "regex",
-        "pattern": "\\b(results|findings|data|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+((?:show|demonstrate|indicate|reveal|suggest|confirm|support|exhibit|prove|conclude|suffer|differ|require))s\\b",
+        "pattern": "\\b(results|findings|analyses|studies|observations|experiments|tests|metrics|records|sensors|authors|editors|scientists)\\s+((?:show|demonstrate|indicate|reveal|suggest|confirm|support|exhibit|prove|conclude|suffer|differ|require))s\\b",
         "caseInsensitive": true
       },
       "replacement": "$1 $2",
@@ -2927,10 +2927,10 @@
       "description": "Correct \"Neither of the ... were\" to \"was\".",
       "match": {
         "type": "regex",
-        "pattern": "\\bNeither\\s+of\\s+(?:the\\s+)?([a-z]+s)\\s+were\\b",
+        "pattern": "\\b(Neither|neither)\\s+of\\s+(the\\s+)?([a-z]{3,}s)\\s+were\\b",
         "caseInsensitive": true
       },
-      "replacement": "Neither of the $1 was",
+      "replacement": "$1 of $2$3 was",
       "confidence": 0.99,
       "autoApply": true,
       "enabled": true,
@@ -5388,10 +5388,10 @@
       "description": "Correct tautological \"the reason is because\" to \"the reason is that\".",
       "match": {
         "type": "regex",
-        "pattern": "\\b(?:the\\s+)?reason\\s+(?:why\\s+)?is\\s+because\\b",
+        "pattern": "\\b(reason|explanation)\\b(?:\\s+why)?\\s+is\\s+because\\b",
         "caseInsensitive": true
       },
-      "replacement": "the reason is that",
+      "replacement": "$1 is that",
       "confidence": 0.99,
       "autoApply": true,
       "enabled": true,
@@ -6021,7 +6021,7 @@
       "id": "SYN-DANG-PRES-PART-001",
       "category": "SYN",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 94,
       "description": "Resolve dangling bare present participial modifier (\"[V-ing] [Object/PP], [Non-Agentive Subject]...\") into a concordant finite temporal clause.",
@@ -6030,8 +6030,8 @@
         "relation": "dangling_present_participle"
       },
       "replacement": "When [Object] was/were [V3] | As [Inferred Agent] [V_past] ...",
-      "confidence": 0.95,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
       "requires": [
         "clause_analyzer",
@@ -6138,7 +6138,7 @@
       "id": "TENSE-COORD-001",
       "category": "TNS",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 94,
       "description": "Enforce tense consistency across coordinated clauses sharing a past narrative frame (e.g., \"entered the room and announces\" -> \"entered the room and announced\").",
@@ -7750,7 +7750,7 @@
       "id": "PRON-OBJ-CASE-001",
       "category": "PRON",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 95,
       "description": "Correct subject pronouns (I/he/she/we/they) to object case (me/him/her/us/them) when governed by a transitive verb or preposition.",
@@ -12030,6 +12030,510 @@
           {
             "input": "The company hired three new staff: a designer, a developer, and a project manager.",
             "expected": "The company hired three new staff: a designer, a developer, and a project manager."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-FUTURE-TIME-CLAUSE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the present tense, not \"will\", in a future time clause after until/when/before/once.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "future_time_clause"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We will wait until it will finish the review.",
+            "expected": "We will wait until it finishes the review."
+          }
+        ],
+        "negative": [
+          {
+            "input": "We will wait until it finishes the review.",
+            "expected": "We will wait until it finishes the review."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PARTICIPLE-PAST-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the simple past, not a past participle, after narrative \"then\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "narrative_then_past"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The team met and then begun the review.",
+            "expected": "The team met and then began the review."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The team met and then began the review.",
+            "expected": "The team met and then began the review."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-REFLEXIVE-SELF-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Correct nonstandard plural reflexives (\"their selfs\" -> \"themselves\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "plural_reflexive_form"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "They reviewed the documents their selfs.",
+            "expected": "They reviewed the documents themselves."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They reviewed the documents themselves.",
+            "expected": "They reviewed the documents themselves."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-DO-SUPPORT-BASE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the base verb after do-support (\"did not had\" -> \"did not have\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "do_support_base"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The team did not had enough time.",
+            "expected": "The team did not have enough time."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The team did not have enough time.",
+            "expected": "The team did not have enough time."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-PARTICIPLE-ADJ-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the participial adjective for an object complement (\"made everyone frustrating\" -> \"frustrated\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "participial_adjective"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The delay made everyone frustrating.",
+            "expected": "The delay made everyone frustrated."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The delay made everyone frustrated.",
+            "expected": "The delay made everyone frustrated."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-ADV-COPULA-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a predicative adjective, not an adverb, after a copular verb (\"feel happily\" -> \"feel happy\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "copular_predicative_adjective"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The light makes me feel happily.",
+            "expected": "The light makes me feel happy."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The light makes me feel happy.",
+            "expected": "The light makes me feel happy."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-WEATHER-WHETHER-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the clause connector \"whether\", not the noun \"weather\", before a finite clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "weather_whether_confusable"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Its not clear weather the meeting will happen.",
+            "expected": "Its not clear whether the meeting will happen."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The sky is clear weather today.",
+            "expected": "The sky is clear weather today."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-AFFECT-EFFECT-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the verb \"affects\", not the noun \"effects\", after a singular subject.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "affect_effect_confusable"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The new policy effects every employee.",
+            "expected": "The new policy affects every employee."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The new policy affects every employee.",
+            "expected": "The new policy affects every employee."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-POSS-PRONOUN-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the possessive pronoun in an elliptical comparison (\"smaller than our\" -> \"smaller than ours\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "elliptical_possessive_pronoun"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Her garden is smaller than our.",
+            "expected": "Her garden is smaller than ours."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Her garden is smaller than our garden.",
+            "expected": "Her garden is smaller than our garden."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-ADV-MANNER-OBJ-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use an adverb, not an adjective, when modifying a verb after its object.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "manner_adverb_after_object"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The teacher asked them to read the text careful.",
+            "expected": "The teacher asked them to read the text carefully."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The teacher asked them to read the text carefully.",
+            "expected": "The teacher asked them to read the text carefully."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUN-CONJUNCTIVE-ADVERB-001",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Join independent clauses before a conjunctive adverb with a semicolon and a following comma.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "conjunctive_adverb_punctuation"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The sample was small, however the results were clear.",
+            "expected": "The sample was small; however, the results were clear."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The sample was small; however, the results were clear.",
+            "expected": "The sample was small; however, the results were clear."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-WHOS-WHOSE-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the possessive relative determiner \"whose\" before a noun, not the contraction \"who's\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "whos_whose_confusable"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The author, who's research was cited, spoke first.",
+            "expected": "The author, whose research was cited, spoke first."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The author, who's coming tomorrow, spoke first.",
+            "expected": "The author, who's coming tomorrow, spoke first."
           }
         ]
       }

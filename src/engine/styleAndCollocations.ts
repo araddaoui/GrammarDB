@@ -1937,7 +1937,7 @@ export function analyzeStyleAndCollocations(fullText: string): CorrectionCandida
       /^\s+(?:am|is|are|was|were|have|has|had|do|does|did|will|would|can|could|may|might|shall|should|must|'m|'re|'ve|'ll|'d|'s|’m|’re|’ve|’ll|’d|’s|also|only|just|still|always|never|often|actually|really|already|recently|previously|currently|now|[a-z]+ed|[a-z]+s)\b/i;
 
     const GOV_PREFIX =
-      '\\b(?:with|for|from|by|at|between|among|against|beside|around|toward|towards|about|without|near|except|to|join|joins|joined|joining|help|helps|helped|helping|assist|assists|assisted|assisting|support|supports|supported|supporting|invite|invites|invited|inviting|contact|contacts|contacted|contacting|thank|thanks|thanked|thanking|trust|trusts|trusted|trusting|follow|follows|followed|following|accompany|accompanies|accompanied|accompanying|visit|visits|visited|visiting|call|calls|called|calling|email|emails|emailed|emailing|notify|notifies|notified|notifying|inform|informs|informed|informing|guide|guides|guided|guiding|teach|teaches|taught|teaching|let|lets|letting|watch|watches|watched|watching|meet|meets|met|meeting|excuse|excuses|excused|excusing|pardon|pardons|pardoned|pardoning|criticize|criticizes|criticized|praise|praises|praised|blame|blames|blamed|reward|rewards|rewarded|hire|hires|hired|appoint|appoints|appointed|interview|interviews|interviewed|encourage|encourages|encouraged|persuade|persuades|persuaded|convince|convinces|convinced|remind|reminds|reminded|warn|warns|warned|tell|tells|told|telling|ask|asks|asked|asking|show|shows|showed|shown|showing|give|gives|gave|given|giving|send|sends|sent|sending|bring|brings|brought|bringing|see|sees|saw|seen|seeing|hear|hears|heard|hearing)\\b';
+      '\\b(?:with|for|from|by|at|between|among|against|beside|around|toward|towards|about|without|near|except|to|join|joins|joined|joining|help|helps|helped|helping|assist|assists|assisted|assisting|support|supports|supported|supporting|invite|invites|invited|inviting|contact|contacts|contacted|contacting|thank|thanks|thanked|thanking|trust|trusts|trusted|trusting|follow|follows|followed|following|accompany|accompanies|accompanied|accompanying|visit|visits|visited|visiting|call|calls|called|calling|email|emails|emailed|emailing|notify|notifies|notified|notifying|inform|informs|informed|informing|guide|guides|guided|guiding|teach|teaches|taught|teaching|let|lets|letting|watch|watches|watched|watching|meet|meets|met|meeting|excuse|excuses|excused|excusing|pardon|pardons|pardoned|pardoning|criticize|criticizes|criticized|praise|praises|praised|blame|blames|blamed|reward|rewards|rewarded|hire|hires|hired|appoint|appoints|appointed|interview|interviews|interviewed|encourage|encourages|encouraged|persuade|persuades|persuaded|convince|convinces|convinced|remind|reminds|reminded|warn|warns|warned|advise|advises|advised|advising|tell|tells|told|telling|ask|asks|asked|asking|show|shows|showed|shown|showing|give|gives|gave|given|giving|send|sends|sent|sending|bring|brings|brought|bringing|see|sees|saw|seen|seeing|hear|hears|heard|hearing)\\b';
 
     // 7a. Single object pronoun: "[Verb/Prep] (I|he|she|we|they)"
     const singleRx = new RegExp(`${GOV_PREFIX}\\s+(I|he|she|we|they)\\b`, 'g');
@@ -1974,34 +1974,43 @@ export function analyzeStyleAndCollocations(fullText: string): CorrectionCandida
       );
     }
 
-    // 7b. Coordinated pronoun complement: "[Verb/Prep] [NP/Pronoun] and (I|he|she|we|they)"
+    // 7b. Coordinated pronoun complement:
+    // "[Verb/Prep] [NP/Pronoun] and (I|he|she|we|they)".
+    // Both conjuncts are in object position ("by she and I" -> "by her and me").
     const coordRx = new RegExp(
-      `${GOV_PREFIX}\\s+(?:you|me|him|her|us|them|(?:(?:the|a|an|my|our|your|his|her|their|this|that)\\s+)?(?:[A-Za-z]+\\s+){0,2}[A-Za-z]+)\\s+and\\s+(I|he|she|we|they)\\b`,
+      `${GOV_PREFIX}\\s+((?:I|he|she|we|they)|you|me|him|her|us|them|(?:(?:the|a|an|my|our|your|his|her|their|this|that)\\s+)?(?:[A-Za-z]+\\s+){0,2}[A-Za-z]+)\\s+and\\s+(I|he|she|we|they|you|me|him|her|us|them)\\b`,
       'g'
     );
     while ((m = coordRx.exec(fullText)) !== null) {
-      const pronRaw = m[1];
-      const pronKey = pronRaw === 'I' ? 'I' : pronRaw.toLowerCase();
-      const objForm = OBJ_MAP[pronKey];
-      if (!objForm) continue;
+      const firstRaw = m[1];
+      const secondRaw = m[2];
       const afterPron = fullText.slice(m.index + m[0].length);
       if (SUBJ_TO_OBJ_PRON_FOLLOW_FINITE.test(afterPron)) continue;
 
-      const pronStart = m.index + m[0].length - pronRaw.length;
-      const pronEnd = m.index + m[0].length;
-      candidates.push(
-        makeCand(
-          'PRON-OBJ-CASE-001',
-          pronStart,
-          pronEnd,
-          pronRaw,
-          objForm,
-          'PRON',
-          0.99,
-          `Corrected coordinated pronoun "${pronRaw}" to object case "${objForm}".`,
-          'IdiomOptima Case Governance Analyzer.'
-        )
-      );
+      const secondStart = m.index + m[0].length - secondRaw.length;
+      const firstStart = m.index + m[0].lastIndexOf(firstRaw, secondStart - m.index - 2);
+      const edits: Array<{ raw: string; start: number }> = [
+        { raw: firstRaw, start: firstStart },
+        { raw: secondRaw, start: secondStart },
+      ];
+      for (const edit of edits) {
+        const key = edit.raw === 'I' ? 'I' : edit.raw.toLowerCase();
+        const objForm = OBJ_MAP[key];
+        if (!objForm || edit.start < m.index) continue;
+        candidates.push(
+          makeCand(
+            'PRON-OBJ-CASE-001',
+            edit.start,
+            edit.start + edit.raw.length,
+            edit.raw,
+            objForm,
+            'PRON',
+            0.99,
+            `Corrected coordinated pronoun "${edit.raw}" to object case "${objForm}".`,
+            'IdiomOptima Case Governance Analyzer.'
+          )
+        );
+      }
     }
   }
 

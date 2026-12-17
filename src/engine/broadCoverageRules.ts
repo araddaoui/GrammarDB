@@ -1408,6 +1408,198 @@ function buildPhaseOneRules(): Rule[] {
         'The company hired three new staff: a designer, a developer, and a project manager.',
       ],
     },
+    {
+      id: 'TNS-FUTURE-TIME-CLAUSE-001',
+      category: 'TNS',
+      description: 'Use the present tense, not "will", in a future time clause after until/when/before/once.',
+      relation: 'future_time_clause',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'We will wait until it will finish the review.',
+        'We will wait until it finishes the review.',
+      ],
+      negative: [
+        'We will wait until it finishes the review.',
+        'We will wait until it finishes the review.',
+      ],
+    },
+    {
+      id: 'TNS-PARTICIPLE-PAST-001',
+      category: 'TNS',
+      description: 'Use the simple past, not a past participle, after narrative "then".',
+      relation: 'narrative_then_past',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The team met and then begun the review.',
+        'The team met and then began the review.',
+      ],
+      negative: [
+        'The team met and then began the review.',
+        'The team met and then began the review.',
+      ],
+    },
+    {
+      id: 'PRON-REFLEXIVE-SELF-001',
+      category: 'PRON',
+      description: 'Correct nonstandard plural reflexives ("their selfs" -> "themselves").',
+      relation: 'plural_reflexive_form',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'They reviewed the documents their selfs.',
+        'They reviewed the documents themselves.',
+      ],
+      negative: [
+        'They reviewed the documents themselves.',
+        'They reviewed the documents themselves.',
+      ],
+    },
+    {
+      id: 'TNS-DO-SUPPORT-BASE-001',
+      category: 'TNS',
+      description: 'Use the base verb after do-support ("did not had" -> "did not have").',
+      relation: 'do_support_base',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The team did not had enough time.',
+        'The team did not have enough time.',
+      ],
+      negative: [
+        'The team did not have enough time.',
+        'The team did not have enough time.',
+      ],
+    },
+    {
+      id: 'WORD-PARTICIPLE-ADJ-001',
+      category: 'WORD',
+      description: 'Use the participial adjective for an object complement ("made everyone frustrating" -> "frustrated").',
+      relation: 'participial_adjective',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The delay made everyone frustrating.',
+        'The delay made everyone frustrated.',
+      ],
+      negative: [
+        'The delay made everyone frustrated.',
+        'The delay made everyone frustrated.',
+      ],
+    },
+    {
+      id: 'BC-ADV-COPULA-001',
+      category: 'ADV',
+      description: 'Use a predicative adjective, not an adverb, after a copular verb ("feel happily" -> "feel happy").',
+      relation: 'copular_predicative_adjective',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The light makes me feel happily.',
+        'The light makes me feel happy.',
+      ],
+      negative: [
+        'The light makes me feel happy.',
+        'The light makes me feel happy.',
+      ],
+    },
+    {
+      id: 'WORD-WEATHER-WHETHER-001',
+      category: 'WORD',
+      description: 'Use the clause connector "whether", not the noun "weather", before a finite clause.',
+      relation: 'weather_whether_confusable',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'Its not clear weather the meeting will happen.',
+        'Its not clear whether the meeting will happen.',
+      ],
+      negative: [
+        'The sky is clear weather today.',
+        'The sky is clear weather today.',
+      ],
+    },
+    {
+      id: 'WORD-AFFECT-EFFECT-001',
+      category: 'WORD',
+      description: 'Use the verb "affects", not the noun "effects", after a singular subject.',
+      relation: 'affect_effect_confusable',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The new policy effects every employee.',
+        'The new policy affects every employee.',
+      ],
+      negative: [
+        'The new policy affects every employee.',
+        'The new policy affects every employee.',
+      ],
+    },
+    {
+      id: 'PRON-POSS-PRONOUN-001',
+      category: 'PRON',
+      description: 'Use the possessive pronoun in an elliptical comparison ("smaller than our" -> "smaller than ours").',
+      relation: 'elliptical_possessive_pronoun',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'Her garden is smaller than our.',
+        'Her garden is smaller than ours.',
+      ],
+      negative: [
+        'Her garden is smaller than our garden.',
+        'Her garden is smaller than our garden.',
+      ],
+    },
+    {
+      id: 'BC-ADV-MANNER-OBJ-001',
+      category: 'ADV',
+      description: 'Use an adverb, not an adjective, when modifying a verb after its object.',
+      relation: 'manner_adverb_after_object',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The teacher asked them to read the text careful.',
+        'The teacher asked them to read the text carefully.',
+      ],
+      negative: [
+        'The teacher asked them to read the text carefully.',
+        'The teacher asked them to read the text carefully.',
+      ],
+    },
+    {
+      id: 'PUN-CONJUNCTIVE-ADVERB-001',
+      category: 'PUN',
+      description: 'Join independent clauses before a conjunctive adverb with a semicolon and a following comma.',
+      relation: 'conjunctive_adverb_punctuation',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The sample was small, however the results were clear.',
+        'The sample was small; however, the results were clear.',
+      ],
+      negative: [
+        'The sample was small; however, the results were clear.',
+        'The sample was small; however, the results were clear.',
+      ],
+    },
+    {
+      id: 'WORD-WHOS-WHOSE-001',
+      category: 'WORD',
+      description: 'Use the possessive relative determiner "whose" before a noun, not the contraction "who\'s".',
+      relation: 'whos_whose_confusable',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The author, who\'s research was cited, spoke first.',
+        'The author, whose research was cited, spoke first.',
+      ],
+      negative: [
+        'The author, who\'s coming tomorrow, spoke first.',
+        'The author, who\'s coming tomorrow, spoke first.',
+      ],
+    },
   ];
 
   return specs.map((spec) => ({

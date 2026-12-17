@@ -172,6 +172,26 @@ const PROMOTION_LIST: RulePromotion[] = [
   regression('VAL-SUGGEST-TO-001', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Suggest takes a that-clause or gerund, not an object + to.'),
   regression('WORD-POSS-COMPOUND-002', 'phaseA.test.ts', 'phase 1 families correct a mixed-error paragraph without fragments', 'Compound possessor takes the possessive marker.'),
   regression('WORD-POSS-IRREGULAR-001', 'motherOfAllTests.test.ts', 'poss-childrens', 'Irregular plural takes the apostrophe possessive.'),
+
+  // --- Grammar adversarial corpus Stage 2/3 families -------------------------
+  // Each rule is exercised end-to-end (positive, restraint, fixed point) by the
+  // adversarial corpus regression test; the corpus itself remains provisional
+  // evidence pending human adjudication of real-user data.
+  regression('TNS-FUTURE-TIME-CLAUSE-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Future time clause takes the present tense.'),
+  regression('TNS-PARTICIPLE-PAST-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Narrative then takes the simple past.'),
+  regression('PRON-REFLEXIVE-SELF-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Plural reflexive is themselves.'),
+  regression('TNS-DO-SUPPORT-BASE-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Do-support takes the base verb.'),
+  regression('WORD-PARTICIPLE-ADJ-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Object complement takes the participial adjective.'),
+  regression('BC-ADV-COPULA-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Copular verb takes a predicative adjective.'),
+  regression('WORD-WEATHER-WHETHER-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Clause connector whether is not the noun weather.'),
+  regression('WORD-AFFECT-EFFECT-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Singular subject takes the verb affects.'),
+  regression('PRON-POSS-PRONOUN-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Elliptical comparison takes the possessive pronoun.'),
+  regression('BC-ADV-MANNER-OBJ-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Manner adverb follows the verb object.'),
+  regression('PUN-CONJUNCTIVE-ADVERB-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Conjunctive adverb joins independent clauses with a semicolon.'),
+  regression('WORD-WHOS-WHOSE-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Possessive relative determiner whose before a noun.'),
+  regression('SYN-DANG-PRES-PART-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Dangling intransitive participle resolved to a finite temporal clause.'),
+  regression('TENSE-COORD-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Coordinated verb agrees in tense with its past-tense conjunct.'),
+  regression('PRON-OBJ-CASE-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Object-case pronoun after verb or preposition, including coordinated conjuncts.'),
 ];
 
 export const RULE_PROMOTIONS: Readonly<Record<string, RulePromotion>> = Object.fromEntries(

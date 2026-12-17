@@ -333,6 +333,20 @@ export function baseFromGerund(word: string): string | null {
     if (isKnownWord(candidate)) return candidate;
   }
   if (!lower.endsWith('ing') || lower.length <= 4) return null;
+  // Silent-e verbs whose bare stem is also an unrelated known word
+  // ("writing" -> "write", not the archaic "writ"; "riding" -> "ride", not
+  // "rid").
+  const SILENT_E_GERUNDS: Readonly<Record<string, string>> = {
+    writing: 'write', biting: 'bite', hiding: 'hide', riding: 'ride',
+    caring: 'care', scaring: 'scare', hoping: 'hope', taping: 'tape',
+    pining: 'pine', dining: 'dine', rating: 'rate', hating: 'hate',
+    noting: 'note', timing: 'time', filing: 'file', sharing: 'share',
+    driving: 'drive', giving: 'give', living: 'live', making: 'make',
+    taking: 'take', coming: 'come', using: 'use', having: 'have',
+    moving: 'move', losing: 'lose', closing: 'close', choosing: 'choose',
+    providing: 'provide', deciding: 'decide', describing: 'describe',
+  };
+  if (SILENT_E_GERUNDS[lower]) return SILENT_E_GERUNDS[lower];
   const stem = lower.slice(0, -3);
   if (/([b-df-hj-np-tv-z])\1$/.test(stem) && isKnownWord(stem.slice(0, -1))) {
     return stem.slice(0, -1);

@@ -341,12 +341,12 @@ export const MOTHER_CASES: MotherCase[] = [
     note: 'Antecedent is the intervention, not the nearby authors.',
   },
   {
-    id: 'syn-dangling-suggestion',
+    id: 'syn-dangling-rewrite',
     family: 'syntax',
-    tier: 'suggest',
+    tier: 'auto',
     source: 'Walking through the corridor, the paintings caught my attention.',
-    target: 'Walking through the corridor, the paintings caught my attention.',
-    note: 'Judgment call: suggest a rewrite, never apply it silently.',
+    target: 'As we walked through the corridor, the paintings caught my attention.',
+    note: 'Certified dangling-participle rewrite: infer the agent and restore a finite temporal clause.',
   },
   {
     id: 'syn-fragment-left',

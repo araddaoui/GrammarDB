@@ -525,6 +525,7 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
   let coordinated = false;
   let sawOr = false;
   let sawFiniteVerb = false;
+  let lastFiniteVerbIndex = -1;
   let partitiveQuantifier: Term | null = null;
   let start = terms[verbIndex]?.start ?? 0;
   let end = terms[verbIndex]?.end ?? 0;
@@ -537,7 +538,11 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
     // Punctuation is usually attached to the preceding term's `post` string.
     // A clause comma/colon after an already-collected noun means we have walked
     // into the previous clause (e.g. "... gains, but the writer brain is").
-    if (nouns.length > 0 && /[,;:]/.test(term.post ?? '')) break;
+    // A clause-terminating semicolon or colon ends the search unconditionally;
+    // a comma only after a noun has already been collected (a leading comma is
+    // a list boundary, not an NP boundary).
+    if (/[;:]/.test(term.post ?? '')) break;
+    if (nouns.length > 0 && /,/.test(term.post ?? '')) break;
 
     if (term.text === ',') {
       // A comma after we have already collected the subject normally marks the
@@ -592,10 +597,16 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
         break;
       }
       // A finite verb was already crossed, so the relative clause is closed
-      // and this verb belongs to the matrix clause. If that relative clause had
-      // its own overt subject ("... which the researcher reports, shows ..."),
-      // the matrix subject is genuinely ambiguous, so decline to guess.
-      if (nouns.length > 0) return null;
+      // and this verb belongs to the matrix clause. Nouns collected to the
+      // right of that verb are its objects ("the survey were" in "participants
+      // who completed the survey were"); drop them and keep walking to the
+      // matrix head. A noun to the left of the relative verb is its subject
+      // ("... which the researcher reports, shows ..."), where the matrix
+      // subject is genuinely ambiguous, so decline to guess.
+      if (nouns.length > 0) {
+        const objectOnly = nouns.every((noun) => terms.indexOf(noun) > lastFiniteVerbIndex);
+        if (!objectOnly) return null;
+      }
       nouns.length = 0;
       sawFiniteVerb = false;
       index--;
@@ -620,6 +631,19 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       nouns.length > 0 &&
       !SUBORDINATOR_LIKE.has(term.normal)
     ) {
+      // "decided to postpone ... until it will finish": "to" after a verb is
+      // the infinitive marker, not a preposition. It must not discard the
+      // subordinate clause's own subject candidates to its right.
+      const previousTerm = terms[index - 1];
+      if (
+        term.normal === 'to' &&
+        previousTerm !== undefined &&
+        (isVerbLike(previousTerm) || hasTag(previousTerm, 'Modal'))
+      ) {
+        index--;
+        steps++;
+        continue;
+      }
       // "each of them", "neither of the students": the quantifier before "of"
       // is the subject head, not the noun or pronoun after it. Treat it as a
       // partitive so agreement follows the quantifier instead of reaching into
@@ -733,6 +757,7 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
         .some((candidate) => RELATIVE_PRONOUNS.has(candidate.normal));
       if (relativeBefore) {
         sawFiniteVerb = true;
+        lastFiniteVerbIndex = index;
         index--;
         steps++;
         continue;
@@ -756,6 +781,7 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       // subject of the matrix verb.
       if (relativeBefore) {
         sawFiniteVerb = true;
+        lastFiniteVerbIndex = index;
         index--;
         steps++;
         continue;
@@ -781,6 +807,9 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
 
     if (
       isNounLike(term) &&
+      // "The paper itself were": the reflexive intensifier modifies the head
+      // and must not replace it as the agreement controller.
+      !hasTag(term, 'Reflexive') &&
       !(
         hasTag(term, 'Possessive') &&
         hasTag(term, 'Pronoun') &&
@@ -791,6 +820,22 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       nouns.push(term);
       start = Math.min(start, term.start);
       end = Math.max(end, term.end);
+      // A finite subject pronoun ends the subject NP: "changed how I writes".
+      // Do not keep walking left into a preceding subordinate or relative
+      // clause. Coordinated pronouns ("he and she") and partitive phrases
+      // ("neither of us") continue to their head.
+      const previousWord = terms[index - 1]?.normal;
+      if (
+        hasTag(term, 'Pronoun') &&
+        !hasTag(term, 'Possessive') &&
+        !sawFiniteVerb &&
+        !coordinated &&
+        previousWord !== 'and' &&
+        previousWord !== 'or' &&
+        previousWord !== 'of'
+      ) {
+        break;
+      }
     } else if (
       hasTag(term, 'Determiner') ||
       hasTag(term, 'Adjective') ||
@@ -921,6 +966,27 @@ function isSubjunctiveContext(terms: Term[], verbIndex: number): boolean {
   return window.some((word) =>
     ['if', 'wish', 'wishes', 'suppose', 'supposing', 'unless'].includes(word)
   );
+}
+
+/**
+ * True when a bare verb at `offset` follows a list comma inside a "to + verb"
+ * coordination ("to read the text, answer the questions, and ..."). Such a
+ * verb is an infinitive conjunct, not a finite agreement target.
+ */
+function currentIsInInfinitiveList(sentenceText: string, offset: number): boolean {
+  const before = sentenceText.slice(0, offset);
+  const clauseStart = Math.max(
+    before.lastIndexOf('.'),
+    before.lastIndexOf(';'),
+    before.lastIndexOf(':'),
+    before.lastIndexOf('?'),
+    before.lastIndexOf('!')
+  );
+  const clause = before.slice(clauseStart + 1);
+  if (!/\bto\s+[a-z]+\b/i.test(clause)) return false;
+  const lastComma = clause.lastIndexOf(',');
+  if (lastComma < 0) return false;
+  return clause.slice(lastComma + 1).trim() === '';
 }
 
 function isLikelyFiniteVerb(term: Term, terms: Term[], index: number): boolean {
@@ -1162,6 +1228,21 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
         continue;
       }
 
+      // "asked to read the text, answer the questions, and then write":
+      // a bare verb after a list comma is a coordinated infinitive, not a
+      // finite agreement verb. Commas are usually attached as `post` on the
+      // preceding term rather than being a term of their own.
+      const previousTerm = sentence.terms[i - 1];
+      const followsListComma =
+        previous === ',' || (previousTerm !== undefined && /,/.test(previousTerm.post ?? ''));
+      if (followsListComma && currentIsInInfinitiveList(sentence.text, term.start - sentence.start)) {
+        continue;
+      }
+
+      // "please review them": an imperative after "please" has no overt
+      // subject; do not read a noun from the preceding clause as one.
+      if (previous === 'please') continue;
+
       const subject = findSubject(sentence.terms, i);
       if (!subject || subject.agreement === 'unknown') continue;
       // Parenthetical citations ("(see Figure 2)") contain imperatives, not
@@ -1202,6 +1283,10 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       if (
         subject.agreement === 'third-singular' &&
         current.agreement === 'non-third-singular' &&
+        // A past copula still inflects for number in a past-time frame
+        // ("the information were inaccurate last week"); only base present
+        // forms are ambiguous with the past narrative.
+        !['was', 'were'].includes(term.normal) &&
         hasPastTimeFrame(sentence)
       ) {
         continue;
@@ -1491,7 +1576,17 @@ function addParallelVerbCandidates(sentences: Sentence[]): CorrectionCandidate[]
         if (k >= sentence.terms.length) break;
         const verb = sentence.terms[k];
         if (!hasTag(verb, 'Verb') || isGerund(verb) || isPastTense(verb)) break;
-        if (['be', 'have', 'do', 'is', 'are', 'was', 'were'].includes(verb.normal)) break;
+        // Modals and auxiliaries cannot be turned into gerunds ("woulding").
+        if (
+          MODALS.has(verb.normal) ||
+          [
+            'be', 'have', 'do', 'is', 'are', 'was', 'were', 'am', 'been',
+            'being', 'has', 'had', 'did', 'does', 'shall', 'will', 'can',
+            'could', 'would', 'should', 'may', 'might', 'must',
+          ].includes(verb.normal)
+        ) {
+          break;
+        }
         // A subject between "and" and the verb means this is a new clause.
         if (
           sentence.terms
@@ -1531,6 +1626,15 @@ function addContractionCandidates(sentences: Sentence[]): CorrectionCandidate[] 
     'getting', 'making', 'doing', 'having', 'about', 'time',
   ]);
 
+  const NOMINAL_SUFFIX =
+    /(?:tion|sion|ment|ance|ence|ity|ness|ship|ure|age|ism)$/i;
+  const POSSESSIVE_NOUNS = new Set([
+    'implementation', 'research', 'purpose', 'role', 'impact', 'effect',
+    'structure', 'content', 'meaning', 'value', 'quality', 'design',
+    'function', 'origin', 'history', 'future', 'development', 'growth',
+    'success', 'failure', 'use', 'importance', 'scope', 'format',
+  ]);
+
   for (const sentence of sentences) {
     for (let i = 0; i < sentence.terms.length - 1; i++) {
       const term = sentence.terms[i];
@@ -1545,6 +1649,18 @@ function addContractionCandidates(sentences: Sentence[]): CorrectionCandidate[] 
           isContraction = true;
         }
       }
+      // "Its important that ..." / "Its clear whether ...": a predicate
+      // adjective needs the contraction. "its important role" keeps the
+      // possessive because the adjective modifies a following noun.
+      if (!isContraction && hasTag(next, 'Adjective') && !hasTag(next, 'Noun')) {
+        const afterAdjective = sentence.terms.slice(i + 2).find((candidate) => candidate.text.trim());
+        const attributive =
+          afterAdjective !== undefined &&
+          hasTag(afterAdjective, 'Noun') &&
+          !hasTag(afterAdjective, 'Verb') &&
+          !hasTag(afterAdjective, 'Pronoun');
+        if (!attributive) isContraction = true;
+      }
       if (!isContraction) continue;
 
       const apostrophe = term.text.includes('â€™') ? 'â€™' : "'";
@@ -1557,6 +1673,26 @@ function addContractionCandidates(sentences: Sentence[]): CorrectionCandidate[] 
           0.98,
           'WORD',
           `"${term.text} ${next.text}" needs the contraction "${replacement}" rather than the possessive.`
+        )
+      );
+    }
+
+    // Reverse confusion: "it's implementation" is a possessive determiner.
+    for (let i = 0; i < sentence.terms.length - 1; i++) {
+      const term = sentence.terms[i];
+      if (!/^it['\u2019]s$/i.test(term.text)) continue;
+      const next = sentence.terms.slice(i + 1).find((candidate) => candidate.text.trim());
+      if (!next || !hasTag(next, 'Noun') || hasTag(next, 'Gerund')) continue;
+      if (DETERMINERS.has(next.normal) || CONTRACTION_FOLLOWERS.has(next.normal)) continue;
+      if (!NOMINAL_SUFFIX.test(next.normal) && !POSSESSIVE_NOUNS.has(next.normal)) continue;
+      candidates.push(
+        makeCandidate(
+          'BC-CONTRACTION-ITS-001',
+          term,
+          matchCase(term.text, 'its'),
+          0.98,
+          'WORD',
+          `Before the noun "${next.text}", the possessive determiner "its" is required.`
         )
       );
     }
@@ -1780,12 +1916,12 @@ const IRREGULAR_PAST_TO_PARTICIPLE = (() => {
 function addPassiveParticipleCandidates(text: string): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
   const AUX_PAST =
-    /\b(is|are|am|was|were|be|been|being|has|have|had)\s+([a-z]+)\b/gi;
+    /\b(is|are|am|was|were|be|been|being|has|have|had)\s+((?:not|already|just|never|also|recently|finally|still|often|always|only|ever)\s+)?([a-z]+)\b/gi;
   let match: RegExpExecArray | null;
   while ((match = AUX_PAST.exec(text)) !== null) {
-    const participle = IRREGULAR_PAST_TO_PARTICIPLE.get(match[2].toLowerCase());
+    const participle = IRREGULAR_PAST_TO_PARTICIPLE.get(match[3].toLowerCase());
     if (!participle) continue;
-    const replacement = `${match[1]} ${matchCase(match[2], participle)}`;
+    const replacement = `${match[1]} ${match[2] ?? ''}${matchCase(match[3], participle)}`;
     candidates.push(
       makeTextCandidate(
         'TNS-AUX-PARTICIPLE-001',
@@ -1795,7 +1931,7 @@ function addPassiveParticipleCandidates(text: string): CorrectionCandidate[] {
         replacement,
         0.99,
         'TNS',
-        `The auxiliary "${match[1]}" takes the past participle "${participle}", not the simple past "${match[2]}".`
+        `The auxiliary "${match[1]}" takes the past participle "${participle}", not the simple past "${match[3]}".`
       )
     );
   }
@@ -1844,7 +1980,11 @@ function addPassiveBaseCandidates(text: string, sentences: Sentence[]): Correcti
       // "to be revise", where a bare count noun cannot be a predicate nominal.
       if (!hasVerbTag) {
         const beforeAux = terms[i - 1];
-        if (!(aux.normal === 'be' && beforeAux && beforeAux.normal === 'to')) continue;
+        const passiveFrame =
+          aux.normal === 'be' &&
+          beforeAux !== undefined &&
+          (beforeAux.normal === 'to' || MODALS.has(beforeAux.normal));
+        if (!passiveFrame) continue;
         if (!hasVerbReading(verb.normal)) continue;
       }
       const info = presentVerbInfo(verb.text);
@@ -1905,6 +2045,42 @@ function addResumptiveCandidates(text: string, sentences: Sentence[]): Correctio
           0.98,
           'SYN',
           `The object pronoun "${object.text}" duplicates the relative pronoun "${relative.text}" and must be deleted.`
+        )
+      );
+    }
+
+    // Prepositional resumptive: "the woman who I spoke to her yesterday".
+    for (let i = 0; i < terms.length; i++) {
+      const relative = terms[i];
+      if (!['who', 'whom', 'which', 'that'].includes(relative.normal)) continue;
+      const subject = terms[i + 1];
+      if (!subject || !SUBJECT_PRONOUNS.has(subject.normal)) continue;
+      let verbIndex = i + 2;
+      while (verbIndex < terms.length && hasTag(terms[verbIndex], 'Adverb')) verbIndex++;
+      const verb = terms[verbIndex];
+      if (!verb || !(hasTag(verb, 'Verb') || hasTag(verb, 'PastTense') || hasTag(verb, 'Copula'))) {
+        continue;
+      }
+      const preposition = terms[verbIndex + 1];
+      if (!preposition || !hasTag(preposition, 'Preposition')) continue;
+      const object = terms[verbIndex + 2];
+      if (!object || !OBJECT_PRONOUNS.has(object.normal) || !hasTag(object, 'Pronoun')) continue;
+      const after = terms[verbIndex + 3];
+      if (after && (hasTag(after, 'Determiner') || (hasTag(after, 'Noun') && !hasTag(after, 'Adverb')))) {
+        continue;
+      }
+      const start = text[object.start - 1] === ' ' ? object.start - 1 : object.start;
+      const end = object.end;
+      candidates.push(
+        makeTextCandidate(
+          'SYN-RESUMPTIVE-001',
+          start,
+          end,
+          text.slice(start, end),
+          '',
+          0.98,
+          'SYN',
+          `The object pronoun "${object.text}" duplicates the relative pronoun "${relative.text}" after "${preposition.text}" and must be deleted.`
         )
       );
     }
@@ -2652,7 +2828,7 @@ function addPossessiveFamilyCandidates(text: string): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
   let match: RegExpExecArray | null;
 
-  const IRREGULAR_POSSESSIVE = /\b(childrens|mens|womens)\b/gi;
+  const IRREGULAR_POSSESSIVE = /\b(childrens|mens|womens|childs)\b/gi;
   while ((match = IRREGULAR_POSSESSIVE.exec(text)) !== null) {
     const replacement = match[1].replace(/s$/i, "'s");
     candidates.push(
@@ -2699,6 +2875,30 @@ function addPossessiveFamilyCandidates(text: string): CorrectionCandidate[] {
         0.98,
         'WORD',
         `"${match[1]} ${match[2]}" is a possessive compound: "${match[1]}'s ${match[2]}".`
+      )
+    );
+  }
+
+  // Nonstandard "their selfs" -> "themselves" (and parallel persons).
+  const SELF_PLURAL: Readonly<Record<string, string>> = {
+    their: 'themselves',
+    our: 'ourselves',
+    your: 'yourselves',
+  };
+  const SELF_PLURAL_RX = /\b(their|our|your)\s+selfs\b/gi;
+  while ((match = SELF_PLURAL_RX.exec(text)) !== null) {
+    const target = SELF_PLURAL[match[1].toLowerCase()];
+    if (!target) continue;
+    candidates.push(
+      makeTextCandidate(
+        'PRON-REFLEXIVE-SELF-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        matchCase(match[1], target),
+        0.98,
+        'PRON',
+        `The plural reflexive pronoun is "${target}", not "${match[1]} selfs".`
       )
     );
   }
@@ -2988,6 +3188,48 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
         0.98,
         'PUN',
         `"${match[1]}" begins a new sentence only after terminal punctuation; after a comma it stays lowercase.`      )
+    );
+  }
+
+  // "Not only he is ..." -> "Not only is he ...": fronting "not only"
+  // triggers subject-auxiliary inversion.
+  const NOT_ONLY_FRONTED =
+    /\b(Not only|not only)\s+(he|she|it|they|we|I|you)\s+(is|are|was|were|has|have|had|can|could|will|would|should|must|does|do|did)\b/g;
+  while ((match = NOT_ONLY_FRONTED.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'SYN-PARALLEL-NOT-ONLY-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]} ${match[3]} ${match[2]}`,
+        0.98,
+        'SYN',
+        `Fronted "${match[1]}" requires subject-auxiliary inversion: "${match[1]} ${match[3]} ${match[2]}".`
+      )
+    );
+  }
+
+  // "to read ..., answer ..., and then writing" -> "... and then write":
+  // the coordinated list item must match the preceding bare infinitive.
+  const LIST_THEN_GERUND = /\band then\s+([a-z]+ing)\b/gi;
+  while ((match = LIST_THEN_GERUND.exec(text)) !== null) {
+    const before = text.slice(Math.max(0, match.index - 220), match.index);
+    if (!/\bto\s+[a-z]+\b/i.test(before)) continue;
+    if (!/,/.test(before)) continue;
+    const base = baseFromGerund(match[1]);
+    if (!base) continue;
+    candidates.push(
+      makeTextCandidate(
+        'SYN-PARALLEL-LIST-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `and then ${matchCase(match[1], base)}`,
+        0.98,
+        'SYN',
+        `The coordinated list item must match the preceding bare infinitive: "and then ${base}".`
+      )
     );
   }
 
@@ -3445,6 +3687,27 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     );
   }
 
+  // "read the text careful" -> "read the text carefully": an adjective after
+  // a verb's object modifies the verb and takes the adverb form.
+  const MANNER_OBJ_ADJ =
+    /\b(read|reads|reading|write|writes|writing|wrote|speak|speaks|speaking|spoke|work|works|working|drive|drives|driving|walk|walks|walking|run|runs|running|study|studies|studying|handle|handles|handling|treat|treats|treating|behave|behaves|behaving|perform|performs|performing|explain|explains|explaining|describe|describes|describing|analy[sz]e[sd]?|analy[sz]ing|check|checks|checking|plan|plans|planning|think|thinks|thinking|act|acts|acting|move|moves|moving|talk|talks|talking|listen|listens|listening|respond|responds|responding|answer|answers|answering|revise|revises|revising|review|reviews|reviewing|complete|completes|completing|finish|finishes|finishing|present|presents|presenting|discuss|discusses|discussing)\s+((?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\s+[a-z][a-z-]*)\s+(careful|quick|slow|serious|clear|quiet|loud|frequent|recent|confident|accurate|precise|efficient|effective|thorough|direct|honest)\b/gi;
+  while ((match = MANNER_OBJ_ADJ.exec(text)) !== null) {
+    const adverb = adverbForm(match[3]);
+    if (!adverb) continue;
+    candidates.push(
+      makeTextCandidate(
+        'BC-ADV-MANNER-OBJ-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]} ${match[2]} ${matchCase(match[3], adverb)}`,
+        0.98,
+        'ADV',
+        `"${match[1]} ${match[2]}" is modified by the adverb "${adverb}", not the adjective "${match[3]}".`
+      )
+    );
+  }
+
   // "neither X nor the supervisor were" -> "was" (formal proximity agreement).
   const NEITHER_NOR =
     /\bneither\s+[^.;,]{1,50}?\bnor\s+(?:the\s+|a\s+|an\s+)?([a-z]+)\s+(were|are|have|do)\b/gi;
@@ -3526,6 +3789,214 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     );
   }
 
+  // "clear weather the meeting ..." -> "clear whether the meeting ...".
+  // Only an uncertainty frame followed by a clause qualifies; genuine weather
+  // ("clear weather today") is untouched.
+  const WEATHER_WHETHER =
+    /\b(clear|unclear|uncertain|doubtful|unknown|questionable|asked|ask|asks|wonder|wonders|wondered|know|knows|knew|determine|determines|determined|decide|decides|decided|check|checks|checked)\s+weather\b/gi;
+  while ((match = WEATHER_WHETHER.exec(text)) !== null) {
+    const after = text.slice(match.index + match[0].length);
+    const nextWord = after.match(/^\s+([A-Za-z]+)/)?.[1]?.toLowerCase();
+    if (
+      !nextWord ||
+      ![
+        'the', 'a', 'an', 'this', 'that', 'these', 'those', 'it', 'they',
+        'we', 'he', 'she', 'i', 'you', 'there',
+      ].includes(nextWord)
+    ) {
+      continue;
+    }
+    candidates.push(
+      makeTextCandidate(
+        'WORD-WEATHER-WHETHER-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]} whether`,
+        0.98,
+        'WORD',
+        `The clause connector is "whether", not the noun "weather": "${match[1]} whether ...".`
+      )
+    );
+  }
+
+  // "The new policy effects every employee" -> "affects". The tagger reads
+  // "effects" as a verb; only a singular noun subject followed by an object
+  // qualifies, so the noun "effects" stays intact.
+  for (const sentence of sentences) {
+    const terms = sentence.terms;
+    for (let i = 1; i < terms.length - 1; i++) {
+      const term = terms[i];
+      if (term.normal !== 'effects' || !hasTag(term, 'Verb')) continue;
+      const subject = terms[i - 1];
+      if (!hasTag(subject, 'Noun') || hasTag(subject, 'Plural')) continue;
+      if (hasTag(subject, 'Pronoun') || hasTag(subject, 'Verb')) continue;
+      const object = terms[i + 1];
+      if (!object) continue;
+      if (
+        !hasTag(object, 'Determiner') &&
+        !hasTag(object, 'Pronoun') &&
+        !hasTag(object, 'Noun') &&
+        !hasTag(object, 'ProperNoun')
+      ) {
+        continue;
+      }
+      candidates.push(
+        makeCandidate(
+          'WORD-AFFECT-EFFECT-001',
+          term,
+          matchCase(term.text, 'affects'),
+          0.98,
+          'WORD',
+          `The verb is "affects" (to influence); "effects" is the noun. The singular subject "${subject.text}" takes "affects".`
+        )
+      );
+    }
+  }
+
+  // "did not had" -> "did not have": do-support takes the base verb.
+  const DO_SUPPORT = /\b(do|does|did|don't|doesn't|didn't)\s+(not\s+)?([a-z]+)\b/gi;
+  while ((match = DO_SUPPORT.exec(text)) !== null) {
+    const base = PAST_FORM_TO_BASE[match[3].toLowerCase()];
+    if (!base || base === match[3].toLowerCase()) continue;
+    const replacement = `${match[1]} ${match[2] ?? ''}${matchCase(match[3], base)}`;
+    candidates.push(
+      makeTextCandidate(
+        'TNS-DO-SUPPORT-BASE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'TNS',
+        `The auxiliary "${match[1]}" takes the base verb "${base}", not the past form "${match[3]}".`
+      )
+    );
+  }
+
+  // "made everyone frustrating" -> "frustrated": the object complement is the
+  // past participle adjective, not the present participle.
+  const PARTICIPLE_ADJECTIVE: Readonly<Record<string, string>> = {
+    frustrating: 'frustrated',
+    confusing: 'confused',
+    interesting: 'interested',
+    boring: 'bored',
+    exciting: 'excited',
+    surprising: 'surprised',
+    disappointing: 'disappointed',
+    embarrassing: 'embarrassed',
+    satisfying: 'satisfied',
+    tiring: 'tired',
+    worrying: 'worried',
+    annoying: 'annoyed',
+    frightening: 'frightened',
+    amazing: 'amazed',
+    exhausting: 'exhausted',
+    relaxing: 'relaxed',
+    pleasing: 'pleased',
+    alarming: 'alarmed',
+    inspiring: 'inspired',
+    motivating: 'motivated',
+    encouraging: 'encouraged',
+    discouraging: 'discouraged',
+    overwhelming: 'overwhelmed',
+  };
+  const PARTICIPLE_ADJ_FRAME =
+    /\b(make|makes|made|making|keep|keeps|kept|keeping|leave|leaves|left|leaving|find|finds|found|finding|consider|considers|considered|considering)\s+(everyone|everybody|someone|somebody|anyone|anybody|no one|nobody|people|us|me|him|her|them|the\s+[a-z]+|a\s+[a-z]+|an\s+[a-z]+)\s+([a-z]+ing)\b/gi;
+  while ((match = PARTICIPLE_ADJ_FRAME.exec(text)) !== null) {
+    const adjective = PARTICIPLE_ADJECTIVE[match[3].toLowerCase()];
+    if (!adjective) continue;
+    candidates.push(
+      makeTextCandidate(
+        'WORD-PARTICIPLE-ADJ-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]} ${match[2]} ${matchCase(match[3], adjective)}`,
+        0.98,
+        'WORD',
+        `The object complement describes the object's state: "${adjective}", not "${match[3]}".`
+      )
+    );
+  }
+
+  // "makes me feel happily" -> "feel happy": a copular verb takes a
+  // predicative adjective. Manner readings ("look carefully at") are guarded.
+  const COPULA_ADVERB: Readonly<Record<string, string>> = {
+    happily: 'happy',
+    sadly: 'sad',
+    angrily: 'angry',
+    carefully: 'careful',
+    quickly: 'quick',
+    slowly: 'slow',
+    nicely: 'nice',
+    quietly: 'quiet',
+    loudly: 'loud',
+    seriously: 'serious',
+    calmly: 'calm',
+    nervously: 'nervous',
+    confidently: 'confident',
+    patiently: 'patient',
+    politely: 'polite',
+    honestly: 'honest',
+    clearly: 'clear',
+    strongly: 'strong',
+    weakly: 'weak',
+  };
+  const COPULA_ADVERB_RX =
+    /\b(feel|feels|felt|look|looks|looked|seem|seems|seemed|appear|appears|appeared|become|becomes|became|sound|sounds|sounded|remain|remains|remained|stay|stays|stayed|grow|grows|grew|turn|turns|turned)\s+([a-z]+ly)\b/gi;
+  while ((match = COPULA_ADVERB_RX.exec(text)) !== null) {
+    const adjective = COPULA_ADVERB[match[2].toLowerCase()];
+    if (!adjective) continue;
+    const after = text.slice(match.index + match[0].length);
+    if (/^\s+(?:at|for|into|through|around|under|over|to|with|about|on|in)\b/i.test(after)) {
+      continue;
+    }
+    if (/^\s+[A-Za-z]/.test(after)) continue;
+    candidates.push(
+      makeTextCandidate(
+        'BC-ADV-COPULA-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]} ${matchCase(match[2], adjective)}`,
+        0.98,
+        'ADV',
+        `The copular verb "${match[1]}" takes the predicative adjective "${adjective}", not the adverb "${match[2]}".`
+      )
+    );
+  }
+
+  // "smaller than our" -> "smaller than ours": an elliptical comparison takes
+  // the possessive pronoun. A following noun keeps the determiner.
+  const POSSESSIVE_PRONOUN: Readonly<Record<string, string>> = {
+    our: 'ours',
+    your: 'yours',
+    their: 'theirs',
+    her: 'hers',
+    his: 'his',
+    my: 'mine',
+  };
+  const THAN_POSSESSIVE = /\bthan\s+(our|your|their|her|his|my)\b/gi;
+  while ((match = THAN_POSSESSIVE.exec(text)) !== null) {
+    const target = POSSESSIVE_PRONOUN[match[1].toLowerCase()];
+    if (!target || target === match[1].toLowerCase()) continue;
+    const after = text.slice(match.index + match[0].length);
+    if (/^\s+[A-Za-z]/.test(after)) continue;
+    candidates.push(
+      makeTextCandidate(
+        'PRON-POSS-PRONOUN-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[0].slice(0, match[0].length - match[1].length)}${matchCase(match[1], target)}`,
+        0.98,
+        'PRON',
+        `The elliptical comparison ends in the possessive pronoun "${target}", not the determiner "${match[1]}".`
+      )
+    );
+  }
+
   return candidates;
 }
 
@@ -3533,6 +4004,27 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
 function addTenseFrameCandidates(text: string, sentences: Sentence[]): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
   let match: RegExpExecArray | null;
+
+  // "and then begun to review" -> "and then began to review". A narrative
+  // "then" introduces a finite past verb, not a participle.
+  const THEN_PARTICIPLE = /\b(and\s+then|then)\s+([a-z]+)\b/gi;
+  while ((match = THEN_PARTICIPLE.exec(text)) !== null) {
+    const past = PARTICIPLE_TO_PAST[match[2].toLowerCase()];
+    if (!past || past === match[2].toLowerCase()) continue;
+    const replacement = `${match[1]} ${matchCase(match[2], past)}`;
+    candidates.push(
+      makeTextCandidate(
+        'TNS-PARTICIPLE-PAST-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'TNS',
+        `The narrative "then" takes the simple past "${past}", not the participle "${match[2]}".`
+      )
+    );
+  }
 
   // "I am agree with you." -> "I agree with you."
   const BE_AGREE = /\b(am|is|are|was|were)\s+(agree|disagree)\b/gi;
@@ -3733,6 +4225,95 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
         `"By the time" plus a past clause requires the past perfect "${replacement}".`
       )
     );
+  }
+
+  // "until it will finish the review" -> "until it finishes the review".
+  // A future time clause takes the present tense, not "will".
+  const TIME_SUBORDINATORS = new Set([
+    'until', 'unless', 'before', 'after', 'when', 'once', 'till', 'whenever',
+  ]);
+  for (const sentence of sentences) {
+    const terms = sentence.terms;
+    for (let i = 0; i < terms.length; i++) {
+      if (!TIME_SUBORDINATORS.has(terms[i].normal)) continue;
+      let j = i + 1;
+      while (j < terms.length && hasTag(terms[j], 'Adverb')) j++;
+      const subject = terms[j];
+      if (!subject || !(hasTag(subject, 'Noun') || hasTag(subject, 'Pronoun'))) continue;
+      let k = j + 1;
+      while (k < terms.length && hasTag(terms[k], 'Adverb')) k++;
+      if (!terms[k] || terms[k].normal !== 'will') continue;
+      const verb = terms[k + 1];
+      if (!verb || !hasTag(verb, 'Verb') || isGerund(verb) || isPastTense(verb)) continue;
+      const info = presentVerbInfo(verb.text);
+      if (!info || info.agreement !== 'non-third-singular') continue;
+      const subjectInfo = findSubject(terms, k);
+      if (!subjectInfo || subjectInfo.agreement === 'unknown') continue;
+      const target = agreeVerb(info.base, subjectInfo.agreement, subjectInfo.person);
+      if (!target || target === verb.normal) continue;
+      const start = terms[k].start;
+      const end = verb.end;
+      const original = text.slice(start, end);
+      candidates.push(
+        makeTextCandidate(
+          'TNS-FUTURE-TIME-CLAUSE-001',
+          start,
+          end,
+          original,
+          matchCase(verb.text, target),
+          0.98,
+          'TNS',
+          `A future time clause after "${terms[i].text}" takes the present tense "${target}", not "will ${verb.text}".`
+        )
+      );
+    }
+  }
+
+  // "The meeting already started by the time we arrived" -> "had already
+  // started". The main clause may precede the "by the time" clause.
+  for (const sentence of sentences) {
+    const terms = sentence.terms;
+    for (let i = 0; i < terms.length - 2; i++) {
+      if (terms[i].normal !== 'by' || terms[i + 1].normal !== 'the' || terms[i + 2].normal !== 'time') {
+        continue;
+      }
+      const alreadyIndex = terms.findIndex(
+        (term, index) => index < i && term.normal === 'already'
+      );
+      if (alreadyIndex <= 0) continue;
+      const previous = terms[alreadyIndex - 1];
+      if (['had', 'has', 'have'].includes(previous.normal)) continue;
+      const verb = terms[alreadyIndex + 1];
+      if (!verb) continue;
+      if (!(isPastTense(verb) || hasTag(verb, 'PastTense') || hasTag(verb, 'Participle'))) continue;
+      // The subordinate clause must itself be past-framed.
+      const byClausePast = terms
+        .slice(i + 3)
+        .some(
+          (term) =>
+            isPastTense(term) ||
+            hasTag(term, 'PastTense') ||
+            ['was', 'were', 'had', 'did'].includes(term.normal)
+        );
+      if (!byClausePast) continue;
+      const already = terms[alreadyIndex];
+      const start = already.start;
+      const end = verb.end;
+      const original = text.slice(start, end);
+      const replacement = `had ${original}`;
+      candidates.push(
+        makeTextCandidate(
+          'TNS-PAST-PERFECT-BY-TIME-001',
+          start,
+          end,
+          original,
+          replacement,
+          0.98,
+          'TNS',
+          `An earlier event before "by the time ..." requires the past perfect "${replacement}".`
+        )
+      );
+    }
   }
 
   // "The analyst explained that she has forgotten ..." -> "had forgotten".
@@ -3991,6 +4572,29 @@ function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): Co
           0.98,
           'PRON',
           `The relative clause needs the possessive determiner "whose" before "${noun.text}".`
+        )
+      );
+    }
+
+    // "who's research was widely cited" -> "whose research": before a noun
+    // (rather than a verb or gerund), the possessive relative determiner is
+    // "whose"; the contraction "who's" = "who is/has" needs a predicate.
+    for (let i = 0; i < terms.length; i++) {
+      const term = terms[i];
+      if (!/^who['\u2019]s$/i.test(term.text)) continue;
+      let j = i + 1;
+      while (j < terms.length && terms[j].text.trim() === '') j++;
+      const next = terms[j];
+      if (!next || !hasTag(next, 'Noun') || hasTag(next, 'Gerund')) continue;
+      if (hasTag(next, 'Verb') || hasTag(next, 'Adverb')) continue;
+      candidates.push(
+        makeCandidate(
+          'WORD-WHOS-WHOSE-001',
+          term,
+          matchCase(term.text, 'whose'),
+          0.98,
+          'WORD',
+          `Before the noun "${next.text}", the possessive relative determiner "whose" is required, not "who's".`
         )
       );
     }
@@ -4335,6 +4939,7 @@ function addArticleAndWordFormCandidates(text: string, sentences: Sentence[]): C
 /** Conservative sentence-final period and missing list comma. */
 function addPunctuationAndListCandidates(text: string, sentences: Sentence[]): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
   const RATE_WORDS = new Set([
     'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years',
     'hour', 'hours', 'minute', 'minutes', 'second', 'seconds', 'time', 'times',
@@ -4379,11 +4984,40 @@ function addPunctuationAndListCandidates(text: string, sentences: Sentence[]): C
     }
   }
 
+  // Comma splice with a conjunctive adverb:
+  // "..., however the sample was small" -> "...; however, the sample was small".
+  const CONJUNCTIVE_ADVERB = /,\s*however\s+(?!,)/gi;
+  while ((match = CONJUNCTIVE_ADVERB.exec(text)) !== null) {
+    const before = text.slice(0, match.index);
+    const after = text.slice(match.index + match[0].length);
+    if (!/\b(?:is|are|was|were|has|have|had|do|does|did|[a-z]+ed|[a-z]+s)\b/i.test(before)) {
+      continue;
+    }
+    if (
+      !/^\s*(?:the|a|an|this|that|these|those|it|they|we|he|she|i|you|there|[A-Z][a-z]+)\b/.test(
+        after
+      )
+    ) {
+      continue;
+    }
+    candidates.push(
+      makeTextCandidate(
+        'PUN-CONJUNCTIVE-ADVERB-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        '; however, ',
+        0.98,
+        'PUN',
+        'A conjunctive adverb joining two independent clauses takes a semicolon before and a comma after: "; however, ...".'
+      )
+    );
+  }
+
   // Missing comma between determiner-led list items:
   // "a designer a developer, and a project manager" -> "a designer, a developer, ...".
   const LIST_MISSING =
     /\b(a|an|the|these|those|my|our|their|his|her|its)\s+([a-z][a-z-]*)\s+(a|an|the|these|those|my|our|their|his|her|its)\s+([a-z][a-z-]*)(?=,\s*(?:and|or)\s+(?:a|an|the|these|those|my|our|their|his|her|its)\b)/gi;
-  let match: RegExpExecArray | null;
   while ((match = LIST_MISSING.exec(text)) !== null) {
     if (match[1].toLowerCase() !== match[3].toLowerCase()) continue;
     const secondNoun = match[4].toLowerCase();

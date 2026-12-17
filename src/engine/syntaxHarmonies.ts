@@ -544,7 +544,7 @@ function extractCoordinatedTenseCandidates(
           end: sentenceStart + v2.end,
           original: v2.word,
           replacement,
-          confidence: 0.975,
+          confidence: 0.98,
           category: 'TNS',
           rationale: `Coordinated verb '${v2.word}' harmonized with past-tense verb '${v1.word}' to '${replacement}'.`,
           provenance: 'IdiomOptima Layer 2 Coordinated Clause Tense Harmonizer',
