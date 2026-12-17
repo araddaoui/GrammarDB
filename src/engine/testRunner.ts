@@ -853,7 +853,7 @@ export const OFFICIAL_GRAMMAR_TEST_SUITE: GrammarTestSuiteSchema = {
       input:
         "Body builders who inject steroids into their bodies to increase muscle strength, muscle endurance and upper arms in the hope of achieving a better physique often suffer from several adverse effect. Steroids renders the musculatures of the body less responsive to training. The author and the athlete's body seemingly registers certain gains, but the writer brain is also affected: Open AI and similar tools may diminish cognitive dysfunctional abilities and imaginary faculties. Athletes should consult his doctor before using performance-enhancing drugs. This finding is consistent woth the earlier research, aboves all.",
       expected:
-        "Bodybuilders who inject steroids into their bodies to increase muscle strength, muscle endurance, and upper arms in the hope of achieving a better physique often suffer from several adverse effects. Steroids render the musculature of the body less responsive to training. The author and the athlete's body seemingly register certain gains, but the writer's brain is also affected: OpenAI and similar tools may diminish cognitively dysfunctional abilities and imaginative faculties. Athletes should consult his doctor before using performance-enhancing drugs. This finding is consistent with the earlier research, above all.",
+        "Bodybuilders who inject steroids into their bodies to increase muscle strength, muscle endurance, and upper arms in the hope of achieving a better physique often suffer from several adverse effects. Steroids render the musculature of the body less responsive to training. The author and the athlete's body seemingly register certain gains, but the writer's brain is also affected: OpenAI and similar tools may diminish cognitively dysfunctional abilities and imaginative faculties. Athletes should consult their doctor before using performance-enhancing drugs. This finding is consistent with the earlier research, above all.",
       mode: 'ordinary-prose',
       status: 'seed-mechanical',
     },
@@ -875,7 +875,7 @@ export const OFFICIAL_GRAMMAR_TEST_SUITE: GrammarTestSuiteSchema = {
     },
     {
       id: 'T-BROAD-COLLOC-NEG-CTRL',
-      ruleId: 'BC-COLLOC-001',
+      ruleId: 'BC-SPELL-OPENAI-001',
       input: 'OpenAI released a model.',
       expected: 'OpenAI released a model.',
       mode: 'ordinary-prose',

@@ -114,11 +114,12 @@ test('an adjective before another adjective becomes an adverb', () => {
   );
 });
 
-test('plural antecedents suggest a plural possessive pronoun', () => {
-  // "consult his doctor" is a suggestion, never an auto-applied edit.
+test('plural antecedents take a plural possessive pronoun', () => {
   const candidates = candidatesFor('Athletes should consult his doctor.', 'BC-PRON-AGR-001');
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].replacement, 'their');
+  // A singular antecedent keeps the singular possessive.
+  assert.deepEqual(candidatesFor('An athlete should consult his doctor.', 'BC-PRON-AGR-001'), []);
 });
 
 test('coordinated gerunds stay parallel', () => {
@@ -163,9 +164,16 @@ test('an "of" phrase antecedent is too ambiguous to auto-correct', () => {
   );
 });
 
-test('lexical collocations are normalised', () => {
-  assert.deepEqual(replacements('Open AI released a model.', 'BC-COLLOC-001'), ['Open AI->OpenAI']);
-  assert.deepEqual(replacements('OpenAI released a model.', 'BC-COLLOC-001'), []);
+test('standard spellings and confusables are normalised', () => {
+  assert.deepEqual(replacements('Open AI released a model.', 'BC-SPELL-OPENAI-001'), ['Open AI->OpenAI']);
+  assert.deepEqual(replacements('OpenAI released a model.', 'BC-SPELL-OPENAI-001'), []);
+  assert.deepEqual(replacements('Body builders train daily.', 'BC-SPELL-BODYBUILDER-001'), [
+    'Body builders->Bodybuilders',
+  ]);
+  assert.deepEqual(replacements('The patient reported imaginary faculties.', 'BC-WORD-IMAGINATIVE-001'), [
+    'imaginary->imaginative',
+  ]);
+  assert.deepEqual(replacements('The patient reported imaginative faculties.', 'BC-WORD-IMAGINATIVE-001'), []);
 });
 
 test('mass-noun correction keeps following agreement consistent', () => {

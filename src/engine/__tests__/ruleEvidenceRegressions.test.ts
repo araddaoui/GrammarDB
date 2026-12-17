@@ -106,3 +106,71 @@ test('replay keeps original coordinates for an edit that follows an earlier repl
   );
   assert.equal(conditionalEdit.replacement, 'would drop');
 });
+
+test('plural antecedent possessive is corrected end to end', () => {
+  assert.equal(
+    run('Athletes should consult his doctor before using performance-enhancing drugs.').outputText,
+    'Athletes should consult their doctor before using performance-enhancing drugs.'
+  );
+  // Singular antecedent is untouched.
+  assert.equal(
+    run('An athlete should consult his doctor before using drugs.').outputText,
+    'An athlete should consult his doctor before using drugs.'
+  );
+});
+
+test('modal auxiliaries take the base verb', () => {
+  assert.equal(run('She can sings very well.').outputText, 'She can sing very well.');
+  assert.equal(
+    run('The supervisor said that she will follows up with the team.').outputText,
+    'The supervisor said that she will follow up with the team.'
+  );
+  // Questions keep the noun subject after the auxiliary.
+  assert.equal(run('Can results be trusted?').outputText, 'Can results be trusted?');
+});
+
+test('grammar coverage expansion families correct piloted holdout issues', () => {
+  const cases: Array<[string, string]> = [
+    ['He is more taller than me.', 'He is taller than me.'],
+    ['I am agree with the plan.', 'I agree with the plan.'],
+    ['The reports that the auditor submitted was incomplete.', 'The reports that the auditor submitted were incomplete.'],
+    ['By the time we arrived, the meeting already started.', 'By the time we arrived, the meeting had already started.'],
+    ['She has finished the report yesterday.', 'She finished the report yesterday.'],
+    ['He is honest man respected by his colleagues.', 'He is an honest man respected by his colleagues.'],
+    ['The sun rises in east every morning.', 'The sun rises in the east every morning.'],
+    ['The committee made a unanimous decide to postpone the launch.', 'The committee made a unanimous decision to postpone the launch.'],
+    ['Her explanation was very clear and logic.', 'Her explanation was very clear and logical.'],
+    ['The new employees introduced himself to the team.', 'The new employees introduced themselves to the team.'],
+    ['The book which cover is torn belongs to the library.', 'The book whose cover is torn belongs to the library.'],
+    ['The man who I met him yesterday is my uncle.', 'The man who I met yesterday is my uncle.'],
+    ['Last week, the team conduct a survey of local businesses.', 'Last week, the team conducted a survey of local businesses.'],
+    ['After they corrected the labels, the results become much more reliable and the model performed better.', 'After they corrected the labels, the results became much more reliable and the model performed better.'],
+    ['However, each team member need to document their changes before the paper is submit.', 'However, each team member needs to document their changes before the paper is submitted.'],
+    ['The analyst explained that she has forgotten to attach the file.', 'The analyst explained that she had forgotten to attach the file.'],
+    ['The appendixes needed to be revise.', 'The appendixes needed to be revised.'],
+    ['The workshop was designed for students whom want to improve there writing skills.', 'The workshop was designed for students who want to improve their writing skills.'],
+    ['Participants should bring there own laptops and must to register in advance.', 'Participants should bring their own laptops and must register in advance.'],
+    ['Although it was raining, we decided to go for a walk', 'Although it was raining, we decided to go for a walk.'],
+    ['The company hired three new staff: a designer a developer, and a project manager.', 'The company hired three new staff: a designer, a developer, and a project manager.'],
+    ['The team achived its target ahead of schedule.', 'The team achieved its target ahead of schedule.'],
+  ];
+  for (const [input, expected] of cases) {
+    assert.equal(run(input).outputText, expected, input);
+  }
+  // Fixed-point and negative controls stay unchanged.
+  const negatives = [
+    'Each team member needs to document the changes.',
+    'The paper is submitted.',
+    'The key is focus.',
+    'The only constant is change.',
+    'The issue is use of force.',
+    'The book whose cover is torn belongs to the library.',
+    'The man who I met yesterday is my uncle.',
+    'She can sing very well.',
+    'We went there yesterday.',
+    'The sun rises in the east every morning.',
+  ];
+  for (const input of negatives) {
+    assert.equal(run(input).outputText, input, input);
+  }
+});

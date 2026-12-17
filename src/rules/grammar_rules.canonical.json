@@ -8692,10 +8692,10 @@
     {
       "id": "BC-PRON-AGR-001",
       "category": "PRON",
-      "tier": "tier3-discourse",
-      "status": "experimental",
+      "tier": "tier2-syntax",
+      "status": "candidate",
       "riskLevel": "high",
-      "priority": 88,
+      "priority": 92,
       "description": "Match a possessive pronoun to a plural antecedent.",
       "match": {
         "type": "dependency_pattern",
@@ -8704,10 +8704,10 @@
       "replacement": {
         "type": "pronoun_agreement"
       },
-      "confidence": 0.9,
-      "autoApply": false,
+      "confidence": 0.98,
+      "autoApply": true,
       "enabled": true,
-      "action": "suggest",
+      "action": "auto_apply",
       "requires": [
         "pos_tagger",
         "discourse_antecedent"
@@ -8715,7 +8715,7 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Plural antecedent -> their (suggestion only; gender/meaning sensitive).",
+      "provenance": "Plural antecedent -> their (evidence-backed agreement family).",
       "examples": {
         "positive": [
           {
@@ -8814,13 +8814,54 @@
       }
     },
     {
-      "id": "BC-COLLOC-001",
-      "category": "COLLOC",
+      "id": "BC-SPELL-OPENAI-001",
+      "category": "SPELL",
       "tier": "tier1-local",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 94,
-      "description": "Apply a lexical collocation or standard spelling from the collocation table.",
+      "description": "Write the company name \"OpenAI\" as one word.",
+      "match": {
+        "type": "contextual_lexical_pattern",
+        "lexiconKey": "COLLOCATION_CORRECTIONS"
+      },
+      "replacement": {
+        "type": "lexicon_lookup",
+        "source": "COLLOCATION_CORRECTIONS"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "collocation_lexicon"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Standard proper-name spelling (src/engine/lexicon.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Open AI released a model.",
+            "expected": "OpenAI released a model."
+          }
+        ],
+        "negative": [
+          {
+            "input": "OpenAI released a model.",
+            "expected": "OpenAI released a model."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-SPELL-BODYBUILDER-001",
+      "category": "SPELL",
+      "tier": "tier1-local",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 94,
+      "description": "Write the closed compound \"bodybuilder(s)\" as one word.",
       "match": {
         "type": "contextual_lexical_pattern",
         "lexiconKey": "COLLOCATION_CORRECTIONS"
@@ -8838,18 +8879,59 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Collocation table (src/engine/lexicon.ts).",
+      "provenance": "Standard closed-compound spelling (src/engine/lexicon.ts).",
       "examples": {
         "positive": [
           {
-            "input": "Open AI released a model.",
-            "expected": "OpenAI released a model."
+            "input": "Body builders train daily.",
+            "expected": "Bodybuilders train daily."
           }
         ],
         "negative": [
           {
-            "input": "OpenAI released a model.",
-            "expected": "OpenAI released a model."
+            "input": "Bodybuilders train daily.",
+            "expected": "Bodybuilders train daily."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-WORD-IMAGINATIVE-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 93,
+      "description": "Use \"imaginative\" (creative) rather than \"imaginary\" (unreal) for faculties of imagination.",
+      "match": {
+        "type": "lexical_frame",
+        "lexiconKey": "COLLOCATION_CORRECTIONS"
+      },
+      "replacement": {
+        "type": "lexicon_lookup",
+        "source": "COLLOCATION_CORRECTIONS"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "collocation_lexicon"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Confusable word choice: imaginative vs imaginary.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The patient reported imaginary faculties.",
+            "expected": "The patient reported imaginative faculties."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The patient reported imaginative faculties.",
+            "expected": "The patient reported imaginative faculties."
           }
         ]
       }
@@ -9279,7 +9361,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
-      "description": "Use possessive \"their\" before an uncountable noun (\"they're equipment\").",
+      "description": "Use possessive \"their\" before an uncountable noun or a noun phrase (\"they're equipment\", \"there writing skills\", \"there own laptops\").",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "homophone_possessive"
@@ -9301,12 +9383,20 @@
           {
             "input": "The students forgot they're equipment at home.",
             "expected": "The students forgot their equipment at home."
+          },
+          {
+            "input": "The workshop is for students who want to improve there writing skills.",
+            "expected": "The workshop is for students who want to improve their writing skills."
           }
         ],
         "negative": [
           {
             "input": "They're working on the report.",
             "expected": "They're working on the report."
+          },
+          {
+            "input": "We went there yesterday.",
+            "expected": "We went there yesterday."
           }
         ]
       }
@@ -9630,7 +9720,7 @@
       "id": "TNS-AUX-BASE-001",
       "category": "TNS",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
       "description": "Use a base verb after do/does/did and modal auxiliaries.",
@@ -9658,12 +9748,20 @@
           {
             "input": "These results do not supports the theory.",
             "expected": "These results do not support the theory."
+          },
+          {
+            "input": "She can sings very well.",
+            "expected": "She can sing very well."
           }
         ],
         "negative": [
           {
             "input": "These results do not support the theory.",
             "expected": "These results do not support the theory."
+          },
+          {
+            "input": "Can results be trusted?",
+            "expected": "Can results be trusted?"
           }
         ]
       }
@@ -11218,6 +11316,720 @@
           {
             "input": "There were errors, but the number was small.",
             "expected": "There were errors, but the number was small."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-BE-AGREE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Delete the be verb before agree/disagree (\"I am agree\" -> \"I agree\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "copula_plus_lexical_verb"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I am agree with you.",
+            "expected": "I agree with you."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I agree with you.",
+            "expected": "I agree with you."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PAST-FRAME-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use past tense for a verb in a past-time adverbial or past-framed subordinate clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "past_time_frame_tense"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Last week, the team conduct a survey.",
+            "expected": "Last week, the team conducted a survey."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Every week, the team conducts a survey.",
+            "expected": "Every week, the team conducts a survey."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PRESENT-PERFECT-PAST-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the simple past instead of the present perfect with a definite past-time adverbial.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "present_perfect_definite_past"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She has finished the report yesterday.",
+            "expected": "She finished the report yesterday."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She has finished the report.",
+            "expected": "She has finished the report."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PAST-PERFECT-BY-TIME-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the past perfect in a main clause framed by \"By the time\" plus a past clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "past_perfect_by_the_time"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "By the time we arrived, the meeting already started.",
+            "expected": "By the time we arrived, the meeting had already started."
+          }
+        ],
+        "negative": [
+          {
+            "input": "By the time we arrived, the meeting had already started.",
+            "expected": "By the time we arrived, the meeting had already started."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-REPORTED-PERFECT-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Backshift present perfect to past perfect after a past reporting verb.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "reported_speech_backshift"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The analyst explained that she has forgotten the file.",
+            "expected": "The analyst explained that she had forgotten the file."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The analyst explains that she has forgotten the file.",
+            "expected": "The analyst explains that she has forgotten the file."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-PASSIVE-BASE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the past participle after a passive be auxiliary (\"is submit\" -> \"is submitted\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "passive_auxiliary_participle"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The paper is submit.",
+            "expected": "The paper is submitted."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The paper is submitted.",
+            "expected": "The paper is submitted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-REL-INTERVENING-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Agree a matrix verb with the head noun across an embedded relative clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "long_distance_relative_agreement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The reports that the auditor submitted was incomplete.",
+            "expected": "The reports that the auditor submitted were incomplete."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The report that the auditor submitted was incomplete.",
+            "expected": "The report that the auditor submitted was incomplete."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-EACH-SINGULAR-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a third-person singular verb with an \"each/every\" noun phrase.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "distributive_each_agreement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Each team member need to document the changes.",
+            "expected": "Each team member needs to document the changes."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Each team member needs to document the changes.",
+            "expected": "Each team member needs to document the changes."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ART-MISSING-INDEFINITE-001",
+      "category": "ART",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Insert a/an before a singular count noun phrase after a copula.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "missing_indefinite_article"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is honest man respected by his colleagues.",
+            "expected": "He is an honest man respected by his colleagues."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is an honest man respected by his colleagues.",
+            "expected": "He is an honest man respected by his colleagues."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ART-MISSING-DEFINITE-001",
+      "category": "ART",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the definite article with a cardinal direction (\"in east\" -> \"in the east\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "missing_definite_article"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The sun rises in east every morning.",
+            "expected": "The sun rises in the east every morning."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The sun rises in the east every morning.",
+            "expected": "The sun rises in the east every morning."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-NOUN-FORM-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a noun form after a determiner (\"a unanimous decide\" -> \"a unanimous decision\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "noun_word_form"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The committee made a unanimous decide to postpone the launch.",
+            "expected": "The committee made a unanimous decision to postpone the launch."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The committee made a unanimous decision to postpone the launch.",
+            "expected": "The committee made a unanimous decision to postpone the launch."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ADJ-FORM-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use an adjective form in a coordinated predicate (\"clear and logic\" -> \"clear and logical\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adjective_word_form"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Her explanation was very clear and logic.",
+            "expected": "Her explanation was very clear and logical."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Her explanation was very clear and logical.",
+            "expected": "Her explanation was very clear and logical."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-REFLEXIVE-AGR-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Agree a reflexive pronoun with a plural subject (\"employees ... himself\" -> \"themselves\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "reflexive_agreement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The new employees introduced himself to the team.",
+            "expected": "The new employees introduced themselves to the team."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The new employee introduced himself to the team.",
+            "expected": "The new employee introduced himself to the team."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-WHOSE-REL-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use possessive \"whose\" before a noun in a relative clause (\"which cover\" -> \"whose cover\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "possessive_relative_determiner"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The book which cover is torn belongs to the library.",
+            "expected": "The book whose cover is torn belongs to the library."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The book which is torn belongs to the library.",
+            "expected": "The book which is torn belongs to the library."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-RESUMPTIVE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Delete a resumptive object pronoun in a relative clause (\"who I met him\" -> \"who I met\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "resumptive_pronoun_deletion"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The man who I met him yesterday is my uncle.",
+            "expected": "The man who I met yesterday is my uncle."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The man who I met yesterday is my uncle.",
+            "expected": "The man who I met yesterday is my uncle."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUN-SENTENCE-FINAL-001",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Add a missing sentence-final period at the end of the text.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "sentence_final_period"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Although it was raining, we decided to go for a walk",
+            "expected": "Although it was raining, we decided to go for a walk."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Although it was raining, we decided to go for a walk.",
+            "expected": "Although it was raining, we decided to go for a walk."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUN-LIST-COMMA-001",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Insert a missing comma between determiner-led list items.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "list_item_separator"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The company hired three new staff: a designer a developer, and a project manager.",
+            "expected": "The company hired three new staff: a designer, a developer, and a project manager."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The company hired three new staff: a designer, a developer, and a project manager.",
+            "expected": "The company hired three new staff: a designer, a developer, and a project manager."
           }
         ]
       }

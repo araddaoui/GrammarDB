@@ -10,6 +10,7 @@
 
 export const COMMON_TYPOS: Readonly<Record<string, string>> = Object.freeze({
   aboves: 'above',
+  achived: 'achieved',
   accross: 'across',
   acheive: 'achieve',
   adress: 'address',
@@ -450,6 +451,8 @@ export const PROPER_NOUN_ALLOWLIST: ReadonlySet<string> = new Set([
  */
 export const COLLOCATION_CORRECTIONS: ReadonlyArray<{
   id: string;
+  ruleId: string;
+  category: 'SPELL' | 'WORD';
   pattern: RegExp;
   replacement: string;
   confidence: number;
@@ -457,6 +460,8 @@ export const COLLOCATION_CORRECTIONS: ReadonlyArray<{
 }> = Object.freeze([
   {
     id: 'BC-COLLOC-OPENAI-001',
+    ruleId: 'BC-SPELL-OPENAI-001',
+    category: 'SPELL',
     pattern: /\bOpen\s+AI\b/g,
     replacement: 'OpenAI',
     confidence: 0.99,
@@ -464,6 +469,8 @@ export const COLLOCATION_CORRECTIONS: ReadonlyArray<{
   },
   {
     id: 'BC-COLLOC-BODYBUILDER-001',
+    ruleId: 'BC-SPELL-BODYBUILDER-001',
+    category: 'SPELL',
     pattern: /\bbody\s+builders\b/gi,
     replacement: 'bodybuilders',
     confidence: 0.98,
@@ -471,6 +478,8 @@ export const COLLOCATION_CORRECTIONS: ReadonlyArray<{
   },
   {
     id: 'BC-COLLOC-BODYBUILDER-002',
+    ruleId: 'BC-SPELL-BODYBUILDER-001',
+    category: 'SPELL',
     pattern: /\bbody\s+builder\b/gi,
     replacement: 'bodybuilder',
     confidence: 0.98,
@@ -478,8 +487,10 @@ export const COLLOCATION_CORRECTIONS: ReadonlyArray<{
   },
   {
     id: 'BC-COLLOC-IMAGINATIVE-001',
-    pattern: /\bimaginary\s+facult(?:y|ies)\b/gi,
-    replacement: 'imaginative faculties',
+    ruleId: 'BC-WORD-IMAGINATIVE-001',
+    category: 'WORD',
+    pattern: /\bimaginary\b(?=\s+facult(?:y|ies)\b)/gi,
+    replacement: 'imaginative',
     confidence: 0.98,
     rationale: 'Faculties of imagination are "imaginative", not "imaginary" (unreal).',
   },

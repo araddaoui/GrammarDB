@@ -6607,7 +6607,9 @@
       "BC-PRON-AGR-001",
       "BC-PARALLEL-001",
       "BC-CONTRACTION-ITS-001",
-      "BC-COLLOC-001",
+      "BC-SPELL-OPENAI-001",
+      "BC-SPELL-BODYBUILDER-001",
+      "BC-WORD-IMAGINATIVE-001",
       "ART-MASS-001",
       "VAL-INFINITIVE-PAST-001",
       "BC-PREP-CAPABLE-GERUND-001",
@@ -6665,16 +6667,33 @@
       "SYN-PARALLEL-LIST-001",
       "SYN-DANG-GERUND-001",
       "AGR-REL-KIND-001",
-      "PUN-CAP-MID-001"
+      "PUN-CAP-MID-001",
+      "SYN-BE-AGREE-001",
+      "TNS-PAST-FRAME-001",
+      "TNS-PRESENT-PERFECT-PAST-001",
+      "TNS-PAST-PERFECT-BY-TIME-001",
+      "TNS-REPORTED-PERFECT-001",
+      "SYN-PASSIVE-BASE-001",
+      "AGR-REL-INTERVENING-001",
+      "AGR-EACH-SINGULAR-001",
+      "ART-MISSING-INDEFINITE-001",
+      "ART-MISSING-DEFINITE-001",
+      "WORD-NOUN-FORM-001",
+      "WORD-ADJ-FORM-001",
+      "PRON-REFLEXIVE-AGR-001",
+      "PRON-WHOSE-REL-001",
+      "SYN-RESUMPTIVE-001",
+      "PUN-SENTENCE-FINAL-001",
+      "PUN-LIST-COMMA-001"
     ],
     "counts": {
-      "total": 282,
+      "total": 301,
       "exported": 160,
-      "excluded": 122
+      "excluded": 141
     }
   },
   "manifest": {
-    "checksum": "8e34fe22",
+    "checksum": "571aacb5",
     "algorithm": "fnv1a32"
   }
 }

@@ -43,10 +43,9 @@ test('broad coverage closes the analyser-backed agreement gaps', () => {
   assert.equal(auto('She go to school every day.'), 'She goes to school every day.');
 });
 
-test('restraint: parser-only gaps remain unapplied', () => {
-  for (const s of ['He is more taller than me.', 'I am agree with you.']) {
-    assert.equal(auto(s), s);
-  }
+test('analyser closes the double-comparative and copula+agree gaps', () => {
+  assert.equal(auto('He is more taller than me.'), 'He is taller than me.');
+  assert.equal(auto('I am agree with you.'), 'I agree with you.');
 });
 
 test('restraint: clean academic prose is untouched', () => {

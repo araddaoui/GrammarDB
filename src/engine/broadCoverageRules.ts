@@ -189,21 +189,21 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
   {
     id: 'BC-PRON-AGR-001',
     category: 'PRON',
-    tier: 'tier3-discourse',
+    tier: 'tier2-syntax',
     description: 'Match a possessive pronoun to a plural antecedent.',
     match: { type: 'dependency_pattern', relation: 'pronominal_possessive_agreement' },
     replacement: { type: 'pronoun_agreement' },
-    confidence: 0.90,
-    priority: 88,
-    autoApply: false,
-    action: 'suggest',
+    confidence: 0.98,
+    priority: 92,
+    autoApply: true,
+    action: 'auto_apply',
     requires: ['pos_tagger', 'discourse_antecedent'],
     guards: ['ignore_protected_spans'],
     examples: {
       positive: [{ input: 'Athletes protect his joints.', expected: 'Athletes protect their joints.' }],
       negative: [{ input: 'An athlete protects his joints.', expected: 'An athlete protects his joints.' }],
     },
-    provenance: 'Plural antecedent -> their (suggestion only; gender/meaning sensitive).',
+    provenance: 'Plural antecedent -> their (evidence-backed agreement family).',
     enabled: true,
   },
   {
@@ -246,13 +246,13 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     enabled: true,
   },
   {
-    id: 'BC-COLLOC-001',
-    category: 'COLLOC',
+    id: 'BC-SPELL-OPENAI-001',
+    category: 'SPELL',
     tier: 'tier1-local',
-    description: 'Apply a lexical collocation or standard spelling from the collocation table.',
+    description: 'Write the company name "OpenAI" as one word.',
     match: { type: 'contextual_lexical_pattern', lexiconKey: 'COLLOCATION_CORRECTIONS' },
     replacement: { type: 'lexicon_lookup', source: 'COLLOCATION_CORRECTIONS' },
-    confidence: 0.98,
+    confidence: 0.99,
     priority: 94,
     autoApply: true,
     requires: ['collocation_lexicon'],
@@ -261,7 +261,45 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
       positive: [{ input: 'Open AI released a model.', expected: 'OpenAI released a model.' }],
       negative: [{ input: 'OpenAI released a model.', expected: 'OpenAI released a model.' }],
     },
-    provenance: 'Collocation table (src/engine/lexicon.ts).',
+    provenance: 'Standard proper-name spelling (src/engine/lexicon.ts).',
+    enabled: true,
+  },
+  {
+    id: 'BC-SPELL-BODYBUILDER-001',
+    category: 'SPELL',
+    tier: 'tier1-local',
+    description: 'Write the closed compound "bodybuilder(s)" as one word.',
+    match: { type: 'contextual_lexical_pattern', lexiconKey: 'COLLOCATION_CORRECTIONS' },
+    replacement: { type: 'lexicon_lookup', source: 'COLLOCATION_CORRECTIONS' },
+    confidence: 0.98,
+    priority: 94,
+    autoApply: true,
+    requires: ['collocation_lexicon'],
+    guards: ['ignore_protected_spans'],
+    examples: {
+      positive: [{ input: 'Body builders train daily.', expected: 'Bodybuilders train daily.' }],
+      negative: [{ input: 'Bodybuilders train daily.', expected: 'Bodybuilders train daily.' }],
+    },
+    provenance: 'Standard closed-compound spelling (src/engine/lexicon.ts).',
+    enabled: true,
+  },
+  {
+    id: 'BC-WORD-IMAGINATIVE-001',
+    category: 'WORD',
+    tier: 'tier2-syntax',
+    description: 'Use "imaginative" (creative) rather than "imaginary" (unreal) for faculties of imagination.',
+    match: { type: 'lexical_frame', lexiconKey: 'COLLOCATION_CORRECTIONS' },
+    replacement: { type: 'lexicon_lookup', source: 'COLLOCATION_CORRECTIONS' },
+    confidence: 0.98,
+    priority: 93,
+    autoApply: true,
+    requires: ['collocation_lexicon'],
+    guards: ['ignore_protected_spans'],
+    examples: {
+      positive: [{ input: 'The patient reported imaginary faculties.', expected: 'The patient reported imaginative faculties.' }],
+      negative: [{ input: 'The patient reported imaginative faculties.', expected: 'The patient reported imaginative faculties.' }],
+    },
+    provenance: 'Confusable word choice: imaginative vs imaginary.',
     enabled: true,
   },
   {
@@ -479,7 +517,7 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     id: 'SPELL-THEIR-001',
     category: 'SPELL',
     tier: 'tier1-local',
-    description: 'Use possessive "their" before an uncountable noun ("they\'re equipment").',
+    description: 'Use possessive "their" before an uncountable noun or a noun phrase ("they\'re equipment", "there writing skills", "there own laptops").',
     match: { type: 'morphosyntactic_pattern', relation: 'homophone_possessive' },
     replacement: { type: 'possessive_pronoun' },
     confidence: 0.98,
@@ -488,8 +526,14 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     guards: [],
     requires: ['pos_tagger', 'mass_noun_lexicon'],
     examples: {
-      positive: [{ input: 'The students forgot they\'re equipment at home.', expected: 'The students forgot their equipment at home.' }],
-      negative: [{ input: 'They\'re working on the report.', expected: 'They\'re working on the report.' }],
+      positive: [
+        { input: 'The students forgot they\'re equipment at home.', expected: 'The students forgot their equipment at home.' },
+        { input: 'The workshop is for students who want to improve there writing skills.', expected: 'The workshop is for students who want to improve their writing skills.' },
+      ],
+      negative: [
+        { input: 'They\'re working on the report.', expected: 'They\'re working on the report.' },
+        { input: 'We went there yesterday.', expected: 'We went there yesterday.' },
+      ],
     },
     provenance: 'Homophone: "their" is the possessive determiner.',
     enabled: true,
@@ -618,8 +662,8 @@ interface FamilySpec {
   relation: string;
   confidence: number;
   autoApply: boolean;
-  positive: [string, string];
-  negative: [string, string];
+  positive: string[];
+  negative: string[];
   requires?: string[];
   tier?: 'tier1-local' | 'tier2-syntax' | 'tier3-discourse';
 }
@@ -661,10 +705,14 @@ function buildPhaseOneRules(): Rule[] {
       positive: [
         'These results do not supports the theory.',
         'These results do not support the theory.',
+        'She can sings very well.',
+        'She can sing very well.',
       ],
       negative: [
         'These results do not support the theory.',
         'These results do not support the theory.',
+        'Can results be trusted?',
+        'Can results be trusted?',
       ],
     },
     {
@@ -1094,6 +1142,272 @@ function buildPhaseOneRules(): Rule[] {
         'There were errors, but the number was small.',
       ],
     },
+    {
+      id: 'SYN-BE-AGREE-001',
+      category: 'SYN',
+      description: 'Delete the be verb before agree/disagree ("I am agree" -> "I agree").',
+      relation: 'copula_plus_lexical_verb',
+      confidence: 0.99,
+      autoApply: true,
+      positive: ['I am agree with you.', 'I agree with you.'],
+      negative: ['I agree with you.', 'I agree with you.'],
+    },
+    {
+      id: 'TNS-PAST-FRAME-001',
+      category: 'TNS',
+      description: 'Use past tense for a verb in a past-time adverbial or past-framed subordinate clause.',
+      relation: 'past_time_frame_tense',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'Last week, the team conduct a survey.',
+        'Last week, the team conducted a survey.',
+      ],
+      negative: [
+        'Every week, the team conducts a survey.',
+        'Every week, the team conducts a survey.',
+      ],
+    },
+    {
+      id: 'TNS-PRESENT-PERFECT-PAST-001',
+      category: 'TNS',
+      description: 'Use the simple past instead of the present perfect with a definite past-time adverbial.',
+      relation: 'present_perfect_definite_past',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'She has finished the report yesterday.',
+        'She finished the report yesterday.',
+      ],
+      negative: [
+        'She has finished the report.',
+        'She has finished the report.',
+      ],
+    },
+    {
+      id: 'TNS-PAST-PERFECT-BY-TIME-001',
+      category: 'TNS',
+      description: 'Use the past perfect in a main clause framed by "By the time" plus a past clause.',
+      relation: 'past_perfect_by_the_time',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'By the time we arrived, the meeting already started.',
+        'By the time we arrived, the meeting had already started.',
+      ],
+      negative: [
+        'By the time we arrived, the meeting had already started.',
+        'By the time we arrived, the meeting had already started.',
+      ],
+    },
+    {
+      id: 'TNS-REPORTED-PERFECT-001',
+      category: 'TNS',
+      description: 'Backshift present perfect to past perfect after a past reporting verb.',
+      relation: 'reported_speech_backshift',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The analyst explained that she has forgotten the file.',
+        'The analyst explained that she had forgotten the file.',
+      ],
+      negative: [
+        'The analyst explains that she has forgotten the file.',
+        'The analyst explains that she has forgotten the file.',
+      ],
+    },
+    {
+      id: 'SYN-PASSIVE-BASE-001',
+      category: 'SYN',
+      description: 'Use the past participle after a passive be auxiliary ("is submit" -> "is submitted").',
+      relation: 'passive_auxiliary_participle',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The paper is submit.',
+        'The paper is submitted.',
+      ],
+      negative: [
+        'The paper is submitted.',
+        'The paper is submitted.',
+      ],
+    },
+    {
+      id: 'AGR-REL-INTERVENING-001',
+      category: 'AGR',
+      description: 'Agree a matrix verb with the head noun across an embedded relative clause.',
+      relation: 'long_distance_relative_agreement',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The reports that the auditor submitted was incomplete.',
+        'The reports that the auditor submitted were incomplete.',
+      ],
+      negative: [
+        'The report that the auditor submitted was incomplete.',
+        'The report that the auditor submitted was incomplete.',
+      ],
+    },
+    {
+      id: 'AGR-EACH-SINGULAR-001',
+      category: 'AGR',
+      description: 'Use a third-person singular verb with an "each/every" noun phrase.',
+      relation: 'distributive_each_agreement',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'Each team member need to document the changes.',
+        'Each team member needs to document the changes.',
+      ],
+      negative: [
+        'Each team member needs to document the changes.',
+        'Each team member needs to document the changes.',
+      ],
+    },
+    {
+      id: 'ART-MISSING-INDEFINITE-001',
+      category: 'ART',
+      description: 'Insert a/an before a singular count noun phrase after a copula.',
+      relation: 'missing_indefinite_article',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'He is honest man respected by his colleagues.',
+        'He is an honest man respected by his colleagues.',
+      ],
+      negative: [
+        'He is an honest man respected by his colleagues.',
+        'He is an honest man respected by his colleagues.',
+      ],
+    },
+    {
+      id: 'ART-MISSING-DEFINITE-001',
+      category: 'ART',
+      description: 'Use the definite article with a cardinal direction ("in east" -> "in the east").',
+      relation: 'missing_definite_article',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The sun rises in east every morning.',
+        'The sun rises in the east every morning.',
+      ],
+      negative: [
+        'The sun rises in the east every morning.',
+        'The sun rises in the east every morning.',
+      ],
+    },
+    {
+      id: 'WORD-NOUN-FORM-001',
+      category: 'WORD',
+      description: 'Use a noun form after a determiner ("a unanimous decide" -> "a unanimous decision").',
+      relation: 'noun_word_form',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The committee made a unanimous decide to postpone the launch.',
+        'The committee made a unanimous decision to postpone the launch.',
+      ],
+      negative: [
+        'The committee made a unanimous decision to postpone the launch.',
+        'The committee made a unanimous decision to postpone the launch.',
+      ],
+    },
+    {
+      id: 'WORD-ADJ-FORM-001',
+      category: 'WORD',
+      description: 'Use an adjective form in a coordinated predicate ("clear and logic" -> "clear and logical").',
+      relation: 'adjective_word_form',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'Her explanation was very clear and logic.',
+        'Her explanation was very clear and logical.',
+      ],
+      negative: [
+        'Her explanation was very clear and logical.',
+        'Her explanation was very clear and logical.',
+      ],
+    },
+    {
+      id: 'PRON-REFLEXIVE-AGR-001',
+      category: 'PRON',
+      description: 'Agree a reflexive pronoun with a plural subject ("employees ... himself" -> "themselves").',
+      relation: 'reflexive_agreement',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The new employees introduced himself to the team.',
+        'The new employees introduced themselves to the team.',
+      ],
+      negative: [
+        'The new employee introduced himself to the team.',
+        'The new employee introduced himself to the team.',
+      ],
+    },
+    {
+      id: 'PRON-WHOSE-REL-001',
+      category: 'PRON',
+      description: 'Use possessive "whose" before a noun in a relative clause ("which cover" -> "whose cover").',
+      relation: 'possessive_relative_determiner',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The book which cover is torn belongs to the library.',
+        'The book whose cover is torn belongs to the library.',
+      ],
+      negative: [
+        'The book which is torn belongs to the library.',
+        'The book which is torn belongs to the library.',
+      ],
+    },
+    {
+      id: 'SYN-RESUMPTIVE-001',
+      category: 'SYN',
+      description: 'Delete a resumptive object pronoun in a relative clause ("who I met him" -> "who I met").',
+      relation: 'resumptive_pronoun_deletion',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The man who I met him yesterday is my uncle.',
+        'The man who I met yesterday is my uncle.',
+      ],
+      negative: [
+        'The man who I met yesterday is my uncle.',
+        'The man who I met yesterday is my uncle.',
+      ],
+    },
+    {
+      id: 'PUN-SENTENCE-FINAL-001',
+      category: 'PUN',
+      description: 'Add a missing sentence-final period at the end of the text.',
+      relation: 'sentence_final_period',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'Although it was raining, we decided to go for a walk',
+        'Although it was raining, we decided to go for a walk.',
+      ],
+      negative: [
+        'Although it was raining, we decided to go for a walk.',
+        'Although it was raining, we decided to go for a walk.',
+      ],
+    },
+    {
+      id: 'PUN-LIST-COMMA-001',
+      category: 'PUN',
+      description: 'Insert a missing comma between determiner-led list items.',
+      relation: 'list_item_separator',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The company hired three new staff: a designer a developer, and a project manager.',
+        'The company hired three new staff: a designer, a developer, and a project manager.',
+      ],
+      negative: [
+        'The company hired three new staff: a designer, a developer, and a project manager.',
+        'The company hired three new staff: a designer, a developer, and a project manager.',
+      ],
+    },
   ];
 
   return specs.map((spec) => ({
@@ -1111,8 +1425,14 @@ function buildPhaseOneRules(): Rule[] {
     requires: spec.requires ?? ['pos_tagger', 'morphology'],
     guards: ['ignore_protected_spans'],
     examples: {
-      positive: [{ input: spec.positive[0], expected: spec.positive[1] }],
-      negative: [{ input: spec.negative[0], expected: spec.negative[1] }],
+      positive: Array.from({ length: Math.floor(spec.positive.length / 2) }, (_, index) => ({
+        input: spec.positive[index * 2],
+        expected: spec.positive[index * 2 + 1],
+      })),
+      negative: Array.from({ length: Math.floor(spec.negative.length / 2) }, (_, index) => ({
+        input: spec.negative[index * 2],
+        expected: spec.negative[index * 2 + 1],
+      })),
     },
     provenance: 'Broad-coverage analyser family (src/engine/broadCoverage.ts).',
   }));
