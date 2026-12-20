@@ -1358,6 +1358,30 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       ) {
         continue;
       }
+      // A quantified measure phrase also takes a singular verb without a
+      // following "a/an": "Two hours is enough", "One and a half hours is
+      // enough". Keep the singular verb when the subject phrase contains a
+      // cardinal or "half".
+      if (
+        ['is', 'was'].includes(term.normal) &&
+        MEASURE_AMOUNT_NOUNS.has(subject.head.normal)
+      ) {
+        const headIndex = sentence.terms.indexOf(subject.head);
+        const measurePrefix = sentence.terms
+          .slice(Math.max(0, headIndex - 4), headIndex)
+          .map((t) => t.normal);
+        const quantified = measurePrefix.some(
+          (word) =>
+            /^\d+$/.test(word) ||
+            [
+              'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
+              'nine', 'ten', 'eleven', 'twelve', 'twenty', 'thirty', 'forty',
+              'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred',
+              'thousand', 'million', 'half', 'couple', 'few', 'several',
+            ].includes(word)
+        );
+        if (quantified) continue;
+      }
       // Parenthetical citations ("(see Figure 2)") contain imperatives, not
       // finite agreement verbs. Do not read the matrix subject into them.
       {

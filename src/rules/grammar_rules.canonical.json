@@ -12595,6 +12595,3156 @@
       }
     },
     {
+      "id": "ART-MASS-NEWS-001",
+      "category": "ART",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use uncountable \"news\" without an indefinite article.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "art-mass-news-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I have a good news.",
+            "expected": "I have good news."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I have good news.",
+            "expected": "I have good news."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-FEW-LITTLE-COUNT-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"a few\" with a plural count noun, not \"a little\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-few-little-count-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "A little books are here.",
+            "expected": "A few books are here."
+          }
+        ],
+        "negative": [
+          {
+            "input": "A little water is here.",
+            "expected": "A little water is here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-FEWER-LESS-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"less\" with an uncountable noun, not \"fewer\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-fewer-less-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Fewer money is available.",
+            "expected": "Less money is available."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Fewer books are available.",
+            "expected": "Fewer books are available."
+          }
+        ]
+      }
+    },
+    {
+      "id": "NUM-IRREGULAR-PLURAL-002",
+      "category": "NUM",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the irregular plural form of Greek and Latin nouns.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "num-irregular-plural-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The criterias are clear.",
+            "expected": "The criteria are clear."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The criteria are clear.",
+            "expected": "The criteria are clear."
+          }
+        ]
+      }
+    },
+    {
+      "id": "NUM-SCALE-SINGULAR-001",
+      "category": "NUM",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the singular scale word after a numeral.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "num-scale-singular-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Two hundreds people came.",
+            "expected": "Two hundred people came."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Two hundred people came.",
+            "expected": "Two hundred people came."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-DEPEND-ON-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"depend on\", not \"depend in\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-depend-on-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We depend in him.",
+            "expected": "We depend on him."
+          }
+        ],
+        "negative": [
+          {
+            "input": "We depend on him.",
+            "expected": "We depend on him."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-FOND-OF-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"fond of\", not \"fond with/in\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-fond-of-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is fond with music.",
+            "expected": "She is fond of music."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is fond of music.",
+            "expected": "She is fond of music."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-KEEN-ON-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"keen on\", not \"keen in\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-keen-on-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is keen in sports.",
+            "expected": "He is keen on sports."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is keen on sports.",
+            "expected": "He is keen on sports."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-PROUD-OF-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"proud of\", not \"proud for/on/with\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-proud-of-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is proud for her work.",
+            "expected": "She is proud of her work."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is proud of her work.",
+            "expected": "She is proud of her work."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-ASHAMED-OF-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"ashamed of\", not \"ashamed for/with/on\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-ashamed-of-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is ashamed for his behavior.",
+            "expected": "He is ashamed of his behavior."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is ashamed of his behavior.",
+            "expected": "He is ashamed of his behavior."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-JEALOUS-OF-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"jealous of\", not \"jealous from/on/with\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-jealous-of-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is jealous from him.",
+            "expected": "She is jealous of him."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is jealous of him.",
+            "expected": "She is jealous of him."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-ANGRY-WITH-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"angry with/at\", not \"angry on\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-angry-with-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is angry on me.",
+            "expected": "He is angry with me."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is angry with me.",
+            "expected": "He is angry with me."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-WORRIED-ABOUT-002",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"worried about\", not \"worried of\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-worried-about-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is worried of the exam.",
+            "expected": "She is worried about the exam."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is worried about the exam.",
+            "expected": "She is worried about the exam."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-LISTEN-TO-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"listen to\" before the thing heard.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "val-listen-to-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She listens music.",
+            "expected": "She listens to music."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She listens to music.",
+            "expected": "She listens to music."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-WAIT-FOR-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"wait for\" before a person or thing awaited.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "val-wait-for-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I will wait you.",
+            "expected": "I will wait for you."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I will wait for you.",
+            "expected": "I will wait for you."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-REPLY-TO-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"reply to\" before the person answered.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "val-reply-to-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Please reply me.",
+            "expected": "Please reply to me."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Please reply to me.",
+            "expected": "Please reply to me."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-REACH-TRANSITIVE-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use transitive \"reach\" with a destination.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "val-reach-transitive-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We reached to the station.",
+            "expected": "We reached the station."
+          }
+        ],
+        "negative": [
+          {
+            "input": "We reached the station.",
+            "expected": "We reached the station."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-TIME-YEAR-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"in\" with a calendar year.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-time-year-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I was born on 1990.",
+            "expected": "I was born in 1990."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I was born in 1990.",
+            "expected": "I was born in 1990."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-TIME-MONTH-DAY-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"on\" with a specific month and day.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-time-month-day-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We met in January 5.",
+            "expected": "We met on January 5."
+          }
+        ],
+        "negative": [
+          {
+            "input": "We met on January 5.",
+            "expected": "We met on January 5."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUN-SEMICOLON-CONJUNCTION-001",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a comma before a coordinating conjunction, not a semicolon.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pun-semicolon-conjunction-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I like tea; but I prefer coffee.",
+            "expected": "I like tea, but I prefer coffee."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I like tea, but I prefer coffee.",
+            "expected": "I like tea, but I prefer coffee."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-SUCCESS-ADJ-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the adjective \"successful\" before a person or enterprise noun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-success-adj-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is a success businessman.",
+            "expected": "He is a successful businessman."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is a successful businessman.",
+            "expected": "He is a successful businessman."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-BEAUTY-ADJ-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the adjective \"beautiful\" after an intensifier.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-beauty-adj-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is very beauty.",
+            "expected": "She is very beautiful."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is very beautiful.",
+            "expected": "She is very beautiful."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-NOUN-FORM-EXT-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the noun form before \"of\" after a determiner.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-noun-form-ext-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The difficult of the task is high.",
+            "expected": "The difficulty of the task is high."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The difficulty of the task is high.",
+            "expected": "The difficulty of the task is high."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-NOUN-FORM-EXT-002",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the noun \"responsibility\" after a possessive determiner.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-noun-form-ext-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "His responsible is clear.",
+            "expected": "His responsibility is clear."
+          }
+        ],
+        "negative": [
+          {
+            "input": "His responsibility is clear.",
+            "expected": "His responsibility is clear."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-PARTICIPLE-ADJ-EXT-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the present participial adjective for an inanimate subject.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-participle-adj-ext-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The film is bored.",
+            "expected": "The film is boring."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The film is boring.",
+            "expected": "The film is boring."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-PARTICIPLE-ADJ-EXT-002",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the past participial adjective for an experiencer.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-participle-adj-ext-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I am interesting in art.",
+            "expected": "I am interested in art."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I am interested in art.",
+            "expected": "I am interested in art."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ECONOMIC-NOUN-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the noun \"economy\" after \"the\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-economic-noun-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The economic is growing.",
+            "expected": "The economy is growing."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The economy is growing.",
+            "expected": "The economy is growing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-COMPOUND-ADJ-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the attributive adjective form in these compounds.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-compound-adj-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The science method is sound.",
+            "expected": "The scientific method is sound."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The scientific method is sound.",
+            "expected": "The scientific method is sound."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-POSS-APOSTROPHE-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Do not add apostrophe-s to a possessive pronoun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pron-poss-apostrophe-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The book is mine's.",
+            "expected": "The book is mine."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The book is mine.",
+            "expected": "The book is mine."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-POSSESSIVE-ITS-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use possessive \"its\", not the contraction \"it's\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "bc-possessive-its-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The dog wagged it's tail.",
+            "expected": "The dog wagged its tail."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The dog wagged its tail.",
+            "expected": "The dog wagged its tail."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-REFLEXIVE-OURSELF-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the first-person plural reflexive \"ourselves\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pron-reflexive-ourself-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We blamed ourself.",
+            "expected": "We blamed ourselves."
+          }
+        ],
+        "negative": [
+          {
+            "input": "We blamed ourselves.",
+            "expected": "We blamed ourselves."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ORDER-FREQ-BE-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Place a frequency adverb after the copula.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-order-freq-be-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He always is late.",
+            "expected": "He is always late."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is always late.",
+            "expected": "He is always late."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ORDER-VERY-WELL-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"very good\" before a language noun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-order-very-well-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He speaks very well English.",
+            "expected": "He speaks very good English."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He speaks very good English.",
+            "expected": "He speaks very good English."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ORDER-VERY-MUCH-OBJ-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Place \"very much\" after the object.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-order-very-much-obj-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I like very much this book.",
+            "expected": "I like this book very much."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I like this book very much.",
+            "expected": "I like this book very much."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ORDER-ENOUGH-002",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Place \"enough\" after a predicative adjective.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-order-enough-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is enough old.",
+            "expected": "He is old enough."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is old enough.",
+            "expected": "He is old enough."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ORDER-TOO-ENOUGH-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Do not use \"too\" and \"enough\" together in this frame.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-order-too-enough-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is too old enough.",
+            "expected": "He is too old."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is too old.",
+            "expected": "He is too old."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ORDER-NOT-ENOUGH-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Place the adjective before \"enough\" after \"not\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-order-not-enough-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is not enough tall.",
+            "expected": "He is not tall enough."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is not tall enough.",
+            "expected": "He is not tall enough."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-AS-AS-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the equative frame \"as ... as\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-as-as-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is as tall than him.",
+            "expected": "She is as tall as him."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is as tall as him.",
+            "expected": "She is as tall as him."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-PREFER-TO-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"prefer X to Y\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-prefer-to-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I prefer coffee than tea.",
+            "expected": "I prefer coffee to tea."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I prefer coffee to tea.",
+            "expected": "I prefer coffee to tea."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-SAME-AS-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the fixed frame \"the same as\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-same-as-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "This is the same like that.",
+            "expected": "This is the same as that."
+          }
+        ],
+        "negative": [
+          {
+            "input": "This is the same as that.",
+            "expected": "This is the same as that."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-THE-MORE-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Pair \"the more ... the more ...\" in a comparative correlative.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-the-more-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The more you study, more you learn.",
+            "expected": "The more you study, the more you learn."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The more you study, the more you learn.",
+            "expected": "The more you study, the more you learn."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-SO-THAT-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"so + adjective + that\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-so-that-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is such tall that he can reach.",
+            "expected": "He is so tall that he can reach."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is so tall that he can reach.",
+            "expected": "He is so tall that he can reach."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-SO-ADJ-THAT-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"so + adjective + that\" for a result clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-so-adj-that-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It was too difficult that we could not solve it.",
+            "expected": "It was so difficult that we could not solve it."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It was so difficult that we could not solve it.",
+            "expected": "It was so difficult that we could not solve it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-HOW-WHAT-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"What a ...!\" for an exclamation with an adjective and noun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-how-what-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "How beautiful day!",
+            "expected": "What a beautiful day!"
+          }
+        ],
+        "negative": [
+          {
+            "input": "What a beautiful day!",
+            "expected": "What a beautiful day!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-PARALLEL-GERUND-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Keep a gerund list parallel.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "syn-parallel-gerund-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She likes reading, writing, and to paint.",
+            "expected": "She likes reading, writing, and painting."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She likes reading, writing, and painting.",
+            "expected": "She likes reading, writing, and painting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-OR-NEAREST-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Agree with the nearer subject after \"either ... or\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-or-nearest-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Either the students or the teacher are responsible.",
+            "expected": "Either the students or the teacher is responsible."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Either the students or the teacher is responsible.",
+            "expected": "Either the students or the teacher is responsible."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-MEASURE-AND-HALF-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Treat a measured amount as singular.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-measure-and-half-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "One and a half hours are enough.",
+            "expected": "One and a half hours is enough."
+          }
+        ],
+        "negative": [
+          {
+            "input": "One and a half hours is enough.",
+            "expected": "One and a half hours is enough."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SPELL-TYPO-EXT-001",
+      "category": "SPELL",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Correct these frequent misspellings.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "spell-typo-ext-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Wich one do you want?",
+            "expected": "Which one do you want?"
+          }
+        ],
+        "negative": [
+          {
+            "input": "Which one do you want?",
+            "expected": "Which one do you want?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-THAN-THEN-002",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"then\" for time or result, not \"than\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-than-then-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It is than obvious.",
+            "expected": "It is then obvious."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It is then obvious.",
+            "expected": "It is then obvious."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-ADVICE-ADVISE-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the verb \"advise\", not the noun \"advice\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-advice-advise-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Please advice me.",
+            "expected": "Please advise me."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Please advise me.",
+            "expected": "Please advise me."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-QUITE-QUIET-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the adjective \"quiet\", not the intensifier \"quite\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-quite-quiet-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Please be quite.",
+            "expected": "Please be quiet."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Please be quiet.",
+            "expected": "Please be quiet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-WEATHER-WHETHER-002",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the noun \"weather\", not \"whether\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-weather-whether-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The whether is nice.",
+            "expected": "The weather is nice."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The weather is nice.",
+            "expected": "The weather is nice."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-YOUR-YOURE-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"You're welcome\" for the reply.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-your-youre-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Your welcome.",
+            "expected": "You're welcome."
+          }
+        ],
+        "negative": [
+          {
+            "input": "You're welcome.",
+            "expected": "You're welcome."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-YOUR-YOURE-002",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use possessive \"your\" before a noun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-your-youre-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "You're book is new.",
+            "expected": "Your book is new."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Your book is new.",
+            "expected": "Your book is new."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-PAST-PASSED-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the verb \"passed\", not \"past\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-past-passed-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I past the exam.",
+            "expected": "I passed the exam."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I passed the exam.",
+            "expected": "I passed the exam."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-PEACE-PIECE-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"piece of\", not \"peace of\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-peace-piece-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I want a peace of cake.",
+            "expected": "I want a piece of cake."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I want a piece of cake.",
+            "expected": "I want a piece of cake."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-PLAIN-PLANE-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"plane ticket\", not \"plain ticket\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-plain-plane-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I have a plain ticket.",
+            "expected": "I have a plane ticket."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I have a plane ticket.",
+            "expected": "I have a plane ticket."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-BREAK-BRAKE-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"brake\" for the stopping device.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-break-brake-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The break is broken.",
+            "expected": "The brake is broken."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The brake is broken.",
+            "expected": "The brake is broken."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-BREATHE-BREATH-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the noun \"breath\" in \"a deep breath\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-breathe-breath-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Take a deep breathe.",
+            "expected": "Take a deep breath."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Take a deep breath.",
+            "expected": "Take a deep breath."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-BREATHE-BREATH-002",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the verb \"breathe\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "word-breathe-breath-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Please breath.",
+            "expected": "Please breathe."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Please breathe.",
+            "expected": "Please breathe."
+          }
+        ]
+      }
+    },
+    {
+      "id": "NUM-COUNT-POSSESSIVE-001",
+      "category": "NUM",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Do not use apostrophe-s on a count noun after a cardinal.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "num-count-possessive-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I have two brother's.",
+            "expected": "I have two brothers."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I have two brothers.",
+            "expected": "I have two brothers."
+          }
+        ]
+      }
+    },
+    {
+      "id": "NUM-COUNT-POSSESSIVE-002",
+      "category": "NUM",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Do not use apostrophe-s on a plural subject.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "num-count-possessive-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The student's are here.",
+            "expected": "The students are here."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The students are here.",
+            "expected": "The students are here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "BC-MISSING-APOSTROPHE-002",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Mark a plural possessor with a trailing apostrophe.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "bc-missing-apostrophe-002"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The students books are new.",
+            "expected": "The students' books are new."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The students' books are new.",
+            "expected": "The students' books are new."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-PRON-SUBJECT-COORD-004",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use subject pronouns in a coordinated subject.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-pron-subject-coord-004"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Me and him went.",
+            "expected": "He and I went."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He and I went.",
+            "expected": "He and I went."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-PRON-SUBJECT-COORD-005",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Keep every conjunct in a coordinated subject in subject case.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-pron-subject-coord-005"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Both she and him went.",
+            "expected": "Both she and he went."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Both she and he went.",
+            "expected": "Both she and he went."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-ABLE-TO-GERUND-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a base verb after \"able to\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-able-to-gerund-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I am able to swimming.",
+            "expected": "I am able to swim."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I am able to swim.",
+            "expected": "I am able to swim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "COND-IF-WOULD-BASE-001",
+      "category": "COND",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the past simple, not \"would + base\", in a hypothetical if-clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "cond-if-would-base-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "If I would know, I would tell you.",
+            "expected": "If I knew, I would tell you."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If I knew, I would tell you.",
+            "expected": "If I knew, I would tell you."
+          }
+        ]
+      }
+    },
+    {
+      "id": "COND-UNLESS-DOUBLE-NEG-001",
+      "category": "COND",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Do not add another negative after \"unless\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "cond-unless-double-neg-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Unless you don't study, you will fail.",
+            "expected": "Unless you study, you will fail."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Unless you study, you will fail.",
+            "expected": "Unless you study, you will fail."
+          }
+        ]
+      }
+    },
+    {
+      "id": "COND-MIXED-PAST-001",
+      "category": "COND",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"had + past participle\" in a past counterfactual protasis.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "cond-mixed-past-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "If he studied, he would have passed.",
+            "expected": "If he had studied, he would have passed."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If he had studied, he would have passed.",
+            "expected": "If he had studied, he would have passed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PAST-PERFECT-WHEN-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the past perfect for an earlier event in a past-time when-clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-past-perfect-when-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "When I arrived, he has left.",
+            "expected": "When I arrived, he had left."
+          }
+        ],
+        "negative": [
+          {
+            "input": "When I arrived, he had left.",
+            "expected": "When I arrived, he had left."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-FUTURE-PERFECT-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the future perfect for an action completed by a future deadline.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-future-perfect-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "By next year, I will finished.",
+            "expected": "By next year, I will have finished."
+          }
+        ],
+        "negative": [
+          {
+            "input": "By next year, I will have finished.",
+            "expected": "By next year, I will have finished."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-STATIVE-PROGRESSIVE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the simple present with stative verbs.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-stative-progressive-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I am knowing the answer.",
+            "expected": "I know the answer."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I know the answer.",
+            "expected": "I know the answer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PRESENT-PERFECT-KNOW-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the past participle with perfect \"have\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-present-perfect-know-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I have been knowing him for years.",
+            "expected": "I have known him for years."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I have known him for years.",
+            "expected": "I have known him for years."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PAST-SIMPLE-DEFINITE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the simple past with a definite past time.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-past-simple-definite-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He has been to Paris last year.",
+            "expected": "He went to Paris last year."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He went to Paris last year.",
+            "expected": "He went to Paris last year."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUN-INTRO-ADVERB-COMMA-001",
+      "category": "PUN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Follow an introductory conjunctive adverb with a comma.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pun-intro-adverb-comma-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "However I disagree.",
+            "expected": "However, I disagree."
+          }
+        ],
+        "negative": [
+          {
+            "input": "However, I disagree.",
+            "expected": "However, I disagree."
+          }
+        ]
+      }
+    },
+    {
       "id": "PRON-REFLEXIVE-THEIRSELVES-001",
       "category": "PRON",
       "tier": "tier2-syntax",

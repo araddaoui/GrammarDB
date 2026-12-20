@@ -22,7 +22,7 @@ import {
   SINGULAR_LOOKING_PLURALS,
   isMassNoun,
 } from './lexicon';
-import { baseToPastTense } from './danglingModifiers';
+import { baseToPastParticiple, baseToPastTense } from './danglingModifiers';
 import { isKnownWord } from './spellcheck';
 
 const IRREGULAR_SINGULAR_TO_PLURAL: Readonly<Record<string, string>> = Object.freeze({
@@ -177,7 +177,7 @@ const MASS_LIKE_NOUNS = new Set([
 
 const ENOUGH_ADJECTIVE_SUFFIX = /^[a-z]+(?:ed|ent|ant|ous|ful|ive|able|ible|al|ic|ing)$/;
 const ENOUGH_SHORT_ADJECTIVES = new Set([
-  'good', 'bad', 'big', 'small', 'old', 'young', 'new', 'strong', 'weak',
+  'good', 'bad', 'big', 'small', 'old', 'young', 'new', 'strong', 'weak', 'tall',
   'fast', 'slow', 'hard', 'easy', 'long', 'short', 'high', 'low', 'hot',
   'cold', 'warm', 'cool', 'rich', 'poor', 'safe', 'clear', 'loud', 'quiet',
   'quick', 'serious', 'careful', 'polite', 'rude', 'kind', 'nice', 'smart',
@@ -885,6 +885,949 @@ function addWordFormCandidates(
   }
 }
 
+/**
+ * High-frequency Wave 1 families. These are deliberately surface-local and
+ * guarded: each rule names one frame whose correction is deterministic, so the
+ * edit can be auto-applied without guessing the writer's meaning.
+ */
+function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
+  const simple: Array<{
+    id: string;
+    pattern: RegExp;
+    replace: (match: RegExpExecArray) => string | null;
+    category: string;
+    rationale: string;
+    confidence?: number;
+  }> = [
+    {
+      id: 'ART-MASS-NEWS-001',
+      pattern:
+        /\b(a|an)\s+(?:(good|bad|great|important|sad|wonderful|terrible|exciting|surprising|interesting|breaking|latest|further|new|old|recent)\s+)?news\b(?=\s*(?:[.,;:!?]|$|\b(?:is|are|was|were|has|have|had|seems|seemed|sounds|sounded|looks|looked|comes|came|from|about|for|to|in|on|that|which|when|because)\b))/gi,
+      replace: (m) => {
+        const rest = m[0].replace(/^(a|an)\s+/i, '');
+        return /^[A-Z]/.test(m[1]) ? rest.charAt(0).toUpperCase() + rest.slice(1) : rest;
+      },
+      category: 'ART',
+      rationale: '"News" is uncountable and takes no indefinite article.',
+    },
+    {
+      id: 'DET-FEW-LITTLE-COUNT-001',
+      pattern: /\b(a|an)\s+little\s+([a-z]+)\b/gi,
+      replace: (m) => {
+        const noun = m[2].toLowerCase();
+        if (!isPluralNoun(noun) || isMassNoun(noun) || MASS_LIKE_NOUNS.has(noun)) return null;
+        return `${m[1]} few ${m[2]}`;
+      },
+      category: 'AGR',
+      rationale: 'A plural count noun takes "a few", not "a little".',
+    },
+    {
+      id: 'DET-FEWER-LESS-001',
+      pattern: /\bfewer\s+([a-z]+)\b/gi,
+      replace: (m) => {
+        const noun = m[1].toLowerCase();
+        if (!isMassNoun(noun) && !MASS_LIKE_NOUNS.has(noun)) return null;
+        return `${matchCase(m[0].slice(0, 5), 'less')} ${m[1]}`;
+      },
+      category: 'AGR',
+      rationale: 'An uncountable noun takes "less", not "fewer".',
+    },
+    {
+      id: 'NUM-IRREGULAR-PLURAL-002',
+      pattern:
+        /\b(criterias|phenomenons|bacterias|analysises|crisises|thesises|hypothesises|datas|medias)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          criterias: 'criteria',
+          phenomenons: 'phenomena',
+          bacterias: 'bacteria',
+          analysises: 'analyses',
+          crisises: 'crises',
+          thesises: 'theses',
+          hypothesises: 'hypotheses',
+          datas: 'data',
+          medias: 'media',
+        };
+        const target = map[m[1].toLowerCase()];
+        return target ? matchCase(m[1], target) : null;
+      },
+      category: 'NUM',
+      rationale: 'The plural of this Greek/Latin noun is irregular: "criteria", "bacteria", "analyses".',
+    },
+    {
+      id: 'NUM-SCALE-SINGULAR-001',
+      pattern:
+        /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|\d+)\s+(hundreds|thousands|millions|billions|dozens|scores)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          hundreds: 'hundred',
+          thousands: 'thousand',
+          millions: 'million',
+          billions: 'billion',
+          dozens: 'dozen',
+          scores: 'score',
+        };
+        const singular = map[m[2].toLowerCase()];
+        return singular ? `${m[1]} ${singular}` : null;
+      },
+      category: 'NUM',
+      rationale: 'A numeral takes the singular scale word: "two hundred people", "two dozen eggs".',
+    },
+    {
+      id: 'PREP-DEPEND-ON-001',
+      pattern: /\b(depend|depends|depended|depending)\s+in\b/gi,
+      replace: (m) => `${m[1]} on`,
+      category: 'PREP',
+      rationale: '"Depend" selects the preposition "on".',
+    },
+    {
+      id: 'PREP-FOND-OF-001',
+      pattern: /\b(fond)\s+(with|in)\b/gi,
+      replace: (m) => `${m[1]} of`,
+      category: 'PREP',
+      rationale: '"Fond" selects the preposition "of".',
+    },
+    {
+      id: 'PREP-KEEN-ON-001',
+      pattern: /\b(keen)\s+in\b/gi,
+      replace: (m) => `${m[1]} on`,
+      category: 'PREP',
+      rationale: '"Keen" selects the preposition "on" before an activity or subject.',
+    },
+    {
+      id: 'PREP-PROUD-OF-001',
+      pattern: /\b(proud)\s+(for|on|with)\b/gi,
+      replace: (m) => `${m[1]} of`,
+      category: 'PREP',
+      rationale: '"Proud" selects the preposition "of".',
+    },
+    {
+      id: 'PREP-ASHAMED-OF-001',
+      pattern: /\b(ashamed)\s+(for|with|on)\b/gi,
+      replace: (m) => `${m[1]} of`,
+      category: 'PREP',
+      rationale: '"Ashamed" selects the preposition "of".',
+    },
+    {
+      id: 'PREP-JEALOUS-OF-001',
+      pattern: /\b(jealous)\s+(from|on|with)\b/gi,
+      replace: (m) => `${m[1]} of`,
+      category: 'PREP',
+      rationale: '"Jealous" selects the preposition "of".',
+    },
+    {
+      id: 'PREP-ANGRY-WITH-001',
+      pattern: /\b(angry)\s+on\b/gi,
+      replace: (m) => `${m[1]} with`,
+      category: 'PREP',
+      rationale: '"Angry" takes "with" (or "at"), not "on".',
+    },
+    {
+      id: 'PREP-WORRIED-ABOUT-002',
+      pattern: /\b(worried)\s+of\b/gi,
+      replace: (m) => `${m[1]} about`,
+      category: 'PREP',
+      rationale: '"Worried" selects the preposition "about".',
+    },
+    {
+      id: 'VAL-LISTEN-TO-001',
+      pattern:
+        /\b(listen|listens|listened|listening)\s+(music|songs?|the\s+(?:radio|teacher|speaker|lecture|podcast|audio|recording|news|story|stories|conversation|interview|presentation|speech|album|band|orchestra))\b/gi,
+      replace: (m) => `${m[1]} to ${m[2]}`,
+      category: 'PREP',
+      rationale: '"Listen" is intransitive and takes "to" before its object.',
+    },
+    {
+      id: 'VAL-WAIT-FOR-001',
+      pattern: /\b(wait|waits|waited|waiting)\s+(me|him|her|us|them|you)\b/gi,
+      replace: (m) => `${m[1]} for ${m[2]}`,
+      category: 'PREP',
+      rationale: '"Wait" takes "for" before the person or thing awaited.',
+    },
+    {
+      id: 'VAL-REPLY-TO-001',
+      pattern: /\b(reply|replies|replied|replying)\s+(me|him|her|us|them|you)\b/gi,
+      replace: (m) => `${m[1]} to ${m[2]}`,
+      category: 'PREP',
+      rationale: '"Reply" takes "to" before its indirect object.',
+    },
+    {
+      id: 'VAL-REACH-TRANSITIVE-001',
+      pattern:
+        /\b(reach|reaches|reached|reaching)\s+to\s+(the|a|an|my|your|his|her|our|their|this|that|these|those)\s+(station|airport|office|school|university|college|city|town|village|destination|venue|building|hospital|hotel|store|shop|market|park|museum|library|bank|factory|plant|campus|classroom|room|home)\b/gi,
+      replace: (m) => `${m[1]} ${m[2]} ${m[3]}`,
+      category: 'PREP',
+      rationale: '"Reach" is transitive with a destination: "reached the station".',
+    },
+    {
+      id: 'PREP-TIME-YEAR-001',
+      pattern: /\b(on)\s+((?:1[0-9]|20)\d{2})\b/g,
+      replace: (m) => `${m[1]} ${m[2]}`.replace(/^on/i, (word) => matchCase(word, 'in')),
+      category: 'PREP',
+      rationale: 'A calendar year takes "in", not "on".',
+    },
+    {
+      id: 'PREP-TIME-MONTH-DAY-001',
+      pattern:
+        /\b(in)\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})\b/gi,
+      replace: (m) => `${matchCase(m[1], 'on')} ${m[2]} ${m[3]}`,
+      category: 'PREP',
+      rationale: 'A specific calendar date takes "on": "on January 5".',
+    },
+    {
+      id: 'PUN-SEMICOLON-CONJUNCTION-001',
+      pattern: /;\s*(but|and|or|so|yet|nor)\b/gi,
+      replace: (m) => `, ${m[1]}`,
+      category: 'PUN',
+      rationale: 'A coordinating conjunction joins clauses with a comma, not a semicolon.',
+    },
+    {
+      id: 'WORD-SUCCESS-ADJ-001',
+      pattern:
+        /\b(success)\s+(businessman|businesswoman|entrepreneur|manager|leader|student|writer|artist|athlete|business)\b/gi,
+      replace: (m) => `${matchCase(m[1], 'successful')} ${m[2]}`,
+      category: 'WORD',
+      rationale: 'Before a person or enterprise noun, the adjective is "successful".',
+    },
+    {
+      id: 'WORD-BEAUTY-ADJ-001',
+      pattern: /\b(very|so|really|extremely|quite)\s+beauty\b/gi,
+      replace: (m) => `${m[1]} beautiful`,
+      category: 'WORD',
+      rationale: 'An adjective modifier takes "beautiful", not the noun "beauty".',
+    },
+    {
+      id: 'WORD-NOUN-FORM-EXT-001',
+      pattern: /\b(the)\s+(difficult|important|strong)\s+of\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          difficult: 'difficulty',
+          important: 'importance',
+          strong: 'strength',
+        };
+        return `${m[1]} ${map[m[2].toLowerCase()]} of`;
+      },
+      category: 'WORD',
+      rationale: 'A determiner before "of" takes the noun form: "the difficulty of".',
+    },
+    {
+      id: 'WORD-NOUN-FORM-EXT-002',
+      pattern:
+        /\b(my|your|his|her|its|our|their)\s+responsible\b(?=\s*(?:is|was|seems|seemed|becomes|became|remains|remained)\b)/gi,
+      replace: (m) => `${m[1]} responsibility`,
+      category: 'WORD',
+      rationale: 'A possessive determiner takes the noun "responsibility", not the adjective "responsible".',
+    },
+    {
+      id: 'WORD-PARTICIPLE-ADJ-EXT-001',
+      pattern:
+        /\b(the|this|that|a|an)\s+(film|movie|book|story|lesson|lecture|class|game|match|show|play|concert|party|trip|journey|experience|news|result|situation|idea|plan|project|task|job|work|day|week|year)\s+(is|was|seems|seemed|looks|looked|sounds|sounded)\s+(bored|interested|excited|confused|satisfied|surprised|amazed|annoyed|tired|worried|frightened|disappointed|pleased)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          bored: 'boring',
+          interested: 'interesting',
+          excited: 'exciting',
+          confused: 'confusing',
+          satisfied: 'satisfying',
+          surprised: 'surprising',
+          amazed: 'amazing',
+          annoyed: 'annoying',
+          tired: 'tiring',
+          worried: 'worrying',
+          frightened: 'frightening',
+          disappointed: 'disappointing',
+          pleased: 'pleasing',
+        };
+        return `${m[1]} ${m[2]} ${m[3]} ${map[m[4].toLowerCase()]}`;
+      },
+      category: 'WORD',
+      rationale: 'An inanimate subject takes the present participial adjective: "the film is boring".',
+    },
+    {
+      id: 'WORD-PARTICIPLE-ADJ-EXT-002',
+      pattern:
+        /\b(i|you|we|they|he|she)\s+(am|is|are|was|were)\s+(interesting|exciting|confusing|satisfying|surprising|amazing|annoying|tiring|worrying|frightening|disappointing|pleasing)\s+(in|by|with|about|at|to)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          interesting: 'interested',
+          exciting: 'excited',
+          confusing: 'confused',
+          satisfying: 'satisfied',
+          surprising: 'surprised',
+          amazing: 'amazed',
+          annoying: 'annoyed',
+          tiring: 'tired',
+          worrying: 'worried',
+          frightening: 'frightened',
+          disappointing: 'disappointed',
+          pleasing: 'pleased',
+        };
+        return `${m[1]} ${m[2]} ${map[m[3].toLowerCase()]} ${m[4]}`;
+      },
+      category: 'WORD',
+      rationale: 'A person experiencing a state takes the past participial adjective: "interested in".',
+    },
+    {
+      id: 'WORD-ECONOMIC-NOUN-001',
+      pattern: /\bthe\s+economic\s+(is|was|has|grows|grew)\b/gi,
+      replace: (m) => `${matchCase(m[0].slice(0, 3), 'the')} economy ${m[1]}`,
+      category: 'WORD',
+      rationale: 'The noun is "economy"; "economic" is the adjective.',
+    },
+    {
+      id: 'WORD-COMPOUND-ADJ-001',
+      pattern: /\b(science|medicine|logic|politics|economy)\s+(method|student|conclusion|situation|growth)\b/gi,
+      replace: (m) => {
+        const map: Record<string, [string, string]> = {
+          'science method': ['scientific', 'method'],
+          'medicine student': ['medical', 'student'],
+          'logic conclusion': ['logical', 'conclusion'],
+          'politics situation': ['political', 'situation'],
+          'economy growth': ['economic', 'growth'],
+        };
+        const pair = map[`${m[1].toLowerCase()} ${m[2].toLowerCase()}`];
+        if (!pair) return null;
+        return `${matchCase(m[1], pair[0])} ${pair[1]}`;
+      },
+      category: 'WORD',
+      rationale: 'The attributive form of this noun is an adjective: "scientific method".',
+    },
+    {
+      id: 'PRON-POSS-APOSTROPHE-001',
+      pattern: /\b(mine|her|your|our|their|his)'s\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          mine: 'mine',
+          her: 'hers',
+          your: 'yours',
+          our: 'ours',
+          their: 'theirs',
+          his: 'his',
+        };
+        const target = map[m[1].toLowerCase()];
+        return target ? matchCase(m[1], target) : null;
+      },
+      category: 'PRON',
+      rationale: 'A possessive pronoun does not take an apostrophe-s.',
+    },
+    {
+      id: 'BC-POSSESSIVE-ITS-001',
+      pattern:
+        /\b(it's)\s+(tail|head|body|name|color|colour|size|shape|purpose|role|function|value|price|cost|owner|author|title|content|result|effect|impact|structure|design|surface|edge|door|wheels|engine|battery|screen|key|handle|lid|cover|pages|legs|arms|eyes|ears|nose|mouth|fur|wings|roots|leaves|branches)\b/gi,
+      replace: (m) => `${matchCase(m[1], 'its')} ${m[2]}`,
+      category: 'PRON',
+      rationale: 'The possessive determiner is "its"; "it\'s" means "it is".',
+    },
+    {
+      id: 'PRON-REFLEXIVE-OURSELF-001',
+      pattern: /\bourself\b/gi,
+      replace: (m) => matchCase(m[0], 'ourselves'),
+      category: 'PRON',
+      rationale: 'The first-person plural reflexive is "ourselves".',
+    },
+    {
+      id: 'WORD-ORDER-FREQ-BE-001',
+      pattern:
+        /\b(i|you|he|she|it|we|they)\s+(always|usually|often|sometimes|never|rarely|seldom|frequently|generally|normally)\s+(am|is|are|was|were)\b/gi,
+      replace: (m) => `${m[1]} ${m[3]} ${m[2]}`,
+      category: 'ADV',
+      rationale: 'A frequency adverb follows the copula: "He is always late".',
+    },
+    {
+      id: 'WORD-ORDER-VERY-WELL-001',
+      pattern: /\b(speak|speaks|spoke|spoken|speaking)\s+very\s+well\s+([A-Z][a-z]+)\b/g,
+      replace: (m) => `${m[1]} very good ${m[2]}`,
+      category: 'ADV',
+      rationale: 'Before a language noun, use the adjective phrase "very good": "very good English".',
+    },
+    {
+      id: 'WORD-ORDER-VERY-MUCH-OBJ-001',
+      pattern:
+        /\b(like|likes|liked|love|loves|loved|enjoy|enjoys|enjoyed|prefer|prefers|preferred)\s+very\s+much\s+(this|that|these|those|the|my|your|his|her|our|their)\s+([a-z]+)\b/gi,
+      replace: (m) => `${m[1]} ${m[2]} ${m[3]} very much`,
+      category: 'ADV',
+      rationale: 'The object follows the verb; "very much" follows the object.',
+    },
+    {
+      id: 'WORD-ORDER-ENOUGH-002',
+      pattern: /\b(is|am|are|was|were|seems|seemed|looks|looked|becomes|became)\s+enough\s+([a-z]+)\b/gi,
+      replace: (m) => {
+        const adjective = m[2].toLowerCase();
+        if (!ENOUGH_ADJECTIVE_SUFFIX.test(adjective) && !ENOUGH_SHORT_ADJECTIVES.has(adjective)) {
+          return null;
+        }
+        return `${m[1]} ${m[2]} enough`;
+      },
+      category: 'ADV',
+      rationale: 'The adjective precedes "enough": "old enough".',
+    },
+    {
+      id: 'WORD-ORDER-TOO-ENOUGH-001',
+      pattern: /\btoo\s+([a-z]+)\s+enough\b/gi,
+      replace: (m) => `${matchCase(m[0].slice(0, 3), 'too')} ${m[1]}`,
+      category: 'ADV',
+      rationale: '"Too" and "enough" are not used together in this frame: "too old".',
+    },
+    {
+      id: 'WORD-ORDER-NOT-ENOUGH-001',
+      pattern: /\bnot\s+enough\s+([a-z]+)\b(?=\s*(?:[.,;:!?]|$|to\b|for\b))/gi,
+      replace: (m) => {
+        const adjective = m[1].toLowerCase();
+        if (!ENOUGH_ADJECTIVE_SUFFIX.test(adjective) && !ENOUGH_SHORT_ADJECTIVES.has(adjective)) {
+          return null;
+        }
+        return `${matchCase(m[0].slice(0, 3), 'not')} ${m[1]} enough`;
+      },
+      category: 'ADV',
+      rationale: 'The adjective precedes "enough": "not tall enough".',
+    },
+    {
+      id: 'DET-AS-AS-001',
+      pattern: /\bas\s+([a-z]+)\s+than\b/gi,
+      replace: (m) => `${matchCase(m[0].slice(0, 2), 'as')} ${m[1]} as`,
+      category: 'AGR',
+      rationale: 'The equative frame is "as ... as", not "as ... than".',
+    },
+    {
+      id: 'DET-PREFER-TO-001',
+      pattern: /\b(prefer|prefers|preferred|preferring)\s+([a-z]+)\s+than\s+([a-z]+)\b/gi,
+      replace: (m) => `${m[1]} ${m[2]} to ${m[3]}`,
+      category: 'PREP',
+      rationale: '"Prefer" selects "to", not "than".',
+    },
+    {
+      id: 'DET-SAME-AS-001',
+      pattern: /\b(same)\s+like\b/gi,
+      replace: (m) => `${m[1]} as`,
+      category: 'PREP',
+      rationale: 'The fixed frame is "the same as".',
+    },
+    {
+      id: 'DET-THE-MORE-001',
+      pattern: /\bthe\s+more\s+([^,.;!?]{1,50}),\s*more\b/gi,
+      replace: (m) =>
+        `${matchCase(m[0].slice(0, 3), 'the')} more ${m[1]}, the more`,
+      category: 'AGR',
+      rationale: 'A comparative correlative pairs "the more ... the more ...".',
+    },
+    {
+      id: 'DET-SO-THAT-001',
+      pattern: /\bsuch\s+([a-z]+)\s+that\b/gi,
+      replace: (m) => `${matchCase(m[0].slice(0, 4), 'so')} ${m[1]} that`,
+      category: 'AGR',
+      rationale: 'An adjective before "that" takes "so": "so tall that".',
+    },
+    {
+      id: 'DET-SO-ADJ-THAT-001',
+      pattern: /\btoo\s+([a-z]+)\s+that\b/gi,
+      replace: (m) => `${matchCase(m[0].slice(0, 3), 'so')} ${m[1]} that`,
+      category: 'AGR',
+      rationale: 'The result frame is "so ... that", not "too ... that".',
+    },
+    {
+      id: 'DET-HOW-WHAT-001',
+      pattern: /\bhow\s+([a-z]+)\s+(day|night|morning|evening|view|idea|story|person|place|thing|meal|trip|experience)\b!/gi,
+      replace: (m) => `What a ${m[1]} ${m[2]}!`,
+      category: 'AGR',
+      rationale: 'An exclamation with an adjective and noun takes "What a ...!".',
+    },
+    {
+      id: 'SYN-PARALLEL-GERUND-001',
+      pattern: /\b([a-z]+ing),\s*([a-z]+ing),\s*and\s+to\s+([a-z]+)\b/gi,
+      replace: (m) => `${m[1]}, ${m[2]}, and ${toGerund(m[3].toLowerCase())}`,
+      category: 'SYN',
+      rationale: 'List members share a grammatical form; the gerund list takes another gerund.',
+    },
+    {
+      id: 'AGR-OR-NEAREST-001',
+      pattern:
+        /\b(either|neither)\s+((?:the\s+)?[a-z]+s)\s+or\s+((?:the\s+)?[a-z]+)\s+(are|were|have|do)\b/gi,
+      replace: (m) => {
+        const firstNoun = m[2].replace(/^the\s+/i, '').toLowerCase();
+        const secondNoun = m[3].replace(/^the\s+/i, '').toLowerCase();
+        if (!isPluralNoun(firstNoun) || !isSingularCountCandidate(secondNoun)) return null;
+        const map: Record<string, string> = {
+          are: 'is',
+          were: 'was',
+          have: 'has',
+          do: 'does',
+        };
+        return `${m[1]} ${m[2]} or ${m[3]} ${map[m[4].toLowerCase()]}`;
+      },
+      category: 'AGR',
+      rationale: 'With "either ... or", the verb agrees with the nearer subject.',
+    },
+    {
+      id: 'AGR-MEASURE-AND-HALF-001',
+      pattern:
+        /\b(one|two|three|four|five|six|seven|eight|nine|ten)\s+and\s+a\s+half\s+(hours|days|weeks|months|years|miles|kilograms|pounds|dollars)\s+(are|were)\b/gi,
+      replace: (m) => `${m[1]} and a half ${m[2]} ${m[3].toLowerCase() === 'are' ? 'is' : 'was'}`,
+      category: 'AGR',
+      rationale: 'A measured amount is treated as a single quantity: "one and a half hours is".',
+    },
+    {
+      id: 'SPELL-TYPO-EXT-001',
+      pattern: /\b(Wich|becuase|embarassed|recomend|threshhold|Useing)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          wich: 'which',
+          becuase: 'because',
+          embarassed: 'embarrassed',
+          recomend: 'recommend',
+          threshhold: 'threshold',
+          useing: 'using',
+        };
+        const target = map[m[1].toLowerCase()];
+        return target ? matchCase(m[1], target) : null;
+      },
+      category: 'SPELL',
+      rationale: 'This frequent misspelling has one standard spelling.',
+    },
+    {
+      id: 'WORD-THAN-THEN-002',
+      pattern: /\b(is|was|were|are|seems|seemed|becomes|became|looks|looked)\s+than\b/gi,
+      replace: (m) => `${m[1]} then`,
+      category: 'WORD',
+      rationale: 'The time/result adverb is "then"; "than" marks a comparison.',
+    },
+    {
+      id: 'WORD-ADVICE-ADVISE-001',
+      pattern: /\b(please|kindly|I|we|they|you)\s+advice\s+(me|him|her|us|them|you)\b/gi,
+      replace: (m) => `${m[1]} advise ${m[2]}`,
+      category: 'WORD',
+      rationale: 'The verb is "advise"; "advice" is the noun.',
+    },
+    {
+      id: 'WORD-QUITE-QUIET-001',
+      pattern: /\b(be|is|are|was|were|stay|keep|seems|seemed|looks|looked)\s+quite(?=\s*(?:[.,;:!?]|$))/gi,
+      replace: (m) => `${m[1]} quiet`,
+      category: 'WORD',
+      rationale: 'The adjective is "quiet"; "quite" is an intensifier.',
+    },
+    {
+      id: 'WORD-WEATHER-WHETHER-002',
+      pattern: /\b(the|this|that|a|an|its|our|your|their|his|her)\s+whether\b/gi,
+      replace: (m) => `${m[1]} weather`,
+      category: 'WORD',
+      rationale: 'The noun is "weather"; "whether" introduces a clause.',
+    },
+    {
+      id: 'WORD-YOUR-YOURE-001',
+      pattern: /\bYour\s+welcome(?=\s*(?:[.,;:!?]|$))/g,
+      replace: () => "You're welcome",
+      category: 'WORD',
+      rationale: 'The greeting is "You\'re welcome" (you are welcome).',
+    },
+    {
+      id: 'WORD-YOUR-YOURE-002',
+      pattern:
+        /\bYou're\s+(book|books|car|cars|house|home|office|report|reports|paper|papers|computer|phone|key|bag|coat|opinion|idea|work|name|friend|teacher|student|class|team|project|plan|result|results)\b/gi,
+      replace: (m) => `${matchCase(m[0].slice(0, 5), 'your')} ${m[1]}`,
+      category: 'WORD',
+      rationale: 'Before a noun, the possessive determiner is "your", not "you\'re".',
+    },
+    {
+      id: 'WORD-PAST-PASSED-001',
+      pattern: /\b(I|you|he|she|we|they)\s+past\s+(the|a|an|my|your|his|her|our|their)\b/gi,
+      replace: (m) => `${m[1]} passed ${m[2]}`,
+      category: 'WORD',
+      rationale: 'The verb is "passed"; "past" is a preposition, noun or adjective.',
+    },
+    {
+      id: 'WORD-PEACE-PIECE-001',
+      pattern:
+        /\b(the|a|an)\s+peace\s+of\s+(cake|paper|advice|information|news|music|art|furniture|equipment|land|work|evidence|research)\b/gi,
+      replace: (m) => `${m[1]} piece of ${m[2]}`,
+      category: 'WORD',
+      rationale: 'A portion is "a piece of"; "peace" means calm.',
+    },
+    {
+      id: 'WORD-PLAIN-PLANE-001',
+      pattern: /\b(a|an|the|my|your|his|her|our|their)\s+plain\s+(ticket|tickets|flight|flights|trip|trips|journey|ride)\b/gi,
+      replace: (m) => `${m[1]} plane ${m[2]}`,
+      category: 'WORD',
+      rationale: 'An aircraft is a "plane"; "plain" means simple or clear.',
+    },
+    {
+      id: 'WORD-BREAK-BRAKE-001',
+      pattern: /\b(the|a|an|my|your|his|her|our|their)\s+break\s+(is|was|are|were|failed|works|worked)\b/gi,
+      replace: (m) => `${m[1]} brake ${m[2]}`,
+      category: 'WORD',
+      rationale: 'The stopping device is a "brake"; "break" means a pause or fracture.',
+    },
+    {
+      id: 'WORD-BREATHE-BREATH-001',
+      pattern: /\b(a|one)\s+deep\s+breathe\b/gi,
+      replace: (m) => `${m[1]} deep breath`,
+      category: 'WORD',
+      rationale: 'The noun is "breath"; the verb is "breathe".',
+    },
+    {
+      id: 'WORD-BREATHE-BREATH-002',
+      pattern: /\b(please|just|don't|do not|to)\s+breath\b/gi,
+      replace: (m) => `${m[1]} breathe`,
+      category: 'WORD',
+      rationale: 'The verb is "breathe"; the noun is "breath".',
+    },
+  ];
+
+  for (const spec of simple) {
+    const regex = new RegExp(spec.pattern.source, spec.pattern.flags);
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(text)) !== null) {
+      const replacement = spec.replace(match);
+      if (replacement === null) continue;
+      emit(
+        out,
+        text,
+        spec.id,
+        match.index,
+        match.index + match[0].length,
+        replacement,
+        spec.confidence ?? 0.98,
+        spec.category,
+        spec.rationale
+      );
+    }
+  }
+
+  let match: RegExpExecArray | null;
+
+  // "two brother's" -> "two brothers"; "two brother's books" -> "two brothers' books".
+  const countPossessive = /\b(two|three|four|five|six|seven|eight|nine|ten|\d+)\s+([a-z]+)'s\b/gi;
+  while ((match = countPossessive.exec(text)) !== null) {
+    const noun = match[2].toLowerCase();
+    if (!isSingularCountCandidate(noun)) continue;
+    const plural = pluralizeNoun(noun);
+    const after = text.slice(match.index + match[0].length);
+    if (/^\s+[a-z]+\b/i.test(after) && !/^\s+(?:is|are|was|were|has|have|had|does|do|did|came|went|works|worked|lives|lived)\b/i.test(after)) {
+      emit(
+        out,
+        text,
+        'NUM-COUNT-POSSESSIVE-001',
+        match.index,
+        match.index + match[0].length,
+        `${match[1]} ${plural}'`,
+        0.98,
+        'NUM',
+        `A plural possessor takes the apostrophe after the plural: "${match[1]} ${plural}'".`
+      );
+    } else {
+      emit(
+        out,
+        text,
+        'NUM-COUNT-POSSESSIVE-001',
+        match.index,
+        match.index + match[0].length,
+        `${match[1]} ${plural}`,
+        0.98,
+        'NUM',
+        `A count noun after a cardinal is plural and takes no apostrophe: "${match[1]} ${plural}".`
+      );
+    }
+  }
+
+  // "The student's are here" -> "The students are here".
+  const pluralPossessiveVerb =
+    /\b(the|these|those|many|several|both|all)\s+([a-z]+)'s\s+(are|were|have|do|seem|appear|look|come|go|live|work)\b/gi;
+  while ((match = pluralPossessiveVerb.exec(text)) !== null) {
+    const noun = match[2].toLowerCase();
+    if (!isSingularCountCandidate(noun)) continue;
+    emit(
+      out,
+      text,
+      'NUM-COUNT-POSSESSIVE-002',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} ${pluralizeNoun(noun)} ${match[3]}`,
+      0.98,
+      'NUM',
+      `A plural subject takes no apostrophe: "${match[1]} ${pluralizeNoun(noun)}".`
+    );
+  }
+
+  // "The students books are new" -> "The students' books are new".
+  const missingPluralApostrophe =
+    /\b(the|these|those|many|several|both|all|my|your|our|their)\s+([a-z]+s)\s+([a-z]+)\s+(are|were|is|was)\b/gi;
+  while ((match = missingPluralApostrophe.exec(text)) !== null) {
+    const owner = match[2].toLowerCase();
+    const owned = match[3].toLowerCase();
+    if (!isPluralNoun(owner) || SINGULAR_LOOKING_PLURALS.has(owner) || isMassNoun(owner)) continue;
+    if (
+      !isSingularCountCandidate(owned) &&
+      !isPluralNoun(owned)
+    ) {
+      continue;
+    }
+    if (MASS_LIKE_NOUNS.has(owned) || isMassNoun(owned)) continue;
+    if (
+      [
+        'sports', 'arts', 'humanities', 'economics', 'politics', 'mathematics',
+        'physics', 'news', 'series', 'species', 'means', 'headquarters',
+        'customs', 'clothes', 'goods', 'arms', 'savings', 'earnings',
+        'surroundings', 'premises', 'belongings', 'congratulations', 'thanks',
+        'sales',
+      ].includes(owner)
+    ) {
+      continue;
+    }
+    emit(
+      out,
+      text,
+      'BC-MISSING-APOSTROPHE-002',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} ${match[2]}' ${match[3]} ${match[4]}`,
+      0.98,
+      'PUN',
+      `A plural possessor takes an apostrophe after the plural: "${match[2]}' ${match[3]}".`
+    );
+  }
+
+  // "me and him went" -> "he and I went".
+  const objectCoordinatedSubject =
+    /\b(me|him|her|them|us)\s+and\s+(me|him|her|them|us)\b(?=\s+(?:[a-z]+ed|went|came|are|were|is|was|have|had|do|did|will|would|can|could|should|must)\b)/gi;
+  while ((match = objectCoordinatedSubject.exec(text)) !== null) {
+    const first = OBJECT_TO_SUBJECT_PRONOUN[match[1].toLowerCase()];
+    const second = OBJECT_TO_SUBJECT_PRONOUN[match[2].toLowerCase()];
+    if (!first || !second) continue;
+    const firstText = matchCase(match[1], first);
+    const secondText = matchCase(match[2], second);
+    const replacement =
+      first === 'I'
+        ? `${matchCase(match[1], second)} and ${firstText}`
+        : `${firstText} and ${secondText}`;
+    emit(
+      out,
+      text,
+      'AGR-PRON-SUBJECT-COORD-004',
+      match.index,
+      match.index + match[0].length,
+      replacement,
+      0.98,
+      'AGR',
+      'A coordinated subject takes subject-case pronouns and puts "I" last.'
+    );
+  }
+
+  // "Both she and him went" -> "Both she and he went"; "Either you or me must go" -> "Either you or I must go".
+  const mixedCoordinatedSubject =
+    /\b(both|either|neither)\s+(I|he|she|we|they|you)\s+(and|or|nor)\s+(me|him|her|us|them)\b/gi;
+  while ((match = mixedCoordinatedSubject.exec(text)) !== null) {
+    const subject = OBJECT_TO_SUBJECT_PRONOUN[match[4].toLowerCase()];
+    if (!subject) continue;
+    emit(
+      out,
+      text,
+      'AGR-PRON-SUBJECT-COORD-005',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} ${match[2]} ${match[3]} ${matchCase(match[4], subject)}`,
+      0.98,
+      'AGR',
+      'Every member of a coordinated subject takes subject case.'
+    );
+  }
+
+  // "I am able to swimming" -> "I am able to swim".
+  const ableToGerund = /\b(able|unable)\s+to\s+([a-z]+ing)\b/gi;
+  while ((match = ableToGerund.exec(text)) !== null) {
+    const base = baseFromGerund(match[2]);
+    if (!base) continue;
+    emit(
+      out,
+      text,
+      'TNS-ABLE-TO-GERUND-001',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} to ${base}`,
+      0.98,
+      'SYN',
+      `The infinitival "to" takes the base verb "${base}", not the gerund "${match[2]}".`
+    );
+  }
+
+  // "If I would know" -> "If I knew".
+  const ifWouldBase = /\bif\s+(I|you|he|she|it|we|they)\s+would\s+([a-z]+)\b(?!\s+have\b)/gi;
+  while ((match = ifWouldBase.exec(text)) !== null) {
+    const base = match[2].toLowerCase();
+    if (!BASE_VERBS.has(base)) continue;
+    const pronoun = match[1].toLowerCase();
+    const past =
+      base === 'be'
+        ? ['i', 'he', 'she', 'it'].includes(pronoun)
+          ? 'was'
+          : 'were'
+        : matchCase(match[2], baseToPastTense(base));
+    emit(
+      out,
+      text,
+      'COND-IF-WOULD-BASE-001',
+      match.index,
+      match.index + match[0].length,
+      `${matchCase(match[0].split(/\s/)[0], 'if')} ${match[1]} ${past}`,
+      0.98,
+      'COND',
+      'A hypothetical conditional protasis takes the past simple, not "would + base".'
+    );
+  }
+
+  // "Unless you don't study" -> "Unless you study".
+  const unlessDoubleNegative =
+    /\bunless\s+(I|you|he|she|it|we|they)\s+(?:(do|does|did)\s+not|don't|doesn't|didn't)\s+([a-z]+)\b/gi;
+  while ((match = unlessDoubleNegative.exec(text)) !== null) {
+    const base = match[3].toLowerCase();
+    if (!BASE_VERBS.has(base)) continue;
+    const pronoun = match[1].toLowerCase();
+    const present =
+      ['he', 'she', 'it'].includes(pronoun) ? thirdPersonSingular(base) : base;
+    emit(
+      out,
+      text,
+      'COND-UNLESS-DOUBLE-NEG-001',
+      match.index,
+      match.index + match[0].length,
+      `${matchCase(match[0].slice(0, 6), 'unless')} ${match[1]} ${present}`,
+      0.98,
+      'COND',
+      '"Unless" is already negative; the clause takes an affirmative verb.'
+    );
+  }
+
+  // "If he studied, he would have passed" -> "If he had studied, he would have passed".
+  const mixedConditional =
+    /\bif\s+(I|you|he|she|it|we|they)\s+([a-z]+ed|went|came|saw|took|gave|made|found|knew|thought|told|left|felt|became|showed|had|was|were)\b([^,.;!?]{0,50}),\s*(I|you|he|she|it|we|they)\s+would\s+have\s+([a-z]+)\b/gi;
+  while ((match = mixedConditional.exec(text)) !== null) {
+    const past = match[2].toLowerCase();
+    // "If he had studied" is already the past perfect; do not stack "had had".
+    if (past === 'had') continue;
+    const base = baseVerbFromPast(past);
+    if (!base) continue;
+    emit(
+      out,
+      text,
+      'COND-MIXED-PAST-001',
+      match.index,
+      match.index + match[0].length,
+      `${matchCase(match[0].slice(0, 2), 'if')} ${match[1]} had ${baseToPastParticiple(base)}${match[3]}, ${match[4]} would have ${match[5]}`,
+      0.98,
+      'COND',
+      'A past counterfactual uses "had + past participle" in the protasis.'
+    );
+  }
+
+  // "When I arrived, he has left" -> "When I arrived, he had left".
+  const whenPastPerfect =
+    /\bwhen\s+(I|you|he|she|it|we|they)\s+([a-z]+ed|went|came|saw|took|gave|made|found|knew|thought|told|left|felt|became|showed|had|was|were)\b([^,.;!?]{0,50}),\s*(I|you|he|she|it|we|they)\s+has\s+([a-z]+)\b/gi;
+  while ((match = whenPastPerfect.exec(text)) !== null) {
+    emit(
+      out,
+      text,
+      'TNS-PAST-PERFECT-WHEN-001',
+      match.index,
+      match.index + match[0].length,
+      `${matchCase(match[0].slice(0, 4), 'when')} ${match[1]} ${match[2]}${match[3]}, ${match[4]} had ${match[5]}`,
+      0.98,
+      'TNS',
+      'An earlier event in a past-time when-clause takes the past perfect.'
+    );
+  }
+
+  // "By next year, I will finished" -> "By next year, I will have finished".
+  const futurePerfect =
+    /\bby\s+(next\s+\w+|the\s+end\s+of\s+\w+|\d{4})\b,\s*(I|you|he|she|it|we|they)\s+will\s+([a-z]+ed|went|came|saw|took|gave|made|found|knew|thought|told|left|felt|became|showed|had|was|were)\b/gi;
+  while ((match = futurePerfect.exec(text)) !== null) {
+    const base = baseVerbFromPast(match[3].toLowerCase());
+    if (!base) continue;
+    emit(
+      out,
+      text,
+      'TNS-FUTURE-PERFECT-001',
+      match.index,
+      match.index + match[0].length,
+      `${matchCase(match[0].slice(0, 2), 'by')} ${match[1]}, ${match[2]} will have ${baseToPastParticiple(base)}`,
+      0.98,
+      'TNS',
+      'A deadline in the future takes the future perfect: "will have finished".'
+    );
+  }
+
+  // "I am knowing" -> "I know"; "She is having a car" -> "She has a car".
+  const stativeProgressive =
+    /\b(i|you|we|they|he|she|it)\s+(am|is|are)\s+(knowing|believing|understanding|meaning|preferring|owning|belonging)\b/gi;
+  while ((match = stativeProgressive.exec(text)) !== null) {
+    const base = baseFromGerund(match[3]);
+    if (!base) continue;
+    const pronoun = match[1].toLowerCase();
+    const present =
+      ['he', 'she', 'it'].includes(pronoun) ? thirdPersonSingular(base) : base;
+    emit(
+      out,
+      text,
+      'TNS-STATIVE-PROGRESSIVE-001',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} ${present}`,
+      0.98,
+      'TNS',
+      `The stative verb "${base}" takes the simple present, not the progressive.`
+    );
+  }
+
+  // "I have been knowing him" -> "I have known him".
+  const perfectStative =
+    /\b(have|has|had)\s+been\s+(knowing|believing|understanding|meaning|preferring|owning|belonging)\b/gi;
+  while ((match = perfectStative.exec(text)) !== null) {
+    const base = baseFromGerund(match[2]);
+    if (!base) continue;
+    emit(
+      out,
+      text,
+      'TNS-PRESENT-PERFECT-KNOW-001',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} ${baseToPastParticiple(base)}`,
+      0.98,
+      'TNS',
+      `The perfect of the stative verb "${base}" takes its past participle.`
+    );
+  }
+
+  // "He has been to Paris last year" -> "He went to Paris last year".
+  const perfectWithDefinitePast =
+    /\b(I|you|he|she|it|we|they)\s+(?:has|have)\s+been\s+to\s+([A-Z][a-z]+)\s+(last\s+\w+|yesterday|in\s+\d{4}|two\s+years\s+ago|\d+\s+years\s+ago)\b/gi;
+  while ((match = perfectWithDefinitePast.exec(text)) !== null) {
+    emit(
+      out,
+      text,
+      'TNS-PAST-SIMPLE-DEFINITE-001',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} went to ${match[2]} ${match[3]}`,
+      0.98,
+      'TNS',
+      'A definite past time takes the simple past, not the present perfect.'
+    );
+  }
+
+  // Introductory conjunctive adverbs take a comma.
+  const introAdverb =
+    /^(However|Therefore|Moreover|Furthermore|Nevertheless|Nonetheless|Consequently|Accordingly|Meanwhile|Instead|Similarly|Likewise|Finally|First|Second|Third|In addition|As a result|For example|For instance|In contrast|In conclusion|On the other hand)\s+(?![,;:])(I|we|you|he|she|they|it|the|this|that|these|those|there|my|our|their|his|her|its|many|most|some|all|both|each|students|people|researchers|participants|authors|employees|workers|children)\b/gm;
+  while ((match = introAdverb.exec(text)) !== null) {
+    emit(
+      out,
+      text,
+      'PUN-INTRO-ADVERB-COMMA-001',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]}, ${match[2]}`,
+      0.98,
+      'PUN',
+      'An introductory conjunctive adverb is followed by a comma.'
+    );
+  }
+}
+
 function addPronounCaseCandidates(text: string, out: CorrectionCandidate[]): void {
   const regex = new RegExp(
     `\\b(him|her|me|them|us)\\s+and\\s+(I|he|she|we|they)\\b` +
@@ -1517,6 +2460,10 @@ function addAdverbAndWordOrderCandidates(
   while ((match = veryGood.exec(text)) !== null) {
     const preceding = match[1].toLowerCase();
     if (PERCEPTION_OR_COPULA_VERBS.has(preceding)) continue;
+    // "He speaks very good English": the adjective "good" modifies the
+    // following language noun, so "well" would be ungrammatical here.
+    const afterGood = text.slice(match.index + match[0].length);
+    if (/^\s+[A-Z][a-z]+\b/.test(afterGood)) continue;
     const replacement = `${match[1]} very well`;
     emit(
       out,
@@ -2224,6 +3171,7 @@ export function analyzeCoverageGaps(
   if (!text.trim()) return candidates;
 
   addWordFormCandidates(text, candidates);
+  addWaveOneCandidates(text, candidates);
   addPronounCaseCandidates(text, candidates);
   addMeasureAndQuantifierCandidates(text, candidates);
   addTenseAndAgreementCandidates(text, candidates);
