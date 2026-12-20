@@ -52,7 +52,7 @@ test('adversarial passage: protected spans and reviewed controls stay intact', (
     'The behaviour of the group had had a lasting effect, and I know that that approach works.',
     'It is very, very important to read the full report',
     'The staff are friendly, and the news is good.',
-    'There is little water in the tank.',
+    'There is a little water in the tank.',
     'If the board had approved the plan, we would have finished by now.',
     'Rarely does he explain the method, and never does he ask questions.',
   ];

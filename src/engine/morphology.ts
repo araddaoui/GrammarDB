@@ -254,6 +254,11 @@ export function baseFromPresent(word: string): string | null {
   if (PRESENT_ALIASES[lower] && lower !== 'do' && lower !== 'have') {
     return PRESENT_ALIASES[lower];
   }
+  // "goes" is ambiguous under the regular -es rule: stripping the -s yields
+  // "goe", which some dictionaries list as a historical spelling. The base is
+  // the verb "go", so resolve this frequent form explicitly rather than
+  // relying on dictionary membership.
+  if (lower === 'goes') return 'go';
   if (lower.endsWith('ies') && isKnownWord(`${lower.slice(0, -3)}y`)) {
     return `${lower.slice(0, -3)}y`;
   }

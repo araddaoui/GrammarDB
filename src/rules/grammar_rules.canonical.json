@@ -1824,7 +1824,7 @@
       "description": "Correct embedded indirect question inversion following matrix cognitive/reporting verbs (e.g. 'wonder where is he' -> 'where he is').",
       "match": {
         "type": "regex",
-        "pattern": "\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en)\\b)",
+        "pattern": "\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+((?:(?:the|a|an|this|that|these|those|my|our|their|his|her|its)\\s+)?[a-z]+(?:\\s+(?![a-z]+(?:ed|en|ing)\\b)[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en|ing)\\b)",
         "caseInsensitive": true
       },
       "replacement": "$1 $2 $4 $3",
@@ -8577,7 +8577,7 @@
       "tier": "tier1-local",
       "status": "candidate",
       "riskLevel": "high",
-      "priority": 95,
+      "priority": 96,
       "description": "Remove a false plural from an uncountable (mass) noun.",
       "match": {
         "type": "lexical_frame",
@@ -8601,12 +8601,20 @@
           {
             "input": "The musculatures grows.",
             "expected": "The musculature grows."
+          },
+          {
+            "input": "She gave me two advices.",
+            "expected": "She gave me two pieces of advice."
           }
         ],
         "negative": [
           {
             "input": "The musculature grows.",
             "expected": "The musculature grows."
+          },
+          {
+            "input": "She gave me two pieces of advice.",
+            "expected": "She gave me two pieces of advice."
           }
         ]
       }
@@ -8975,6 +8983,14 @@
           {
             "input": "They installed software on the machine.",
             "expected": "They installed software on the machine."
+          },
+          {
+            "input": "There is a little water in the tank.",
+            "expected": "There is a little water in the tank."
+          },
+          {
+            "input": "She made a research.",
+            "expected": "She made a research."
           }
         ]
       }
@@ -9756,6 +9772,10 @@
           {
             "input": "She can sings very well.",
             "expected": "She can sing very well."
+          },
+          {
+            "input": "He may goes.",
+            "expected": "He may go."
           }
         ],
         "negative": [
@@ -9766,6 +9786,10 @@
           {
             "input": "Can results be trusted?",
             "expected": "Can results be trusted?"
+          },
+          {
+            "input": "He may go.",
+            "expected": "He may go."
           }
         ]
       }
@@ -10264,12 +10288,20 @@
           {
             "input": "She is capable to lead.",
             "expected": "She is capable of leading."
+          },
+          {
+            "input": "He is capable to do it.",
+            "expected": "He is capable of doing it."
           }
         ],
         "negative": [
           {
             "input": "She is capable of leading.",
             "expected": "She is capable of leading."
+          },
+          {
+            "input": "He is capable of doing it.",
+            "expected": "He is capable of doing it."
           }
         ]
       }
@@ -11030,6 +11062,14 @@
           {
             "input": "The study was long, and it took three years.",
             "expected": "The study was long, and it took three years."
+          },
+          {
+            "input": "Had I known, I would have come.",
+            "expected": "Had I known, I would have come."
+          },
+          {
+            "input": "He said that he was tired.",
+            "expected": "He said that he was tired."
           }
         ]
       }
@@ -11948,12 +11988,20 @@
           {
             "input": "The man who I met him yesterday is my uncle.",
             "expected": "The man who I met yesterday is my uncle."
+          },
+          {
+            "input": "He is the man who he called me.",
+            "expected": "He is the man who called me."
           }
         ],
         "negative": [
           {
             "input": "The man who I met yesterday is my uncle.",
             "expected": "The man who I met yesterday is my uncle."
+          },
+          {
+            "input": "He is the man who called me.",
+            "expected": "He is the man who called me."
           }
         ]
       }

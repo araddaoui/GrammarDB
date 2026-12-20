@@ -63,7 +63,7 @@ If I had more time, I would write a longer paper, and if he comes tomorrow, we w
 
 He speaks English fluently, and I always drink tea. Although the plan was costly, the board approved it. Because it rained, we stayed home. It needs to be revised, and the equipment is broken. She is not coming today, and they have been working since morning. It's been a long year, and they're going to publish soon.
 
-My friend and I went to the lab, and he and I wrote the report. My sister is thirty years old, and my brother has two children. He suggested going home, and she recommended that I read the book. I am used to working at night, and she is looking forward to seeing the results. The study was long; it took three years. The aim of this paper is to discuss the problem. There is little water in the tank.
+My friend and I went to the lab, and he and I wrote the report. My sister is thirty years old, and my brother has two children. He suggested going home, and she recommended that I read the book. I am used to working at night, and she is looking forward to seeing the results. The study was long; it took three years. The aim of this paper is to discuss the problem. There is a little water in the tank.
 
 Writing papers in English is difficult for many students. It was such a good paper, and he is not qualified enough. Although he was tired, he continued, and because the team was late, we started.
 

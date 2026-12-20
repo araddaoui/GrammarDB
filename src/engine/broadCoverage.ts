@@ -381,6 +381,13 @@ const ZERO_PAST_VERBS = new Set([
   'thrust', 'upset', 'wed', 'wet',
 ]);
 
+/** Count quantifiers that need a partitive with a mass noun ("two pieces of advice"). */
+const COUNT_QUANTIFIERS: ReadonlySet<string> = new Set([
+  'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'twenty', 'hundred', 'thousand', 'million', 'several',
+  'many', 'few', 'multiple', 'numerous', 'various', 'both', 'these', 'those',
+]);
+
 /**
  * Partitive quantifiers ("each/every/either/neither of ...") take singular
  * agreement; plural partitives ("all/some/many of ...") depend on the noun
@@ -1407,16 +1414,34 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       if (!current) continue;
       if (current.agreement === subject.agreement) continue;
 
-      // Zero-past homographs ("let", "set", "put", ...) after a clear past
-      // verb in the same narrative are past tense, not a base-form agreement
-      // error. "The manager made me rewrite it, and she let him leave" must
-      // not become "she lets him leave".
+      // "Fifty percent of the class are girls." A percentage of a collective
+      // or group takes plural agreement when the predicate refers to the
+      // members ("are girls"), so do not force singular agreement on the
+      // quantified phrase.
       if (
-        ZERO_PAST_VERBS.has(term.normal) &&
-        sentence.terms
-          .slice(0, i)
-          .some((candidate) => isPastTense(candidate) || hasTag(candidate, 'PastTense'))
+        current.agreement === 'non-third-singular' &&
+        subject.agreement === 'third-singular' &&
+        /\b(?:percent|per\s+cent)\s+of\b/i.test(
+          sentence.text.slice(0, term.start - sentence.start)
+        )
       ) {
+        continue;
+      }
+
+      // Zero-past homographs ("let", "set", "put", "hurt", ...) are valid
+      // simple past forms with the same spelling as the base. "He hurt
+      // himself", "She set the book on the table" and "The manager made me
+      // rewrite it, and she let him leave" must not become present-tense
+      // agreement edits. Without an overt present-time cue the form is
+      // genuinely ambiguous, so leave it as written.
+      if (ZERO_PAST_VERBS.has(term.normal)) {
+        continue;
+      }
+
+      // A verb immediately after "so that" has no overt subject of its own:
+      // "He ran fast so that catch the bus" is a malformed purpose clause, not
+      // a third-person singular agreement error on the matrix subject "He".
+      if (previous === 'that' && sentence.terms[i - 2]?.normal === 'so') {
         continue;
       }
 
@@ -1437,8 +1462,13 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
 
       let target = agreeVerb(current.base, subject.agreement, subject.person);
       // Preserve the tense of the copula: "were" -> "was", not "is".
+      // First-person singular "I" takes "was" (I was born in 1990), not
+      // "were"; "we/you/they" and plural subjects take "were".
       if (current.base === 'be' && (term.normal === 'was' || term.normal === 'were')) {
-        target = subject.agreement === 'third-singular' ? 'was' : 'were';
+        const takesWas =
+          subject.agreement === 'third-singular' ||
+          (subject.person === 'first' && subject.number === 'singular');
+        target = takesWas ? 'was' : 'were';
       }
       if (!target) continue;
       const replacement = matchCase(term.text, target);
@@ -1528,6 +1558,34 @@ function addMassNounCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       if (!hasTag(term, 'Noun') || !hasTag(term, 'Plural')) continue;
       const singular = MASS_NOUN_PLURALS[term.normal];
       if (!singular) continue;
+      // "She gave me two advices" cannot become "two advice". A counted mass
+      // noun needs a partitive: "two pieces of advice". Keep the quantifier
+      // and rewrite the phrase so the result is grammatical.
+      const termIndex = sentence.terms.indexOf(term);
+      const quantifier = sentence.terms[termIndex - 1];
+      const quantified =
+        quantifier !== undefined &&
+        (COUNT_QUANTIFIERS.has(quantifier.normal) || /^\d+$/.test(quantifier.normal));
+      if (quantified) {
+        const start = quantifier.start;
+        const original = sentence.text.slice(
+          start - sentence.start,
+          term.end - sentence.start
+        );
+        candidates.push(
+          makeTextCandidate(
+            'BC-MASS-PLURAL-001',
+            start,
+            term.end,
+            original,
+            `${quantifier.text} pieces of ${singular}`,
+            0.99,
+            'NUM',
+            `A counted mass noun takes a partitive: "${quantifier.text} pieces of ${singular}".`
+          )
+        );
+        continue;
+      }
       candidates.push(
         makeCandidate(
           'BC-MASS-PLURAL-001',
@@ -1547,6 +1605,11 @@ function addMassNounCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       const article = sentence.terms[i];
       if (article.normal !== 'a' && article.normal !== 'an') continue;
       if (!hasTag(article, 'Determiner')) continue;
+      // "a few information", "a little water": "a few"/"a little" are valid
+      // quantity expressions. The countability of the head is fixed by
+      // DET-FEW-LITTLE-001, not by deleting the article.
+      const immediate = sentence.terms[i + 1];
+      if (immediate && ['few', 'little'].includes(immediate.normal)) continue;
       let j = i + 1;
       while (j < sentence.terms.length && hasTag(sentence.terms[j], 'Adjective')) j++;
       if (j >= sentence.terms.length) continue;
@@ -1554,6 +1617,17 @@ function addMassNounCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       if (!isMassNoun(noun.normal) || hasTag(noun, 'Plural')) continue;
       const next = sentence.terms[j + 1];
       if (next && hasTag(next, 'Noun')) continue;
+      // "She made a research" is a light-verb collocation; the collocation
+      // rule rewrites the whole phrase ("conducted research"). Do not delete
+      // only the article and leave "made research".
+      if (
+        noun.normal === 'research' &&
+        /\b(?:make|makes|made|making)\s+$/i.test(
+          sentence.text.slice(0, article.start - sentence.start)
+        )
+      ) {
+        continue;
+      }
       const removeEnd = sentence.terms[i + 1]?.start ?? article.end;
       const original = sentence.text.slice(
         article.start - sentence.start,
@@ -2176,6 +2250,30 @@ function addResumptiveCandidates(text: string, sentences: Sentence[]): Correctio
       // "who I gave him the book" needs a different repair (preposition or
       // indirect-object restructuring), not simple deletion.
       if (after && (hasTag(after, 'Determiner') || hasTag(after, 'Noun'))) continue;
+      // "He is the man who he called me": the verb already has the object
+      // "me", so the relative pronoun "who" is the subject. The spurious
+      // pronoun is "he", not "me": delete the resumptive subject to produce
+      // "the man who called me".
+      if (
+        ['who', 'that', 'which'].includes(relative.normal) &&
+        ['he', 'she', 'it'].includes(subject.normal)
+      ) {
+        let subjectEnd = subject.end;
+        if (text[subjectEnd] === ' ') subjectEnd++;
+        candidates.push(
+          makeTextCandidate(
+            'SYN-RESUMPTIVE-001',
+            subject.start,
+            subjectEnd,
+            text.slice(subject.start, subjectEnd),
+            '',
+            0.98,
+            'SYN',
+            `The subject pronoun "${subject.text}" duplicates the relative pronoun "${relative.text}" and must be deleted.`
+          )
+        );
+        continue;
+      }
       let end = object.end;
       if (text[end] === ' ') end++;
       candidates.push(
@@ -2568,6 +2666,29 @@ const ARTICLE_VOWEL_EXCEPTIONS = [
 
 const ARTICLE_SILENT_H = ['hour', 'honest', 'honor', 'honour', 'heir', 'herb'];
 
+/** Adjectives that require the definite article after a copula. */
+const SUPERLATIVE_ADJECTIVES: ReadonlySet<string> = new Set([
+  'best', 'worst', 'most', 'least', 'first', 'second', 'third', 'last',
+  'next', 'only', 'same', 'main', 'principal', 'sole', 'furthest',
+  'farthest', 'eldest', 'utmost', 'foremost', 'uppermost', 'top',
+]);
+
+/** Words ending in -est that are not superlative adjectives. */
+const NON_SUPERLATIVE_EST: ReadonlySet<string> = new Set([
+  'honest', 'modest', 'earnest', 'forest', 'interest', 'rest', 'test',
+  'guest', 'request', 'contest', 'protest', 'suggest', 'digest', 'manifest',
+  'harvest', 'arrest', 'molest', 'infest', 'detest', 'invest', 'behest',
+  'tempest', 'conquest', 'priest', 'chest', 'west', 'nest', 'vest', 'zest',
+  'quest', 'fest', 'lest', 'pest', 'jest', 'crest', 'wrest',
+]);
+
+function isSuperlativeAdjective(word: string): boolean {
+  const lower = word.toLowerCase();
+  if (SUPERLATIVE_ADJECTIVES.has(lower)) return true;
+  if (NON_SUPERLATIVE_EST.has(lower)) return false;
+  return /^[a-z]{3,}est$/.test(lower);
+}
+
 /** Plurals where "little" normally means small/young, not "few". */
 const LITTLE_SIZE_NOUNS = new Set([
   'children', 'kids', 'boys', 'girls', 'babies', 'ones', 'things', 'dogs',
@@ -2812,6 +2933,15 @@ function addDeterminerCandidates(text: string, sentences: Sentence[]): Correctio
   while ((match = MASS_ARTICLE.exec(text)) !== null) {
     const word = match[2];
     if (!isMassNoun(word.toLowerCase())) continue;
+    // "She made a research": the light-verb collocation owns the whole phrase
+    // and rewrites it to "conducted research". Deleting just the article would
+    // leave the non-idiomatic "made research".
+    if (
+      word.toLowerCase() === 'research' &&
+      /\b(?:make|makes|made|making)\s+$/i.test(text.slice(0, match.index))
+    ) {
+      continue;
+    }
     // "a software engineer", "a data scientist", "a research paper": the mass
     // noun is attributive, not the head, so the article belongs to the
     // following count noun and must stay.
@@ -3095,6 +3225,11 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     'first', 'second', 'third', 'finally', 'however', 'therefore', 'moreover',
     'meanwhile', 'next', 'then', 'also', 'thus', 'hence', 'instead',
   ]);
+  const INVERTED_CONDITIONAL_OPENERS = new Set(['had', 'were', 'should']);
+  const COMPLEMENTIZER_TAILS = new Set([
+    'that', 'whether', 'if', 'because', 'although', 'though', 'while',
+    'since', 'unless', 'when', 'whereas',
+  ]);
   const SUBORDINATE_OPENERS = new Set([
     'when', 'whenever', 'after', 'before', 'while', 'if', 'unless', 'although',
     'though', 'because', 'since', 'as', 'until', 'once', 'whereas', 'whether',
@@ -3125,6 +3260,11 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     const words = segment ? segment.split(/\s+/).filter(Boolean) : [];
     if (words.length < 3) continue;
     if (/ing$/i.test(words[0])) continue;
+    // Inverted conditionals ("Had I known, I would have come") and a comma
+    // after a complementizer ("He said that, he was tired") are not comma
+    // splices; turning that comma into a semicolon would be worse.
+    if (INVERTED_CONDITIONAL_OPENERS.has(words[0].toLowerCase())) continue;
+    if (COMPLEMENTIZER_TAILS.has(words[words.length - 1].toLowerCase())) continue;
     if (DISCOURSE_MARKERS.has(words[words.length - 1].toLowerCase())) continue;
     if (startsWithSubordinateClause(words)) continue;
     const tail = text.slice(match.index + match[0].length).match(/^[^.;!?]*/)?.[0] ?? '';
@@ -3164,6 +3304,11 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     const words = segment ? segment.split(/\s+/).filter(Boolean) : [];
     if (words.length < 3) continue;
     if (/ing$/i.test(words[0])) continue;
+    // Inverted conditionals ("Had I known, I would have come") and a comma
+    // after a complementizer ("He said that, he was tired") are not comma
+    // splices; turning that comma into a semicolon would be worse.
+    if (INVERTED_CONDITIONAL_OPENERS.has(words[0].toLowerCase())) continue;
+    if (COMPLEMENTIZER_TAILS.has(words[words.length - 1].toLowerCase())) continue;
     if (DISCOURSE_MARKERS.has(words[words.length - 1].toLowerCase())) continue;
     if (startsWithSubordinateClause(words)) continue;
     const tail = text.slice(match.index + match[0].length).match(/^[^.;!?]*/)?.[0] ?? '';
@@ -3288,6 +3433,22 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
   // after the subject, not before it.
   const BUT_ALSO_PRONOUN = /\bbut also\s+(he|she|they|we|I|you)\s+([a-z]+)\b/gi;
   while ((match = BUT_ALSO_PRONOUN.exec(text)) !== null) {
+    // "Not only he but also she are here": the two noun phrases share the
+    // predicate, so "but also she" is the correlative subject, not a clause
+    // whose adverb should move. Only move "also" after the pronoun when the
+    // first "not only" clause has its own finite verb (clausal coordination).
+    const notOnlyIndex = text.toLowerCase().lastIndexOf('not only', match.index);
+    if (notOnlyIndex >= 0) {
+      const between = text.slice(notOnlyIndex + 'not only'.length, match.index);
+      if (
+        between.length < 100 &&
+        !/\b(?:did|does|do|is|are|was|were|has|have|had|can|could|will|would|should|must|[a-z]+ed)\b/i.test(
+          between
+        )
+      ) {
+        continue;
+      }
+    }
     candidates.push(
       makeTextCandidate(
         'SYN-PARALLEL-NOT-ONLY-001',
@@ -3515,6 +3676,11 @@ const CAPABLE_OF_VERBS = new Set([
   'diagnose', 'treat', 'prevent', 'reduce', 'increase', 'improve', 'optimize',
   'optimise', 'automate', 'integrate', 'scale', 'learn', 'reason', 'plan',
   'organize', 'organise', 'coordinate', 'supervise', 'negotiate', 'persuade',
+  'do', 'use', 'make', 'get', 'see', 'read', 'write', 'speak', 'play', 'run',
+  'work', 'teach', 'study', 'carry', 'hold', 'keep', 'find', 'give', 'take',
+  'change', 'help', 'show', 'tell', 'ask', 'try', 'live', 'move', 'think',
+  'know', 'choose', 'draw', 'fix', 'repair', 'cook', 'drive', 'swim', 'sing',
+  'dance',
 ]);
 
 const REPORTING_FORMS = new Set([
@@ -4968,22 +5134,32 @@ function addArticleAndWordFormCandidates(text: string, sentences: Sentence[]): C
       );
       if (/[,;:.!?]/.test(gapBeforeNoun)) continue;
       const articleAnchor = modifiers[0] ?? firstAdjective;
-      const article = expectedIndefiniteArticle(articleAnchor.normal);
+      // A superlative ("best student", "tallest girl") takes the definite
+      // article "the", not "a/an".
+      const superlative = [...modifiers, ...terms.slice(j, k)].some((modifier) =>
+        isSuperlativeAdjective(modifier.normal)
+      );
+      const article = superlative
+        ? 'the'
+        : expectedIndefiniteArticle(articleAnchor.normal);
+      const articleText = matchCase(articleAnchor.text, article);
       const start = articleAnchor.start;
       const end = firstAdjective.end;
       const original = text.slice(start, end);
-      const replacement = `${article} ${original}`;
+      const replacement = `${articleText} ${original}`;
       if (replacement === original) continue;
       candidates.push(
         makeTextCandidate(
-          'ART-MISSING-INDEFINITE-001',
+          superlative ? 'ART-MISSING-DEFINITE-001' : 'ART-MISSING-INDEFINITE-001',
           start,
           end,
           original,
           replacement,
           0.98,
           'ART',
-          `The singular countable noun phrase needs the indefinite article "${article}": "${replacement} ${noun.text}".`
+          superlative
+            ? `The superlative noun phrase needs the definite article "${articleText}": "${replacement} ${noun.text}".`
+            : `The singular countable noun phrase needs the indefinite article "${articleText}": "${replacement} ${noun.text}".`
         )
       );
     }

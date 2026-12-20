@@ -137,13 +137,19 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     match: { type: 'lexical_frame', lexiconKey: 'MASS_NOUN_PLURALS' },
     replacement: { type: 'mass_noun_singular' },
     confidence: 0.99,
-    priority: 95,
+    priority: 96,
     autoApply: true,
     requires: ['countability_lexicon'],
     guards: ['ignore_protected_spans'],
     examples: {
-      positive: [{ input: 'The musculatures grows.', expected: 'The musculature grows.' }],
-      negative: [{ input: 'The musculature grows.', expected: 'The musculature grows.' }],
+      positive: [
+        { input: 'The musculatures grows.', expected: 'The musculature grows.' },
+        { input: 'She gave me two advices.', expected: 'She gave me two pieces of advice.' },
+      ],
+      negative: [
+        { input: 'The musculature grows.', expected: 'The musculature grows.' },
+        { input: 'She gave me two pieces of advice.', expected: 'She gave me two pieces of advice.' },
+      ],
     },
     provenance: 'Mass-noun table (src/engine/lexicon.ts).',
     enabled: true,
@@ -316,7 +322,11 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     requires: ['pos_tagger', 'mass_noun_lexicon'],
     examples: {
       positive: [{ input: 'They installed a software on the machine.', expected: 'They installed software on the machine.' }],
-      negative: [{ input: 'They installed software on the machine.', expected: 'They installed software on the machine.' }],
+      negative: [
+        { input: 'They installed software on the machine.', expected: 'They installed software on the machine.' },
+        { input: 'There is a little water in the tank.', expected: 'There is a little water in the tank.' },
+        { input: 'She made a research.', expected: 'She made a research.' },
+      ],
     },
     provenance: 'Uncountable nouns reject the indefinite article.',
     enabled: true,
@@ -708,12 +718,16 @@ function buildPhaseOneRules(): Rule[] {
         'These results do not support the theory.',
         'She can sings very well.',
         'She can sing very well.',
+        'He may goes.',
+        'He may go.',
       ],
       negative: [
         'These results do not support the theory.',
         'These results do not support the theory.',
         'Can results be trusted?',
         'Can results be trusted?',
+        'He may go.',
+        'He may go.',
       ],
     },
     {
@@ -860,8 +874,18 @@ function buildPhaseOneRules(): Rule[] {
       relation: 'adjective_preposition_frame',
       confidence: 0.98,
       autoApply: true,
-      positive: ['She is capable to lead.', 'She is capable of leading.'],
-      negative: ['She is capable of leading.', 'She is capable of leading.'],
+      positive: [
+        'She is capable to lead.',
+        'She is capable of leading.',
+        'He is capable to do it.',
+        'He is capable of doing it.',
+      ],
+      negative: [
+        'She is capable of leading.',
+        'She is capable of leading.',
+        'He is capable of doing it.',
+        'He is capable of doing it.',
+      ],
     },
     {
       id: 'BC-PREP-MARRIED-TO-001',
@@ -1045,8 +1069,18 @@ function buildPhaseOneRules(): Rule[] {
       relation: 'clause_boundary',
       confidence: 0.98,
       autoApply: true,
-      positive: ['The study was long, it took three years.', 'The study was long; it took three years.'],
-      negative: ['The study was long, and it took three years.', 'The study was long, and it took three years.'],
+      positive: [
+        'The study was long, it took three years.',
+        'The study was long; it took three years.',
+      ],
+      negative: [
+        'The study was long, and it took three years.',
+        'The study was long, and it took three years.',
+        'Had I known, I would have come.',
+        'Had I known, I would have come.',
+        'He said that he was tired.',
+        'He said that he was tired.',
+      ],
     },
     {
       id: 'SYN-FRAGMENT-001',
@@ -1377,10 +1411,14 @@ function buildPhaseOneRules(): Rule[] {
       positive: [
         'The man who I met him yesterday is my uncle.',
         'The man who I met yesterday is my uncle.',
+        'He is the man who he called me.',
+        'He is the man who called me.',
       ],
       negative: [
         'The man who I met yesterday is my uncle.',
         'The man who I met yesterday is my uncle.',
+        'He is the man who called me.',
+        'He is the man who called me.',
       ],
     },
     {

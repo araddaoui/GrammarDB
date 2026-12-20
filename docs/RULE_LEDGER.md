@@ -174,7 +174,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `ART-INDEF-002` | ART | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `ART-INDEF-SILENT-H-001` | ART | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `ART-INDEF-U-SOUND-001` | ART | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
-| `ART-MASS-001` | ART | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | pilot-corpus | 1.00/1/0/0 |
+| `ART-MASS-001` | ART | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/3 | 0 | pilot-corpus | 1.00/1/0/0 |
 | `ART-MISSING-DEFINITE-001` | ART | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
 | `ART-MISSING-INDEFINITE-001` | ART | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
 | `ART-MISSING-INDEFINITE-OBJECT-001` | ART | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
@@ -243,7 +243,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `MODAL-PERF-IRREG-WENT-001` | MODAL | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `MODAL-PERF-IRREG-WROTE-001` | MODAL | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `MODAL-WOULD-RATHER-001` | MODAL | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
-| `BC-MASS-PLURAL-001` | NUM | candidate | yes | tier1-local | lexical_frame | 1/1 | 0 | pilot-corpus | 1.00/1/0/0 |
+| `BC-MASS-PLURAL-001` | NUM | candidate | yes | tier1-local | lexical_frame | 2/2 | 0 | pilot-corpus | 1.00/1/0/0 |
 | `BC-MASS-RESEARCH-001` | NUM | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `NUM-CARDINAL-PLURAL-001` | NUM | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `NUM-COMPOUND-PLURAL-001` | NUM | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
@@ -253,7 +253,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `BC-PREP-AFRAID-OF-001` | PREP | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
 | `BC-PREP-ARRIVE-AT-001` | PREP | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
 | `BC-PREP-CAPABLE-GERUND-001` | PREP | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:capable of selects a gerund |  |
-| `BC-PREP-CAPABLE-OF-001` | PREP | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:prep-capable-to |  |
+| `BC-PREP-CAPABLE-OF-001` | PREP | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:prep-capable-to |  |
 | `BC-PREP-EXPLAIN-TO-001` | PREP | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `BC-PREP-GOOD-AT-001` | PREP | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
 | `BC-PREP-INTERESTED-IN-001` | PREP | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
@@ -335,7 +335,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `PUN-SENTENCE-FINAL-001` | PUN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
 | `PUN-SPACE-001` | PUN | stable | yes | tier1-local | regex | 1/1 | 3 |  | 1.00/3/0/0 |
 | `PUN-SPACE-002` | PUN | stable | yes | tier1-local | regex | 1/1 | 2 |  | 1.00/1/0/0 |
-| `SYN-COMMA-SPLICE-001` | PUN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:syn-comma-splice |  |
+| `SYN-COMMA-SPLICE-001` | PUN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/3 | 0 | regression:syn-comma-splice |  |
 | `BC-CONTRACTION-THEYRE-001` | SPELL | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `BC-MISSING-APOSTROPHE-001` | SPELL | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
 | `BC-SPELL-BODYBUILDER-001` | SPELL | candidate | yes | tier1-local | contextual_lexical_pattern | 1/1 | 0 | regression:standard spellings and confusables are normalised |  |
@@ -404,7 +404,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `SYN-RESUMP-001` | SYN | stable | yes | tier1-local | regex | 1/1 | 1 |  |  |
 | `SYN-RESUMP-002` | SYN | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `SYN-RESUMP-003` | SYN | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
-| `SYN-RESUMPTIVE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
+| `SYN-RESUMPTIVE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
 | `SYN-RESUMPTIVE-SUBJECT-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `SYN-STACCATO-MERGE-001` | SYN | experimental | yes | tier2-syntax | dependency_pattern | 1/1 | 0 |  |  |
 | `SYN-WH-QUESTION-DO-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
@@ -425,7 +425,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `AGR-SINCE-PAST-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
 | `TENSE-COORD-001` | TNS | candidate | yes | tier2-syntax | dependency_pattern | 1/2 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
 | `TENSE-COORD-LIST-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
-| `TNS-AUX-BASE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:modal auxiliaries take the base verb |  |
+| `TNS-AUX-BASE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 3/3 | 0 | regression:modal auxiliaries take the base verb |  |
 | `TNS-AUX-PARTICIPLE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:verb-passive-wrote |  |
 | `TNS-DO-SUPPORT-BASE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
 | `TNS-FUTURE-TIME-CLAUSE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
