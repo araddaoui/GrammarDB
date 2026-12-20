@@ -362,7 +362,11 @@ test('sentence-structure families', () => {
   );
   assert.deepEqual(
     replacements('He is not only a skilled linguist but also teaches.', 'SYN-PARALLEL-NOT-ONLY-001'),
-    ['is not only->not only is']
+    []
+  );
+  assert.deepEqual(
+    replacements('Not only he is a linguist.', 'SYN-PARALLEL-NOT-ONLY-001'),
+    ['Not only he is->Not only is he']
   );
   assert.deepEqual(
     replacements('Walking through the corridor, the lecture began without me.', 'SYN-DANG-GERUND-001'),

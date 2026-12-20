@@ -60,6 +60,18 @@ const PRESENT_AGREEMENT: Readonly<Record<string, AgreementClass>> = Object.freez
 });
 
 /**
+ * Base verbs that genuinely end in "-ed". Every other word with that ending is
+ * a past tense or past participle, not a present-tense base ("used", "wrote").
+ * Treating a participle as a base made the passive analyser produce forms such
+ * as "useded".
+ */
+const BASE_ED_VERBS: ReadonlySet<string> = new Set([
+  'bleed', 'breed', 'embed', 'exceed', 'feed', 'need', 'overfeed', 'proceed',
+  'seed', 'shed', 'shred', 'sled', 'speed', 'succeed', 'underfeed', 'wed',
+  'weed',
+]);
+
+/**
  * Irregular past / past-participle forms. Used to recognise participles and to
  * recover a base form for compound tenses ("have went" -> "have gone").
  */
@@ -273,6 +285,10 @@ export function presentVerbInfo(word: string): PresentVerbInfo | null {
   // base and must never receive a third-person -s ("hads").
   const irregularBase = PARTICIPLE_TO_BASE.get(lower);
   if (irregularBase && irregularBase !== lower && !PRESENT_ALIASES[lower]) return null;
+  // A word ending in "-ed" is a past tense or participle unless it is one of the
+  // few base verbs that genuinely end that way ("need", "feed"). Without this,
+  // "used" was classified as a bare present base and became "useded".
+  if (lower.endsWith('ed') && !BASE_ED_VERBS.has(lower)) return null;
   if (PRESENT_AGREEMENT[lower]) {
     return { base: PRESENT_ALIASES[lower], agreement: PRESENT_AGREEMENT[lower] };
   }
@@ -348,7 +364,7 @@ export function baseFromGerund(word: string): string | null {
   };
   if (SILENT_E_GERUNDS[lower]) return SILENT_E_GERUNDS[lower];
   const stem = lower.slice(0, -3);
-  if (/([b-df-hj-np-tv-z])\1$/.test(stem) && isKnownWord(stem.slice(0, -1))) {
+  if (/([b-df-hj-np-rtv-z])\1$/.test(stem) && isKnownWord(stem.slice(0, -1))) {
     return stem.slice(0, -1);
   }
   if (isKnownWord(stem)) return stem;

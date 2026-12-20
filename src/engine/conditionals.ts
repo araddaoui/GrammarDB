@@ -167,6 +167,19 @@ function extractConditionalClauses(sentenceText: string, sentenceOffset: number)
 }
 
 /**
+ * Stop the apodosis before a following clause that opens a new conditional or
+ * adverbial frame. In "If I had more time, I would write, and if he comes
+ * tomorrow, we will begin", only "I would write" belongs to the first apodosis;
+ * the second "will begin" must not be rewritten to "would begin".
+ */
+const NEXT_APODOSIS_BOUNDARY =
+  /,\s*(?:(?:and|but|so|yet|or)\s+)?(?:if|unless|when|whenever|because|although|though|while|whereas|since|before|after|until)\b/i;
+function trimApodosis(text: string): string {
+  const boundary = text.match(NEXT_APODOSIS_BOUNDARY);
+  return boundary && boundary.index !== undefined ? text.slice(0, boundary.index) : text;
+}
+
+/**
  * Analyzes conditional sentences across the board and generates deterministic
  * Layer 1 CorrectionCandidate records with exact character coordinates.
  */
@@ -178,7 +191,8 @@ export function analyzeConditionals(fullText: string): CorrectionCandidate[] {
     const clauseInfo = extractConditionalClauses(sentence.text, sentence.start);
     if (!clauseInfo) continue;
 
-    const { protasisText, apodosisText, apodosisOffset } = clauseInfo;
+    const { protasisText, apodosisOffset } = clauseInfo;
+    const apodosisText = trimApodosis(clauseInfo.apodosisText);
 
     // Detect Protasis Mood & Tense
     const hasHadParticiple = new RegExp(

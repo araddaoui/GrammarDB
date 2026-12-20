@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **313**
-- Certified rules (`stable` or `candidate`): **261**, with hard failures or missing examples: **0**
-- Uncertified rules (`experimental`): **52**, with hard failures or missing examples: **1**
+- Rules evaluated: **394**
+- Certified rules (`stable` or `candidate`): **347**, with hard failures or missing examples: **0**
+- Uncertified rules (`experimental`): **47**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
-- `verified-with-warnings`: **57**
-- `verified`: **255**
+- `verified-with-warnings`: **54**
+- `verified`: **339**
 - `advisory-only`: **0**
 
 ## All rules
@@ -27,6 +27,8 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `ADV-ACAD-FLAT-006` | ADV | stable | yes | verified | pass×1 | pass×1 |
 | `ADV-ACAD-FLAT-007` | ADV | stable | yes | verified | pass×1 | pass×1 |
 | `ADV-ACAD-FLAT-008` | ADV | stable | yes | verified | pass×1 | pass×1 |
+| `ADV-FLAT-MANNER-001` | ADV | candidate | yes | verified | pass×1 | pass×1 |
+| `ADV-GOOD-WELL-001` | ADV | candidate | yes | verified | pass×1 | pass×1 |
 | `ADV-HARDLY-NOT-001` | ADV | stable | yes | verified | pass×1 | pass×1 |
 | `ADV-UNTIL-RECENT-001` | ADV | stable | yes | verified | pass×2 | pass×1 |
 | `AGR-ART-SING-VERB-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
@@ -42,12 +44,15 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `AGR-EACH-OF-WERE-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-EACH-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-EVERY-ONE-OF-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
-| `AGR-HEAD-001` | AGR | experimental | yes | verified | pass×1 | pass×1 |
+| `AGR-HEAD-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-HEAD-EMBED-001` | AGR | experimental | yes | verified | pass×1 | pass×1 |
 | `AGR-HEAD-PLURAL-001` | AGR | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
+| `AGR-ICS-SUBJECT-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `AGR-MEASURE-AMOUNT-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-NEITHER-NOR-001` | AGR | experimental | yes | verified | pass×1 | pass×1 |
 | `AGR-NEITHER-OF-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-NEITHER-OF-WERE-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `AGR-NEWS-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-NUMBER-OF-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-NUMBER-OF-WAS-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-ONE-OF-ARE-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
@@ -60,15 +65,17 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `AGR-PRON-DONT-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-PRON-SUBJECT-COORD-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-PRON-SUBJECT-COORD-002` | AGR | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
+| `AGR-PRON-SUBJECT-COORD-003` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-PRON-WAS-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-REL-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-REL-INTERVENING-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-REL-KIND-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-REL-SPEAK-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-REL-SUFFER-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `AGR-SINCE-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-SV-FINDINGS-DEMO-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-SV-LOCAL-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
-| `AGR-SV-LOCAL-002` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `AGR-SV-LOCAL-002` | AGR | stable | yes | verified | pass×1 | pass×2 |
 | `AGR-SV-PLURAL-HAS-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-SV-PLURAL-IS-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-SV-PLURAL-WAS-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
@@ -83,8 +90,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `AGR-THERE-ARE-SING-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-THERE-EXPL-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-THERE-IS-PLUR-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `AGR-THERE-IS-QUANT-PLURAL-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `AGR-THERE-MUCH-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-THERE-WAS-PLUR-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `ART-A-AN-001` | ART | candidate | yes | verified-with-warnings | verified-with-other-edits×1 | changed-by-other-rule×1 |
+| `ART-ABSTRACT-MASS-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
+| `ART-ACRONYM-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
+| `ART-DECADE-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
 | `ART-INDEF-001` | ART | stable | yes | verified | pass×1 | pass×1 |
 | `ART-INDEF-002` | ART | stable | yes | verified | pass×1 | pass×1 |
 | `ART-INDEF-SILENT-H-001` | ART | stable | yes | verified | pass×1 | pass×1 |
@@ -92,6 +104,10 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `ART-MASS-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
 | `ART-MISSING-DEFINITE-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
 | `ART-MISSING-INDEFINITE-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
+| `ART-MISSING-INDEFINITE-OBJECT-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
+| `ART-MISSING-INDEFINITE-PROFESSION-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
+| `ART-MISSING-INDEFINITE-PROFESSION-002` | ART | candidate | yes | verified | pass×1 | pass×1 |
+| `ART-MUSICAL-INSTRUMENT-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
 | `AUX-BE-PROG-001` | MODAL | experimental | yes | verified-with-warnings | suggested-only×2 | changed-by-other-rule×1, pass×1 |
 | `AUX-DO-CONSIDER-001` | MODAL | stable | yes | verified | pass×1 | pass×1 |
 | `AUX-DO-DECIDE-001` | MODAL | stable | yes | verified | pass×1 | pass×1 |
@@ -106,19 +122,22 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `BC-ADV-MANNER-OBJ-001` | ADV | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-COLLOC-IN-HASTE-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-CONTRACTION-ITS-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
+| `BC-CONTRACTION-THEYRE-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-DET-COUNT-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-DOUBLE-NEG-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-DOUBLE-NEG-002` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-MASS-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
+| `BC-MASS-RESEARCH-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
+| `BC-MISSING-APOSTROPHE-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-MODAL-ABLE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-PARALLEL-001` | SYN | experimental | no | verified-with-warnings | suggested-only×1 | pass×1 |
 | `BC-POSS-COMPOUND-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
-| `BC-PREP-AFRAID-OF-001` | PREP | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
+| `BC-PREP-AFRAID-OF-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-PREP-ARRIVE-AT-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-PREP-CAPABLE-GERUND-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-PREP-CAPABLE-OF-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
-| `BC-PREP-EXPLAIN-TO-001` | PREP | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
-| `BC-PREP-GOOD-AT-001` | PREP | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
+| `BC-PREP-EXPLAIN-TO-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
+| `BC-PREP-GOOD-AT-001` | PREP | candidate | yes | verified | pass×2 | pass×1 |
 | `BC-PREP-INTERESTED-IN-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-PREP-MARRIED-TO-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-PRON-AGR-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
@@ -129,6 +148,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `BC-SVA-COORD-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-SVA-PLURAL-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-SVA-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `BC-THEIR-EXISTENTIAL-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-WORD-IMAGINATIVE-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `COLLOC-LIGHTVERB-DO-MAKE-001` | COLLOC | experimental | yes | verified-with-warnings | suggested-only×2 | pass×1 |
 | `COLLOC-RESEARCH-ART-001` | COLLOC | stable | yes | verified-with-warnings | pass×1 | false-positive-suggested×1 |
@@ -155,6 +175,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `COND-AS-IF-WERE-001` | COND | stable | yes | verified | pass×1 | pass×1 |
 | `COND-FUTURE-PROT-001` | COND | stable | yes | verified | pass×1 | pass×1 |
 | `COND-FUTURE-PROT-002` | COND | stable | yes | verified | pass×1 | pass×1 |
+| `COND-IF-WILL-PRESENT-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
 | `COND-IF-WOULD-HAVE-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
 | `COND-IF-WOULD-INVEST-001` | COND | stable | yes | verified | pass×1 | pass×1 |
 | `COND-MIX-PAST-PRES-001` | COND | experimental | yes | verified | pass×1 | pass×1 |
@@ -166,19 +187,30 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `COND-WISH-WERE-001` | COND | stable | yes | verified | pass×1 | pass×1 |
 | `CORREL-REASON-BECAUSE-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
 | `DET-AMOUNT-NUMBER-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `DET-ANOTHER-PLURAL-001` | AGR | candidate | yes | verified | pass×2 | pass×1 |
 | `DET-AS-COMPARATIVE-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `DET-BOTH-ALL-PLURAL-001` | AGR | candidate | yes | verified | pass×2 | pass×1 |
+| `DET-COMPARATIVE-OF-TWO-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `DET-DEM-PLURAL-NOUN-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `DET-DOUBLE-COMP-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `DET-EACH-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `DET-EVERY-SINGULAR-001` | AGR | candidate | yes | verified | pass×2 | pass×1 |
 | `DET-FEW-LITTLE-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `DET-LESS-FEWER-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `DET-MANY-MUCH-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `DET-MOST-OF-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `DET-MUCH-MANY-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `DET-OTHERS-ADJ-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `DET-QUANT-COUNTABILITY-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `DET-SO-SUCH-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `DET-THAN-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `DET-WHOLE-THE-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `DISC-PRON-001` | PRON | experimental | no | verified | advisory×1 | pass×1 |
 | `DOUBLE-NEG-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
 | `EMBED-QUESTION-DO-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
 | `EMBED-QUESTION-INVERSION-001` | SYN | stable | yes | verified | pass×2 | pass×1 |
 | `EMBED-QUESTION-INVERSION-002` | SYN | stable | yes | verified | pass×3 | pass×1 |
-| `EMBED-QUESTION-REPORTED-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×2 | changed-by-other-rule×1, pass×1 |
+| `EMBED-QUESTION-REPORTED-001` | SYN | candidate | yes | verified-with-warnings | pass×2 | changed-by-other-rule×1, pass×1 |
 | `MODAL-BARE-INF-001` | MODAL | stable | yes | verified | pass×2 | pass×1 |
 | `MODAL-DID-CAME-001` | MODAL | stable | yes | verified | pass×1 | pass×1 |
 | `MODAL-DID-SAW-001` | MODAL | stable | yes | verified | pass×1 | pass×1 |
@@ -199,9 +231,18 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `NOUN-MASS-EVID-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `NOUN-MASS-FEEDBACK-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `NOUN-MASS-INFO-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `NUM-CARDINAL-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
+| `NUM-COMPOUND-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
+| `NUM-FE-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
+| `NUM-MEASURE-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
+| `NUM-ONE-OF-PLURAL-001` | NUM | candidate | yes | verified | pass×2 | pass×1 |
+| `PREP-ACCUSTOMED-TO-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
+| `PREP-ADDICTED-TO-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ASSOCIATED-TO-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
+| `PREP-AWARE-OF-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-BASED-OFF-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-BEHALF-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
+| `PREP-BY-FOOT-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-CASE-001` | PRON | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-COMMITTED-FOR-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-COMPLY-TO-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
@@ -214,13 +255,18 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `PREP-DEPEND-OF-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-DESPITE-OF-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-DIFFERENT-FROM-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
+| `PREP-EMOTION-OF-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-EMPHASIZE-ON-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
+| `PREP-FAMOUS-FOR-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
+| `PREP-FOCUS-ON-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
+| `PREP-FULL-OF-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-GERUND-001` | PREP | experimental | yes | verified-with-warnings | suggested-only×2 | pass×2 |
 | `PREP-GERUND-INSIST-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-GERUND-INSIST-DELAY-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-INSIST-IN-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-INTERESTED-FOR-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-MENTION-ABOUT-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
+| `PREP-NOUN-COLLOCATION-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-PRIOR-THAN-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-RELEVANT-FOR-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-RESPECT-FOR-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
@@ -228,8 +274,12 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `PREP-RESULT-TO-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-RETURN-BACK-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-SIMILAR-TO-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
+| `PREP-SINCE-DURATION-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-SUPERIOR-THAN-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
+| `PREP-TALENT-FOR-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
+| `PREP-TIME-ON-DAY-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-TO-GERUND-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
+| `PREP-TO-HOME-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-TRANS-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-TRANS-AWAIT-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-TRANS-COMPRISE-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
@@ -243,11 +293,14 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `PREP-TRANS-REGRET-001` | PREP | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `PREP-TRANS-REQUEST-001` | PREP | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `PREP-TRANS-STRESS-001` | PREP | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
+| `PREP-WORRIED-ABOUT-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-CASE-LET-001` | PRON | stable | yes | verified | pass×1 | pass×1 |
 | `PRON-OBJ-CASE-001` | PRON | candidate | yes | verified | pass×2 | pass×2 |
 | `PRON-POSS-PRONOUN-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-REFLEXIVE-AGR-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
+| `PRON-REFLEXIVE-HIMSELF-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-REFLEXIVE-SELF-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
+| `PRON-REFLEXIVE-THEIRSELVES-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-WHOSE-REL-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PUN-CAP-MID-001` | PUN | candidate | yes | verified | pass×1 | pass×1 |
 | `PUN-CONJUNCTIVE-ADVERB-001` | PUN | candidate | yes | verified | pass×1 | pass×1 |
@@ -276,8 +329,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `SUBJ-MAND-BE-001` | COND | stable | yes | verified | pass×2 | pass×1 |
 | `SUBJ-MAND-MODAL-001` | COND | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `SUBJ-MAND-VERB-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-AUX-MISSING-NEG-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-AUX-MISSING-PERFECT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-BE-AGREE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-BECAUSE-OF-CLAUSE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-COMMA-SPLICE-001` | PUN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-CORRELATIVE-BUT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-CORRELATIVE-SO-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-DANG-ELLIP-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `SYN-DANG-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-DANG-INF-001` | SYN | experimental | no | verified-with-warnings | suggested-only×1 | pass×1 |
@@ -286,24 +344,35 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `SYN-DANG-PERF-NEG-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | changed-by-other-rule×1 |
 | `SYN-DANG-PREP-GER-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `SYN-DANG-PRES-PART-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-DESPITE-CLAUSE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-DOUBLED-SUBJ-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
+| `SYN-EXISTENTIAL-THERE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-EXPLETIVE-PASSIVE-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `SYN-FRAGMENT-001` | SYN | experimental | no | verified-with-warnings | suggested-only×1 | pass×1 |
 | `SYN-FRAGMENT-REL-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-GERUND-SUBJECT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-INFINITIVE-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-INV-NOT-ONLY-DELAY-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
 | `SYN-INV-NOT-ONLY-PAST-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
 | `SYN-INV-NOT-ONLY-REFUSE-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
+| `SYN-IT-EXTRAPOSITION-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-IT-IS-NEED-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-NEG-INVERSION-001` | SYN | candidate | yes | verified | pass×4 | pass×1 |
 | `SYN-PARALLEL-LIST-001` | SYN | candidate | yes | verified-with-warnings | verified-with-other-edits×1 | changed-by-other-rule×1 |
 | `SYN-PARALLEL-NOT-ONLY-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-PASSIVE-BASE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-PASSIVE-INTRANSITIVE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-PASSIVE-TOBE-BY-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `SYN-REASON-BECAUSE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-RESUMP-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
 | `SYN-RESUMP-002` | SYN | stable | yes | verified | pass×1 | pass×1 |
 | `SYN-RESUMP-003` | SYN | stable | yes | verified-with-warnings | pass×1 | changed-by-other-rule×1 |
 | `SYN-RESUMPTIVE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-RESUMPTIVE-SUBJECT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-STACCATO-MERGE-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
+| `SYN-WH-QUESTION-DO-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `TENSE-COORD-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
+| `TENSE-COORD-LIST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-AUX-BASE-001` | TNS | candidate | yes | verified | pass×2 | pass×2 |
 | `TNS-AUX-PARTICIPLE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-DO-SUPPORT-BASE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
@@ -313,20 +382,32 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `TNS-PAST-FRAME-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-PERFECT-BY-TIME-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PRESENT-PERFECT-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
+| `TNS-PRESENT-PERFECT-PROGRESSIVE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-REPORTED-PERFECT-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-TO-INF-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `USAGE-COMPRISE-001` | USAGE | stable | yes | verified | pass×1 | pass×1 |
 | `USAGE-IRREGARDLESS-001` | USAGE | stable | yes | verified-with-warnings | verified-with-other-edits×1 | changed-by-other-rule×1 |
 | `USAGE-SUPPOSED-TO-001` | USAGE | stable | yes | verified | pass×1 | pass×1 |
+| `VAL-AGE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-ASK-WHETHER-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `VAL-BE-USED-TO-GERUND-001` | SYN | candidate | yes | verified | pass×2 | pass×1 |
+| `VAL-CAUSATIVE-BARE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `VAL-GERUND-EXT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-INFINITIVE-PAST-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `VAL-INSIST-ON-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-LIKELY-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-SAY-TELL-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `VAL-SUGGEST-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-SUGGEST-TO-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `VAL-TELL-TO-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `VAL-WORTH-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `WORD-ADJ-FORM-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `WORD-AFFECT-EFFECT-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `WORD-NOUN-FORM-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
+| `WORD-ORDER-ADVERB-OBJECT-001` | ADV | candidate | yes | verified | pass×1 | pass×1 |
+| `WORD-ORDER-ENOUGH-001` | ADV | candidate | yes | verified | pass×2 | pass×1 |
+| `WORD-ORDER-FREQ-ADVERB-001` | ADV | candidate | yes | verified | pass×1 | pass×1 |
 | `WORD-PARTICIPLE-ADJ-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `WORD-POSS-COMPOUND-002` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `WORD-POSS-IRREGULAR-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |

@@ -1404,7 +1404,7 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: 'Correct subject-verb agreement between singular scientific nouns and base verbs (e.g. "the study show" -> "the study shows").',
     match: {
       type: 'regex',
-      pattern: '\\b(the\\s+(?:study|researcher|author|analysis|experiment|investigation|paper|report|protocol))\\s+(show|demonstrate|indicate|reveal|suggest|confirm|conclude|prove)\\b',
+      pattern: '(?<!of\\s)\\b(the\\s+(?:study|researcher|author|analysis|experiment|investigation|paper|report|protocol))\\s+(show|demonstrate|indicate|reveal|suggest|confirm|conclude|prove)\\b',
       caseInsensitive: true,
     },
     replacement: '$1 shows',
@@ -1415,7 +1415,10 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     guards: ['ignore_protected_spans'],
     examples: {
       positive: [{ input: 'The study show a pattern.', expected: 'The study shows a pattern.' }],
-      negative: [{ input: 'The study shows a pattern.', expected: 'The study shows a pattern.' }],
+      negative: [
+        { input: 'The study shows a pattern.', expected: 'The study shows a pattern.' },
+        { input: 'The results of the study show a pattern.', expected: 'The results of the study show a pattern.' },
+      ],
     },
     provenance: 'Singular third-person subject requires inflected -s verb in present indicative.',
     enabled: true,
@@ -1933,7 +1936,9 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: 'Correct existential "There are a/an" with singular subject to "There is".',
     match: {
       type: 'regex',
-      pattern: '\\bThere\\s+are\\s+(a|an|one)\\s+([a-z]+)\\b',
+      // "a few" is plural and must not be mistaken for a singular "a + noun":
+      // "There are a few reasons" is already correct.
+      pattern: '\\bThere\\s+are\\s+(?!(?:a|an|one)\\s+few\\b)(a|an|one)\\s+([a-z]+)\\b',
       caseInsensitive: true,
     },
     replacement: 'There is $1 $2',

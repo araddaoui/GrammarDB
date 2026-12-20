@@ -22,6 +22,256 @@ import { RuleStore, tryCreateRuleStore } from './ruleStore';
 import { DEFAULT_MIN_AUTO_APPLY_CONFIDENCE } from './policy';
 import { decideAutoApply } from './autoApplyPolicy';
 
+interface AcceptedEditRecord {
+  trace: AppliedEditTrace;
+  candidate: CorrectionCandidate;
+}
+
+interface SimAtom {
+  ch: string;
+  origin: number | null;
+  editIndex: number | null;
+}
+
+/**
+ * Derive the net (input -> output) applied edits from the sequence of accepted
+ * pass edits. Intermediate edits that cancel out or oscillate disappear, and a
+ * net trace replays cleanly from the original input to the final output.
+ */
+function reconcileAppliedEdits(
+  originalText: string,
+  history: AcceptedEditRecord[]
+): { trace: AppliedEditTrace[]; candidates: CorrectionCandidate[]; effective: Set<AcceptedEditRecord> } {
+  const effective = new Set<AcceptedEditRecord>();
+  if (history.length === 0) return { trace: [], candidates: [], effective };
+
+  let atoms: SimAtom[] = Array.from(originalText, (ch, origin) => ({
+    ch,
+    origin,
+    editIndex: null,
+  }));
+  const deletedBy = new Map<number, number>();
+
+  for (let index = 0; index < history.length; index++) {
+    const { trace } = history[index];
+    const { start, end, original, replacement } = trace;
+    if (start < 0 || end < start || end > atoms.length) continue;
+    const removedAtoms = atoms.slice(start, end);
+    if (removedAtoms.map((atom) => atom.ch).join('') !== original) continue;
+
+    // Preserve provenance for unchanged prefix/suffix characters so a later
+    // edit that spans them does not erase an earlier edit's contribution.
+    const minLength = Math.min(original.length, replacement.length);
+    let prefix = 0;
+    while (prefix < minLength && original[prefix] === replacement[prefix]) prefix++;
+    let suffix = 0;
+    while (
+      suffix < minLength - prefix &&
+      original[original.length - 1 - suffix] === replacement[replacement.length - 1 - suffix]
+    ) {
+      suffix++;
+    }
+    const inserted: SimAtom[] = [];
+    for (let i = 0; i < prefix; i++) inserted.push(removedAtoms[i]);
+    for (let i = prefix; i < replacement.length - suffix; i++) {
+      inserted.push({ ch: replacement[i], origin: null, editIndex: index });
+    }
+    for (let i = 0; i < suffix; i++) {
+      inserted.push(removedAtoms[original.length - suffix + i]);
+    }
+    for (let i = prefix; i < original.length - suffix; i++) {
+      const atom = removedAtoms[i];
+      if (atom.origin !== null) deletedBy.set(atom.origin, index);
+    }
+    atoms = [...atoms.slice(0, start), ...inserted, ...atoms.slice(end)];
+  }
+
+  const finalText = atoms.map((atom) => atom.ch).join('');
+  if (finalText === originalText) {
+    return { trace: [], candidates: [], effective };
+  }
+
+  interface RawHunk {
+    origStart: number;
+    origEnd: number;
+    replacement: string;
+    recordIndex: number;
+    extraRecordIndices: number[];
+  }
+  const rawHunks: RawHunk[] = [];
+  let origPos = 0;
+  let pending: SimAtom[] = [];
+
+  const flush = (nextOrigin: number | null): void => {
+    const origEnd = nextOrigin === null ? originalText.length : nextOrigin;
+    const originalSegment = originalText.slice(origPos, origEnd);
+    const replacementSegment = pending.map((atom) => atom.ch).join('');
+    if (originalSegment.length > 0 || replacementSegment.length > 0) {
+      const minLength = Math.min(originalSegment.length, replacementSegment.length);
+      let prefix = 0;
+      while (
+        prefix < minLength &&
+        originalSegment[prefix] === replacementSegment[prefix]
+      ) {
+        prefix++;
+      }
+      let suffix = 0;
+      while (
+        suffix < minLength - prefix &&
+        originalSegment[originalSegment.length - 1 - suffix] ===
+          replacementSegment[replacementSegment.length - 1 - suffix]
+      ) {
+        suffix++;
+      }
+      const trimmedOriginal = originalSegment.slice(prefix, originalSegment.length - suffix);
+      const trimmedReplacement = replacementSegment.slice(prefix, replacementSegment.length - suffix);
+      const remainingAtoms = pending.slice(prefix, pending.length - suffix);
+
+      if (trimmedOriginal.length > 0 || trimmedReplacement.length > 0) {
+        let recordIndex: number | null = null;
+        const involvedRecords = new Set<number>();
+        for (let i = remainingAtoms.length - 1; i >= 0; i--) {
+          if (remainingAtoms[i].editIndex !== null) {
+            if (recordIndex === null) recordIndex = remainingAtoms[i].editIndex;
+            involvedRecords.add(remainingAtoms[i].editIndex!);
+          }
+        }
+        // Account for adjacent edits merged into this hunk.
+        for (const atom of remainingAtoms) {
+          if (atom.editIndex !== null) effective.add(history[atom.editIndex]);
+        }
+        const hunkOrigStart = origPos + prefix;
+        const hunkOrigEnd = hunkOrigStart + trimmedOriginal.length;
+        for (let cursor = hunkOrigStart; cursor < hunkOrigEnd; cursor++) {
+          const deletedIndex = deletedBy.get(cursor);
+          if (deletedIndex !== undefined) {
+            if (recordIndex === null) recordIndex = deletedIndex;
+            involvedRecords.add(deletedIndex);
+            effective.add(history[deletedIndex]);
+          }
+        }
+        if (recordIndex === null) {
+          recordIndex = history.length - 1;
+          effective.add(history[recordIndex]);
+        }
+        involvedRecords.delete(recordIndex);
+        rawHunks.push({
+          origStart: hunkOrigStart,
+          origEnd: hunkOrigEnd,
+          replacement: trimmedReplacement,
+          recordIndex,
+          extraRecordIndices: [...involvedRecords],
+        });
+      }
+    }
+    pending = [];
+    origPos = nextOrigin === null ? originalText.length : nextOrigin + 1;
+  };
+
+  for (const atom of atoms) {
+    if (atom.origin === null) {
+      pending.push(atom);
+      continue;
+    }
+    flush(atom.origin);
+  }
+  flush(null);
+
+  const buildFromHunks = (): { trace: AppliedEditTrace[]; candidates: CorrectionCandidate[] } => {
+    const trace: AppliedEditTrace[] = [];
+    const candidates: CorrectionCandidate[] = [];
+    let offset = 0;
+    for (const hunk of rawHunks) {
+      const original = originalText.slice(hunk.origStart, hunk.origEnd);
+      const start = hunk.origStart + offset;
+      const end = hunk.origEnd + offset;
+      const record = history[hunk.recordIndex];
+      trace.push({
+        ruleId: record.trace.ruleId,
+        pass: record.trace.pass,
+        start,
+        end,
+        original,
+        replacement: hunk.replacement,
+      });
+      candidates.push({
+        ...record.candidate,
+        start,
+        end,
+        status: 'auto_applied',
+      });
+      for (const extraIndex of hunk.extraRecordIndices) {
+        const extra = history[extraIndex];
+        candidates.push({
+          ...extra.candidate,
+          start,
+          end,
+          status: 'auto_applied',
+        });
+      }
+      offset += hunk.replacement.length - original.length;
+    }
+    return { trace, candidates };
+  };
+
+  // Prefer the original candidate-level edits that actually survive into the
+  // net result: their spans keep rule attribution and phrase-level diffs intact
+  // (e.g. "will drop" -> "would drop") while canceled or oscillating edits are
+  // dropped. Re-place them sequentially in case an earlier dropped edit changed
+  // the text length.
+  const trace: AppliedEditTrace[] = [];
+  const candidates: CorrectionCandidate[] = [];
+  let shadow = originalText;
+  let droppedDelta = 0;
+  let placementFailed = false;
+  for (let index = 0; index < history.length; index++) {
+    const record = history[index];
+    if (!effective.has(record)) {
+      droppedDelta += record.trace.replacement.length - record.trace.original.length;
+      continue;
+    }
+    let start = record.trace.start - droppedDelta;
+    let end = record.trace.end - droppedDelta;
+    const original = record.trace.original;
+    if (start < 0 || end > shadow.length || shadow.slice(start, end) !== original) {
+      const nearby = Math.max(0, start - 5);
+      const foundNear = shadow.indexOf(original, nearby);
+      if (foundNear !== -1) {
+        start = foundNear;
+        end = foundNear + original.length;
+      } else {
+        const first = shadow.indexOf(original);
+        if (first !== -1 && shadow.indexOf(original, first + 1) === -1) {
+          start = first;
+          end = first + original.length;
+        } else {
+          placementFailed = true;
+          break;
+        }
+      }
+    }
+    shadow = shadow.slice(0, start) + record.trace.replacement + shadow.slice(end);
+    trace.push({
+      ruleId: record.trace.ruleId,
+      pass: record.trace.pass,
+      start,
+      end,
+      original,
+      replacement: record.trace.replacement,
+    });
+    candidates.push({
+      ...record.candidate,
+      start,
+      end,
+      status: 'auto_applied',
+    });
+  }
+  if (!placementFailed && shadow === finalText) {
+    return { trace, candidates, effective };
+  }
+  return { ...buildFromHunks(), effective };
+}
+
 export class IdiomOptimaEngine {
   private rules: Rule[];
   private isRulesValid: boolean = true;
@@ -133,10 +383,9 @@ export class IdiomOptimaEngine {
     let passesExecuted = 0;
 
     const allCandidates: CorrectionCandidate[] = [];
-    const appliedCandidates: CorrectionCandidate[] = [];
     const suggestedCandidates: CorrectionCandidate[] = [];
     const suppressedCandidates: CorrectionCandidate[] = [];
-    const editTrace: AppliedEditTrace[] = [];
+    const acceptedHistory: AcceptedEditRecord[] = [];
 
     // Oscillation detector: track past states to stop loops (EX-LOOP-001)
     const seenStates = new Set<string>();
@@ -455,6 +704,7 @@ export class IdiomOptimaEngine {
 
       // 6. Application based on Engine Mode & Confidence thresholds
       const sortedToApply = [...nonOverlappingCandidates].sort((a, b) => b.start - a.start);
+      const passApplied: CorrectionCandidate[] = [];
 
       for (const cand of nonOverlappingCandidates) {
         allCandidates.push(cand);
@@ -466,7 +716,7 @@ export class IdiomOptimaEngine {
 
         if (autoApplyDecision.eligible) {
           cand.status = 'auto_applied';
-          appliedCandidates.push(cand);
+          passApplied.push(cand);
         } else if (cand.confidence >= 0.90 || config.mode === 'suggest') {
           cand.status = 'suggested';
           suggestedCandidates.push(cand);
@@ -478,38 +728,64 @@ export class IdiomOptimaEngine {
 
       if (config.mode === 'autoApply' && sortedToApply.length > 0) {
         let mutableText = currentText;
-        let appliedInPass = false;
+        const passEdits: AcceptedEditRecord[] = [];
         for (const cand of sortedToApply) {
           if (cand.status === 'auto_applied') {
-            editTrace.push({
-              ruleId: cand.ruleId,
-              pass: passesExecuted,
-              start: cand.start,
-              end: cand.end,
-              original: cand.original,
-              replacement: cand.replacement,
+            passEdits.push({
+              trace: {
+                ruleId: cand.ruleId,
+                pass: passesExecuted,
+                start: cand.start,
+                end: cand.end,
+                original: cand.original,
+                replacement: cand.replacement,
+              },
+              candidate: cand,
             });
             mutableText =
               mutableText.slice(0, cand.start) +
               cand.replacement +
               mutableText.slice(cand.end);
-            appliedInPass = true;
           }
         }
 
         // Only an actual edit can oscillate. A pass that merely re-proposes
         // suggestions leaves the text identical and must not trip the guard.
-        if (appliedInPass) {
-          // Loop / oscillation detection (EX-LOOP-001)
+        if (passEdits.length > 0) {
+          // Loop / oscillation detection (EX-LOOP-001). A rejected pass must
+          // leave no applied edits in the accounting and no applied statuses.
           if (seenStates.has(mutableText)) {
-            // Detected oscillation or duplicate loop state: halt passes immediately
             console.warn('EX-LOOP-001 fired: Detected edit oscillation/loop. Halting execution pass.');
+            for (const cand of passApplied) {
+              cand.status = 'conflict_dropped';
+              suppressedCandidates.push(cand);
+            }
             break;
           }
 
+          acceptedHistory.push(...passEdits);
           seenStates.add(mutableText);
           currentText = mutableText;
           textModifiedInPass = true;
+        }
+      }
+    }
+
+    // Report net applied edits (input -> final output) rather than every
+    // intermediate pass edit. Oscillating or superseded edits cancel out here.
+    const {
+      trace: editTrace,
+      candidates: appliedCandidates,
+      effective: effectiveApplied,
+    } = reconcileAppliedEdits(inputText, acceptedHistory);
+
+    // Align candidate statuses with the net outcome: a candidate that was
+    // undone or overwritten before the final state is not "auto_applied".
+    for (const candidate of allCandidates) {
+      if (candidate.status === 'auto_applied') {
+        const source = acceptedHistory.find((record) => record.candidate === candidate);
+        if (source && !effectiveApplied.has(source)) {
+          candidate.status = 'conflict_dropped';
         }
       }
     }

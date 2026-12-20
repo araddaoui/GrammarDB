@@ -82,6 +82,99 @@ function regression(
   };
 }
 
+const COVERAGE_GAP_RULE_IDS: string[] = [
+  'PRON-REFLEXIVE-THEIRSELVES-001',
+  'PRON-REFLEXIVE-HIMSELF-001',
+  'PREP-AWARE-OF-001',
+  'PREP-DIFFERENT-FROM-001',
+  'BC-MASS-RESEARCH-001',
+  'SYN-PASSIVE-INTRANSITIVE-001',
+  'SYN-IT-IS-NEED-001',
+  'DET-SO-SUCH-001',
+  'SYN-RESUMPTIVE-SUBJECT-001',
+  'BC-CONTRACTION-THEYRE-001',
+  'ART-DECADE-001',
+  'PREP-TIME-ON-DAY-001',
+  'AGR-PRON-SUBJECT-COORD-003',
+  'NUM-MEASURE-PLURAL-001',
+  'PREP-SINCE-DURATION-001',
+  'NUM-CARDINAL-PLURAL-001',
+  'DET-DEM-PLURAL-NOUN-001',
+  'NUM-ONE-OF-PLURAL-001',
+  'DET-EACH-SINGULAR-001',
+  'DET-ANOTHER-PLURAL-001',
+  'DET-OTHERS-ADJ-001',
+  'DET-MOST-OF-001',
+  'TNS-PRESENT-PERFECT-PROGRESSIVE-001',
+  'COND-IF-WILL-PRESENT-001',
+  'AGR-THERE-IS-QUANT-PLURAL-001',
+  'TENSE-COORD-LIST-001',
+  'VAL-CAUSATIVE-BARE-001',
+  'VAL-WORTH-GERUND-001',
+  'VAL-SUGGEST-GERUND-001',
+  'VAL-BE-USED-TO-GERUND-001',
+  'SYN-INFINITIVE-GERUND-001',
+  'VAL-AGE-001',
+  'ADV-GOOD-WELL-001',
+  'ADV-FLAT-MANNER-001',
+  'WORD-ORDER-ADVERB-OBJECT-001',
+  'WORD-ORDER-FREQ-ADVERB-001',
+  'SYN-NEG-INVERSION-001',
+  'SYN-CORRELATIVE-BUT-001',
+  'SYN-CORRELATIVE-SO-001',
+  'SYN-DESPITE-CLAUSE-001',
+  'SYN-BECAUSE-OF-CLAUSE-001',
+  'ART-MISSING-INDEFINITE-PROFESSION-001',
+  'ART-MISSING-INDEFINITE-PROFESSION-002',
+  'ART-MISSING-INDEFINITE-OBJECT-001',
+  'ART-ABSTRACT-MASS-001',
+  'SYN-IT-EXTRAPOSITION-001',
+  'SYN-EXISTENTIAL-THERE-001',
+  'SYN-AUX-MISSING-NEG-001',
+  'SYN-AUX-MISSING-PERFECT-001',
+  'SYN-GERUND-SUBJECT-001',
+  'WORD-ORDER-ENOUGH-001',
+  'SYN-WH-QUESTION-DO-001',
+];
+
+const BROADENING_RULE_IDS: string[] = [
+  'BC-MISSING-APOSTROPHE-001',
+  'BC-THEIR-EXISTENTIAL-001',
+  'PREP-BY-FOOT-001',
+  'PREP-FAMOUS-FOR-001',
+  'PREP-FULL-OF-001',
+  'PREP-ACCUSTOMED-TO-001',
+  'PREP-ADDICTED-TO-001',
+  'PREP-EMOTION-OF-001',
+  'PREP-NOUN-COLLOCATION-001',
+  'PREP-TALENT-FOR-001',
+  'PREP-FOCUS-ON-001',
+  'PREP-WORRIED-ABOUT-001',
+  'VAL-TELL-TO-001',
+  'ART-MUSICAL-INSTRUMENT-001',
+  'PREP-TO-HOME-001',
+  'ART-ACRONYM-001',
+  'NUM-FE-PLURAL-001',
+  'NUM-COMPOUND-PLURAL-001',
+  'DET-WHOLE-THE-001',
+  'DET-QUANT-COUNTABILITY-001',
+  'AGR-MEASURE-AMOUNT-001',
+  'AGR-ICS-SUBJECT-SINGULAR-001',
+  'AGR-NEWS-SINGULAR-001',
+  'DET-EVERY-SINGULAR-001',
+  'DET-BOTH-ALL-PLURAL-001',
+  'AGR-SINCE-PAST-001',
+  'VAL-GERUND-EXT-001',
+  'VAL-INSIST-ON-GERUND-001',
+  'AGR-THERE-MUCH-SINGULAR-001',
+  'DET-COMPARATIVE-OF-TWO-001',
+  'BC-PREP-AFRAID-OF-001',
+  'BC-PREP-GOOD-AT-001',
+];
+
+const COVERAGE_GAP_CASE = 'adversarial passage: remaining coverage gaps are corrected';
+const BROADENING_CASE = 'broadened coverage families correct held-out sentences';
+
 const PROMOTION_LIST: RulePromotion[] = [
   // --- Pilot-corpus evidence -------------------------------------------------
   pilot('ART-MASS-001', 1, 1, 0, 0, 'Pilot v1 after attributive-noun guard: a equipment fixed; a software engineer untouched.'),
@@ -192,6 +285,27 @@ const PROMOTION_LIST: RulePromotion[] = [
   regression('SYN-DANG-PRES-PART-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Dangling intransitive participle resolved to a finite temporal clause.'),
   regression('TENSE-COORD-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Coordinated verb agrees in tense with its past-tense conjunct.'),
   regression('PRON-OBJ-CASE-001', 'grammarAdversarial.test.ts', 'grammar adversarial corpus resolves every gold issue with no regressions', 'Object-case pronoun after verb or preposition, including coordinated conjuncts.'),
+
+  // --- Adversarial passage coverage-gap families -----------------------------
+  ...COVERAGE_GAP_RULE_IDS.map((ruleId) =>
+    regression(
+      ruleId,
+      'adversarialPassage.test.ts',
+      COVERAGE_GAP_CASE,
+      'Exercised end-to-end by the adversarial passage regression suite.'
+    )
+  ),
+  ...BROADENING_RULE_IDS.map((ruleId) =>
+    regression(
+      ruleId,
+      'coverageBroadening.test.ts',
+      BROADENING_CASE,
+      'Exercised end-to-end by the coverage-broadening regression suite.'
+    )
+  ),
+  regression('BC-PREP-EXPLAIN-TO-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Explain takes "to" before its indirect object.'),
+  regression('EMBED-QUESTION-REPORTED-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Embedded wh-question uses declarative word order.'),
+  regression('AGR-HEAD-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Matrix verb agrees with the head noun across an intervening relative clause.'),
 ];
 
 export const RULE_PROMOTIONS: Readonly<Record<string, RulePromotion>> = Object.fromEntries(

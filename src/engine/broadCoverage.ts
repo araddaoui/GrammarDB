@@ -53,6 +53,7 @@ import {
   type GrammaticalPerson,
 } from './morphology';
 import { baseToPastParticiple, baseToPastTense } from './danglingModifiers';
+import { analyzeCoverageGaps } from './coverageGaps';
 
 interface Term {
   text: string;
@@ -81,6 +82,68 @@ interface SubjectInfo {
   end: number;
   coordinated: boolean;
 }
+
+/**
+ * Nouns with a dominant uncountable reading that the shared mass-noun table
+ * deliberately leaves out because they also have ordinary count readings
+ * ("a work of art", "a time to rest"). The indefinite-article analyser must
+ * not insert "a/an" before their predicative use ("The key is hard work").
+ */
+/** Plural measure nouns that act as a singular amount in "Ten years is a long time". */
+const MEASURE_AMOUNT_NOUNS = new Set([
+  'years',
+  'months',
+  'weeks',
+  'days',
+  'hours',
+  'minutes',
+  'seconds',
+  'decades',
+  'centuries',
+  'miles',
+  'kilometers',
+  'kilometres',
+  'kilograms',
+  'pounds',
+  'dollars',
+  'euros',
+  'meters',
+  'metres',
+  'liters',
+  'litres',
+]);
+
+const UNCOUNTABLE_PREDICATE_NOUNS = new Set([
+  'work',
+  'news',
+  'money',
+  'music',
+  'progress',
+  'homework',
+  'housework',
+  'bread',
+  'rice',
+  'food',
+  'time',
+  'health',
+  'happiness',
+  'patience',
+  'courage',
+  'electricity',
+  'energy',
+  'pollution',
+  'rain',
+  'snow',
+  'wind',
+  'air',
+  'light',
+  'laughter',
+  'salt',
+  'sugar',
+  'coffee',
+  'tea',
+  'milk',
+]);
 
 const COMMON_WORD_PRIORITY = new Set([
   'a',
@@ -309,6 +372,13 @@ const INSTITUTIONAL_COLLECTIVES = new Set([
   'committee', 'board', 'panel', 'jury', 'agency', 'company', 'organization',
   'government', 'department', 'university', 'institution', 'council',
   'commission', 'authority', 'bureau', 'court', 'senate', 'parliament',
+]);
+
+/** Verbs whose base form is identical to the simple past ("let", "put", ...). */
+const ZERO_PAST_VERBS = new Set([
+  'bet', 'burst', 'cast', 'cost', 'cut', 'fit', 'hit', 'hurt', 'let', 'put',
+  'quit', 'read', 'rid', 'set', 'shed', 'shut', 'slit', 'split', 'spread',
+  'thrust', 'upset', 'wed', 'wet',
 ]);
 
 /**
@@ -710,7 +780,13 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
         for (let j = index - 2; j >= 0; j--) {
           const leftTerm = terms[j];
           if (leftTerm.normal === ',' || /^[.!?;:]$/.test(leftTerm.text)) break;
-          if (isLikelyFiniteVerb(leftTerm, terms, j)) {
+          const leftClauseHasVerb =
+            hasTag(leftTerm, 'Verb') ||
+            hasTag(leftTerm, 'PastTense') ||
+            hasTag(leftTerm, 'Copula') ||
+            hasTag(leftTerm, 'Auxiliary') ||
+            hasTag(leftTerm, 'Modal');
+          if (leftClauseHasVerb) {
             sawVerbInLeftClause = true;
             break;
           }
@@ -872,7 +948,22 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
   // `nouns` is collected right-to-left, so nouns[0] is the syntactic head of a
   // simple noun phrase. For a coordination the leftmost conjunct is the more
   // informative label, but number is forced to plural below either way.
-  const head = coordinated ? nouns[nouns.length - 1] : nouns[0];
+  let head = coordinated ? nouns[nouns.length - 1] : nouns[0];
+  // A sentence- or clause-initial gerund is the head of its own phrase even
+  // when its object is a plural noun ("Writing papers in English is ..."). The
+  // object noun sits closer to the verb, so it must not become the agreement
+  // controller.
+  if (!coordinated && !sawOr) {
+    const clauseInitialGerund = nouns.find((noun) => {
+      if (!hasTag(noun, 'Gerund')) return false;
+      const idx = terms.indexOf(noun);
+      const previous = terms[idx - 1];
+      if (!previous) return true;
+      if (/^[.!?;:]$/.test(previous.text) || previous.normal === ',') return true;
+      return ['and', 'but', 'or', 'so'].includes(previous.normal);
+    });
+    if (clauseInitialGerund) head = clauseInitialGerund;
+  }
   const headIndex = terms.indexOf(head);
 
   let number: SubjectInfo['number'];
@@ -1160,7 +1251,10 @@ const PARTICIPLE_TO_PAST: Readonly<Record<string, string>> = (() => {
   for (const [, forms] of Object.entries(IRREGULAR_VERBS)) {
     const participle = forms.participle.toLowerCase();
     const past = forms.past.toLowerCase();
-    if (participle !== past) map[participle] = past;
+    // Keep identity mappings too ("sent" -> "sent", "read" -> "read"). Without
+    // them, "has sent" fell through to the regular -ed machinery and produced
+    // the non-word "sented".
+    map[participle] = past;
   }
   return map;
 })();
@@ -1197,6 +1291,9 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
 
     for (let i = 0; i < sentence.terms.length; i++) {
       const term = sentence.terms[i];
+      // A phrasal-verb particle ("waking up", "give in") is never the finite
+      // agreement verb of the clause, even when the tagger offers a verb tag.
+      if (hasTag(term, 'Particle')) continue;
       if (!isLikelyFiniteVerb(term, sentence.terms, i)) continue;
       if (isMandativeContext(sentence.terms, i)) continue;
       if (isSubjunctiveContext(sentence.terms, i)) continue;
@@ -1245,6 +1342,15 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
 
       const subject = findSubject(sentence.terms, i);
       if (!subject || subject.agreement === 'unknown') continue;
+      // A measured amount is a single quantity before "a/an + noun":
+      // "Ten years is a long time", "Fifty dollars is a fair price".
+      if (
+        ['is', 'was'].includes(term.normal) &&
+        MEASURE_AMOUNT_NOUNS.has(subject.head.normal) &&
+        ['a', 'an'].includes(sentence.terms[i + 1]?.normal ?? '')
+      ) {
+        continue;
+      }
       // Parenthetical citations ("(see Figure 2)") contain imperatives, not
       // finite agreement verbs. Do not read the matrix subject into them.
       {
@@ -1272,10 +1378,47 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       ) {
         continue;
       }
+      // A human collective with an explicit plural finite verb ("The staff
+      // are friendly", "the team have") is accepted British agreement, not a
+      // singular-subject error. A bare base form ("The team conduct") is still
+      // treated as an agreement slip and corrected.
+      if (
+        HUMAN_COLLECTIVES.has(subject.head.normal) &&
+        ['are', 'were', 'have', 'do'].includes(term.normal)
+      ) {
+        continue;
+      }
+
+      // A lexical verb reading directly before a past-tense verb is a noun
+      // ("further research followed"), not a finite agreement verb: two
+      // inflected finite verbs cannot be adjacent without an auxiliary.
+      {
+        const nextTerm = sentence.terms[i + 1];
+        if (
+          nextTerm &&
+          !hasTag(term, 'Auxiliary') &&
+          (hasTag(nextTerm, 'PastTense') || isPastTense(nextTerm))
+        ) {
+          continue;
+        }
+      }
 
       const current = verbAgreement(term);
       if (!current) continue;
       if (current.agreement === subject.agreement) continue;
+
+      // Zero-past homographs ("let", "set", "put", ...) after a clear past
+      // verb in the same narrative are past tense, not a base-form agreement
+      // error. "The manager made me rewrite it, and she let him leave" must
+      // not become "she lets him leave".
+      if (
+        ZERO_PAST_VERBS.has(term.normal) &&
+        sentence.terms
+          .slice(0, i)
+          .some((candidate) => isPastTense(candidate) || hasTag(candidate, 'PastTense'))
+      ) {
+        continue;
+      }
 
       // A base form in a past-time frame is a past-tense verb, not a
       // present-tense agreement error ("Last week, the team conduct ..." or
@@ -1944,7 +2087,7 @@ function addPassiveParticipleCandidates(text: string): CorrectionCandidate[] {
  * by the passive-base family. (Tags alone cannot distinguish them.)
  */
 const PASSIVE_BASE_NOUN_GUARD: ReadonlySet<string> = new Set([
-  'use', 'provide', 'message', 'stock', 'contract', 'cycle',
+  'use', 'provide', 'message', 'stock', 'contract', 'cycle', 'wont',
 ]);
 
 /** be + base verb -> be + past participle ("is submit" -> "is submitted"). */
@@ -2112,19 +2255,24 @@ function addConditionalCandidates(text: string): CorrectionCandidate[] {
   }
 
   // "If a researcher had access, the manuscript will ..." -> "would".
-  const IF_CLAUSE = /\bif\b([^,.;!?]{1,90}),\s*([^.;!?]{0,120})/gi;
+  // The apodosis stops at the next comma so a following clause (", and if he
+  // will come tomorrow") is not dragged into the hypothetical.
+  const IF_CLAUSE = /\bif\b([^,.;!?]{1,90}),\s*([^,.;!?]{0,120})/gi;
   while ((match = IF_CLAUSE.exec(text)) !== null) {
     if (!/\b(had|were|could)\b/i.test(match[1])) continue;
     if (!/\bwill\b/i.test(match[2])) continue;
-    const willOffset = match[0].search(/\bwill\b/i);
-    if (willOffset < 0) continue;
-    const start = match.index + willOffset;
+    const commaInMatch = match[0].indexOf(',');
+    if (commaInMatch < 0) continue;
+    const tail = match[0].slice(commaInMatch + 1);
+    const willInTail = tail.search(/\bwill\b/i);
+    if (willInTail < 0) continue;
+    const start = match.index + commaInMatch + 1 + willInTail;
     candidates.push(
       makeTextCandidate(
         'COND-APODOSIS-WILL-001',
         start,
         start + 4,
-        match[0].slice(willOffset, willOffset + 4),
+        match[0].slice(commaInMatch + 1 + willInTail, commaInMatch + 1 + willInTail + 4),
         'would',
         0.98,
         'COND',
@@ -2506,6 +2654,14 @@ function addDeterminerCandidates(text: string, sentences: Sentence[]): Correctio
   ]);
   while ((match = THERE_EXPLETIVE.exec(text)) !== null) {
     if (!PLURAL_QUANTIFIERS.has(match[2].toLowerCase()) && !isCountPlural(match[2])) continue;
+    // "There is a few water": "water" is a mass noun, so the quantifier fix
+    // turns "few water" into "little water" and the copula must stay singular.
+    if (/\ba\s+few\b/i.test(match[0])) {
+      const nextWord = text
+        .slice(match.index + match[0].length)
+        .match(/^\s+([a-z]+)\b/i)?.[1];
+      if (nextWord && isMassNoun(nextWord)) continue;
+    }
     const replacement = match[1].toLowerCase() === 'was' ? 'were' : 'are';
     // Target only the copula so this edit can coexist with the quantifier fix
     // ("little errors" -> "few errors") in the same clause.
@@ -2949,6 +3105,18 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     'given', 'considering', 'regarding', 'concerning', 'according', 'based',
     'compared', 'due', 'owing', 'thanks',
   ]);
+  const COORDINATORS = new Set(['and', 'but', 'so', 'yet', 'or', 'nor', 'then', 'also']);
+  // A finite clause opened by a subordinator is dependent, so the comma
+  // after it is not a splice. Recognize a conjunction in front too:
+  // "... , and if he will come tomorrow, we will begin."
+  const startsWithSubordinateClause = (words: string[]): boolean => {
+    const first = words[0]?.toLowerCase() ?? '';
+    if (SUBORDINATE_OPENERS.has(first)) return true;
+    if (COORDINATORS.has(first) && words.length > 1) {
+      return SUBORDINATE_OPENERS.has(words[1].toLowerCase());
+    }
+    return false;
+  };
   while ((match = COMMA_SPLICE.exec(text)) !== null) {
     const commaOffset = match[0].indexOf(',');
     if (commaOffset < 0) continue;
@@ -2958,7 +3126,7 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     if (words.length < 3) continue;
     if (/ing$/i.test(words[0])) continue;
     if (DISCOURSE_MARKERS.has(words[words.length - 1].toLowerCase())) continue;
-    if (SUBORDINATE_OPENERS.has(words[0].toLowerCase())) continue;
+    if (startsWithSubordinateClause(words)) continue;
     const tail = text.slice(match.index + match[0].length).match(/^[^.;!?]*/)?.[0] ?? '';
     const nextComma = tail.indexOf(',');
     if (nextComma >= 0) {
@@ -2997,7 +3165,7 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     if (words.length < 3) continue;
     if (/ing$/i.test(words[0])) continue;
     if (DISCOURSE_MARKERS.has(words[words.length - 1].toLowerCase())) continue;
-    if (SUBORDINATE_OPENERS.has(words[0].toLowerCase())) continue;
+    if (startsWithSubordinateClause(words)) continue;
     const tail = text.slice(match.index + match[0].length).match(/^[^.;!?]*/)?.[0] ?? '';
     const nextComma = tail.indexOf(',');
     if (nextComma >= 0) {
@@ -3064,22 +3232,11 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     );
   }
 
-  // "He is not only X but also Y" -> "He not only is X but also Y".
-  const NOT_ONLY = /\b(is|are|was|were)\s+not only\b/gi;
-  while ((match = NOT_ONLY.exec(text)) !== null) {
-    candidates.push(
-      makeTextCandidate(
-        'SYN-PARALLEL-NOT-ONLY-001',
-        match.index,
-        match.index + match[0].length,
-        match[0],
-        `not only ${match[1]}`,
-        0.98,
-        'SYN',
-        'Keep the two "not only ... but also" members in the same grammatical form.'
-      )
-    );
-  }
+  // "He is not only a skilled linguist but also teaches" is ordinary,
+  // grammatical English. Moving "is" after "not only" produced the unnatural
+  // "He not only is ...", so the copula frame is deliberately left alone.
+  // The genuinely non-parallel patterns are handled by BUT_ALSO_PRONOUN and
+  // NOT_ONLY_FRONTED below.
 
   // "to read ..., to answer ..., and then they should write" -> "and then to write".
   const LIST_PARALLEL =
@@ -4153,11 +4310,15 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
   }
 
   // "She has finished the report yesterday." -> "She finished the report yesterday."
+  // But never after a perfect modal: "would have failed" is already correct.
+  const MODAL_PERFECT_BEFORE =
+    /\b(?:would|could|should|may|might|must|can|will|shall)\b(?:\s+(?:not|never|also|already|just|still|only|even|perhaps|probably|certainly|definitely|likely|maybe|simply|actually|really|always|often|sometimes|usually))?\s*$/i;
   for (const sentence of sentences) {
     if (!DEFINITE_PAST_TIME.test(sentence.text)) continue;
     const HAS_HAVE = /\b(has|have)\s+(not\s+)?([a-z]+)\b/gi;
     while ((match = HAS_HAVE.exec(sentence.text)) !== null) {
       if (match[2]) continue;
+      if (MODAL_PERFECT_BEFORE.test(sentence.text.slice(0, match.index))) continue;
       const participle = match[3].toLowerCase();
       if (participle === 'been' || participle === 'being') continue;
       if (!isParticipleLike(participle)) continue;
@@ -4795,6 +4956,7 @@ function addArticleAndWordFormCandidates(text: string, sentences: Sentence[]): C
       if (!noun || !hasTag(noun, 'Noun') || hasTag(noun, 'Pronoun')) continue;
       if (hasTag(noun, 'Plural') || hasTag(noun, 'ProperNoun') || hasTag(noun, 'Gerund')) continue;
       if (isMassNoun(noun.normal) || isCountPlural(noun.normal)) continue;
+      if (UNCOUNTABLE_PREDICATE_NOUNS.has(noun.normal)) continue;
       if (ARTICLE_OR_QUANTIFIER.has(noun.normal)) continue;
       // An unknown token is likely a typo the tagger mislabelled as a noun
       // ("consistent woth the ..."); wait until spelling is repaired.
@@ -5105,6 +5267,7 @@ export function analyzeBroadCoverage(
     ...addArticleAndWordFormCandidates(text, sentences),
     ...addPunctuationAndListCandidates(text, sentences),
     ...addUsageAndFormCandidates(text, sentences),
+    ...analyzeCoverageGaps(text, protectedSpans),
   ];
   return dedupeAndFilter(candidates, protectedSpans);
 }

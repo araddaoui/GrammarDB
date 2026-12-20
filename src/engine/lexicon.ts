@@ -108,6 +108,7 @@ export const MASS_NOUNS: ReadonlySet<string> = new Set([
   'training',
   'traffic',
   'vocabulary',
+  'water',
   'weather',
 ]);
 
@@ -130,6 +131,7 @@ export const MASS_NOUN_PLURALS: Readonly<Record<string, string>> = Object.freeze
   trainings: 'training',
   traffics: 'traffic',
   vocabularies: 'vocabulary',
+  waters: 'water',
   weathers: 'weather',
 });
 
@@ -601,10 +603,11 @@ export const PREPOSITION_FRAMES: ReadonlyArray<{
   },
   {
     id: 'BC-PREP-GOOD-AT-001',
-    pattern: /\b(good|bad|excellent|skilled|proficient)\s+in\s+([a-z]+ing)\b/gi,
+    pattern:
+      /\b(good|bad|excellent|skilled|proficient)\s+in\s+([a-z]+ing|mathematics|maths|math|physics|chemistry|biology|science|history|geography|English|French|Arabic|Spanish|German|Italian|Chinese|Japanese|Russian|Portuguese|Turkish|literature|grammar|programming|coding|computing|economics|accounting|law|medicine|engineering|art|music|dance|sports?)\b/gi,
     replacement: '$1 at $2',
     confidence: 0.98,
-    rationale: 'Ability is expressed with "good/bad/skilled at" + gerund.',
+    rationale: 'Ability is expressed with "good/bad/skilled at" + gerund or subject.',
   },
   {
     id: 'BC-PREP-EXPLAIN-TO-001',

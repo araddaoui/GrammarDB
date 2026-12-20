@@ -488,7 +488,10 @@ function extractCoordinatedTenseCandidates(
       const nextTokenLower = v2Idx + 1 < tokens.length ? tokens[v2Idx + 1].lower : '';
 
       // Case A: 3rd-person singular present tense verb (e.g., "announces")
-      if (PRES3_TO_PAST.has(v2.lower)) {
+      // Guard the same perception/causative matrix verbs as Case B: "made me
+      // rewrite the report, and she lets him leave" is not a tense slip to
+      // force back to "let" after agreement has been fixed.
+      if (!PERCEPTION_OR_CAUSATIVE_PAST.has(v1.lower) && PRES3_TO_PAST.has(v2.lower)) {
         const pastForm = PRES3_TO_PAST.get(v2.lower)!;
         if (pastForm === v2.lower) continue;
 
@@ -776,6 +779,12 @@ function extractEmbeddedQuestionCandidates(
   sentenceStart: number
 ): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
+  const participleWords = new Set<string>();
+  for (const inflections of IRREGULAR_VERBS) {
+    if (inflections.v3) participleWords.add(inflections.v3.toLowerCase());
+  }
+  const isParticipleLike = (word: string): boolean =>
+    participleWords.has(word) || /^[a-z]{3,}(?:ed|en)$/.test(word);
 
   // 3A. Copular un-inversion: [Reporting Verb] ([indirect obj]) [wh-phrase] [is|are|was|were] [Subject NP (+ PP tail)]
   // No comma/quote between reporting verb and wh-phrase so direct speech ("He asked, 'What was...'") is strictly untouched.
@@ -789,17 +798,35 @@ function extractEmbeddedQuestionCandidates(
     const prefixBeforeWh = m[1];
     const whPhrase = m[2];
     const copula = m[3];
-    const subjectNP = m[4];
+    let subjectNP = m[4];
 
     // Guard against dummy "there" or finite verb swallowed inside subjectNP
     if (/^there\b/i.test(subjectNP.trim())) continue;
     if (INTERVENING_FINITE_VERBS.test(subjectNP)) continue;
 
+    // A passive/perfect participle can be swallowed into the subject NP
+    // ("why was the reaction delayed" -> NP "the reaction delayed"). The
+    // copula must precede that participle: "why the reaction was delayed".
+    let predicateParticiple = '';
+    const npTokens = subjectNP.trim().split(/\s+/);
+    const lastToken = npTokens[npTokens.length - 1]?.toLowerCase() ?? '';
+    const beforeLast = npTokens[npTokens.length - 2]?.toLowerCase() ?? '';
+    if (
+      npTokens.length >= 3 &&
+      isParticipleLike(lastToken) &&
+      !/ly$/.test(beforeLast)
+    ) {
+      predicateParticiple = npTokens.pop() ?? '';
+      subjectNP = npTokens.join(' ');
+    }
+
     const whStartInMatch = prefixBeforeWh.length;
     const editStart = sentenceStart + m.index + whStartInMatch;
     const editEnd = sentenceStart + m.index + m[0].length;
     const originalSlice = sentenceText.slice(editStart - sentenceStart, editEnd - sentenceStart);
-    const replacementSlice = `${whPhrase} ${subjectNP} ${copula.toLowerCase()}`;
+    const replacementSlice = predicateParticiple
+      ? `${whPhrase} ${subjectNP} ${copula.toLowerCase()} ${predicateParticiple}`
+      : `${whPhrase} ${subjectNP} ${copula.toLowerCase()}`;
 
     if (originalSlice === replacementSlice) continue;
 
