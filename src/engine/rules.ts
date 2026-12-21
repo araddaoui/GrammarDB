@@ -1148,10 +1148,10 @@ export const COMPREHENSIVE_RULES: Rule[] = [
       // The trailing subject is followed either by the end of the clause or by a
       // participial predicate ("why was the reaction delayed"); in both cases
       // the finite verb moves after the subject.
-      pattern: '\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+((?:(?:the|a|an|this|that|these|those|my|our|their|his|her|its)\\s+)?[a-z]+(?:\\s+(?![a-z]+(?:ed|en|ing)\\b)[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en|ing)\\b)',
+      pattern: '\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+((?:(?:me|us|him|her|them|you)\\s+)?)(where|why|what|when|who)\\s+(is|was|are|were)\\s+((?:(?:the|a|an|this|that|these|those|my|our|their|his|her|its)\\s+)?[a-z]+(?:\\s+(?![a-z]+(?:ed|en|ing)\\b)[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en|ing)\\b)',
       caseInsensitive: true,
     },
-    replacement: '$1 $2 $4 $3',
+    replacement: '$1 $2$3 $5 $4',
     confidence: 0.985,
     priority: 93,
     autoApply: true,
@@ -1162,8 +1162,12 @@ export const COMPREHENSIVE_RULES: Rule[] = [
         { input: 'They wondered where was the laboratory.', expected: 'They wondered where the laboratory was.' },
         { input: 'We explained why was the reaction delayed.', expected: 'We explained why the reaction was delayed.' },
         { input: 'He didn\'t know who was the author.', expected: 'He didn\'t know who the author was.' },
+        { input: 'He asked me where was I working.', expected: 'He asked me where I was working.' },
       ],
-      negative: [{ input: 'They wondered where the laboratory was.', expected: 'They wondered where the laboratory was.' }],
+      negative: [
+        { input: 'They wondered where the laboratory was.', expected: 'They wondered where the laboratory was.' },
+        { input: 'He asked me where I was working.', expected: 'He asked me where I was working.' },
+      ],
     },
     provenance: 'Embedded interrogative complements in indirect speech require canonical Subject-Auxiliary order.',
     enabled: true,

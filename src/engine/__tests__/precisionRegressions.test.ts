@@ -56,6 +56,26 @@ const UNCHANGED: string[] = [
   'The goods are here.',
   // Ditransitive relative clauses keep their indirect object.
   'The book that he gave me was old.',
+  // Wave 2 valency guards: lexicalised gerund nouns, perception/causative
+  // verbs, and lexicalised \"too...to\" nouns stay untouched.
+  'She manages accounting.',
+  'The company agreed accounting.',
+  'The professor encouraged them not to give up.',
+  'I saw him running.',
+  'We heard her singing.',
+  'She made him rewrite the report.',
+  'The room was too small for the meeting.',
+  'The meeting was too important to miss.',
+  'I was too busy to meetings.',
+  'He left without informing anybody.',
+  'He went without saying goodbye.',
+  // Complementizer \"that\" and non-relative contexts are not \"whose\".
+  'The report shows that its profits fell.',
+  'The fact that its main objective is to promote cooperation is important.',
+  'The company announced that its profits fell.',
+  // Reported wh-questions and relative clauses.
+  'One of them asked me where I was working before I joined the university.',
+  'Yesterday, the professor who teaches several courses arrived.',
 ];
 
 test('wave 0 precision regressions use the correct repair', () => {

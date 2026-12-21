@@ -1518,7 +1518,20 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
 
       // A base form in a past-time frame is a past-tense verb, not a
       // present-tense agreement error ("Last week, the team conduct ..." or
-      // "After they corrected the labels, the team conduct ...").
+      // "After they corrected the labels, the team conduct ..."). A relative
+      // clause is the exception: after "who/which/that" the base form cannot
+      // be a simple-past verb (the past would be an inflected form), so a
+      // singular antecedent still requires agreement ("a professor who teach"
+      // -> "who teaches" even in a past-time narrative).
+      const subjectIndex = sentence.terms.indexOf(subject.head);
+      const relativeClauseSubject = sentence.terms
+        .slice(subjectIndex + 1, i)
+        .some(
+          (between, offset) =>
+            RELATIVE_PRONOUNS.has(between.normal) &&
+            (between.normal !== 'that' ||
+              isRelativeThatPronoun(sentence.terms, subjectIndex + 1 + offset))
+        );
       if (
         subject.agreement === 'third-singular' &&
         current.agreement === 'non-third-singular' &&
@@ -1526,6 +1539,7 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
         // ("the information were inaccurate last week"); only base present
         // forms are ambiguous with the past narrative.
         !['was', 'were'].includes(term.normal) &&
+        !relativeClauseSubject &&
         hasPastTimeFrame(sentence)
       ) {
         continue;
@@ -4998,10 +5012,12 @@ function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): Co
     }
 
     // Possessive relative determiner:
-    // "The book which cover is torn ..." -> "whose cover".
+    // "The book which cover is torn ..." -> "whose cover";
+    // "an institution that its main objective is ..." -> "whose main objective is".
     for (let i = 1; i < terms.length; i++) {
       const relative = terms[i];
       if (!['which', 'that'].includes(relative.normal)) continue;
+      if (relative.normal === 'that' && !isRelativeThatPronoun(terms, i)) continue;
       const antecedent = terms[i - 1];
       if (
         !hasTag(antecedent, 'Noun') &&
@@ -5010,6 +5026,47 @@ function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): Co
         continue;
       }
       if (hasTag(antecedent, 'Pronoun') || hasTag(antecedent, 'Verb')) continue;
+
+      // Relative pronoun + resumptive possessive determiner:
+      // "an institution that its main objective is ..." -> "whose main objective is".
+      const possessive = terms[i + 1];
+      if (
+        possessive &&
+        ['its', 'their', 'his', 'her', 'my', 'our', 'your'].includes(possessive.normal) &&
+        (hasTag(possessive, 'Possessive') ||
+          hasTag(possessive, 'Pronoun') ||
+          hasTag(possessive, 'Determiner'))
+      ) {
+        let j = i + 2;
+        while (j < terms.length && hasTag(terms[j], 'Adjective')) j++;
+        const noun = terms[j];
+        const verb = terms[j + 1];
+        if (!noun || !verb) continue;
+        if (!hasTag(noun, 'Noun') || hasTag(noun, 'Verb') || hasTag(noun, 'Adjective')) continue;
+        if (hasTag(noun, 'Adverb') || hasTag(noun, 'Pronoun') || hasTag(noun, 'Determiner')) continue;
+        const finite =
+          ['is', 'are', 'was', 'were', 'has', 'have', 'had', 'does', 'do', 'did', 'can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must'].includes(
+            verb.normal
+          ) ||
+          hasTag(verb, 'Verb') ||
+          hasTag(verb, 'Copula') ||
+          hasTag(verb, 'Auxiliary');
+        if (!finite) continue;
+        candidates.push(
+          makeTextCandidate(
+            'PRON-WHOSE-REL-001',
+            relative.start,
+            possessive.end,
+            text.slice(relative.start, possessive.end),
+            matchCase(relative.text, 'whose'),
+            0.98,
+            'PRON',
+            `The relative clause needs the possessive determiner "whose" before "${noun.text}".`
+          )
+        );
+        continue;
+      }
+
       const noun = terms[i + 1];
       const verb = terms[i + 2];
       if (!noun || !verb) continue;

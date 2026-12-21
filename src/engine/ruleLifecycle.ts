@@ -250,9 +250,17 @@ const WAVE_ONE_RULE_IDS: string[] = [
   'PUN-INTRO-ADVERB-COMMA-001',
 ];
 
+const WAVE_TWO_RULE_IDS: string[] = [
+  'VAL-TO-INF-GERUND-001',
+  'VAL-OBJ-TO-INF-001',
+  'VAL-TOO-TO-INF-001',
+  'DET-DOUBLE-NEG-WITHOUT-001',
+];
+
 const COVERAGE_GAP_CASE = 'adversarial passage: remaining coverage gaps are corrected';
 const BROADENING_CASE = 'broadened coverage families correct held-out sentences';
 const WAVE_ONE_CASE = 'Wave 1 high-frequency coverage families correct held-out errors';
+const WAVE_TWO_CASE = 'Wave 2 valency and structural families correct held-out errors';
 
 const PROMOTION_LIST: RulePromotion[] = [
   // --- Pilot-corpus evidence -------------------------------------------------
@@ -388,6 +396,14 @@ const PROMOTION_LIST: RulePromotion[] = [
       'wave1Coverage.test.ts',
       WAVE_ONE_CASE,
       'Exercised end-to-end by the Wave 1 high-frequency coverage regression suite.'
+    )
+  ),
+  ...WAVE_TWO_RULE_IDS.map((ruleId) =>
+    regression(
+      ruleId,
+      'wave2Coverage.test.ts',
+      WAVE_TWO_CASE,
+      'Exercised end-to-end by the Wave 2 valency and structural regression suite.'
     )
   ),
   regression('BC-PREP-EXPLAIN-TO-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Explain takes "to" before its indirect object.'),

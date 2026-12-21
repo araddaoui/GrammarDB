@@ -1824,10 +1824,10 @@
       "description": "Correct embedded indirect question inversion following matrix cognitive/reporting verbs (e.g. 'wonder where is he' -> 'where he is').",
       "match": {
         "type": "regex",
-        "pattern": "\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+((?:(?:the|a|an|this|that|these|those|my|our|their|his|her|its)\\s+)?[a-z]+(?:\\s+(?![a-z]+(?:ed|en|ing)\\b)[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en|ing)\\b)",
+        "pattern": "\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+((?:(?:me|us|him|her|them|you)\\s+)?)(where|why|what|when|who)\\s+(is|was|are|were)\\s+((?:(?:the|a|an|this|that|these|those|my|our|their|his|her|its)\\s+)?[a-z]+(?:\\s+(?![a-z]+(?:ed|en|ing)\\b)[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en|ing)\\b)",
         "caseInsensitive": true
       },
-      "replacement": "$1 $2 $4 $3",
+      "replacement": "$1 $2$3 $5 $4",
       "confidence": 0.985,
       "autoApply": true,
       "enabled": true,
@@ -1851,12 +1851,20 @@
           {
             "input": "He didn't know who was the author.",
             "expected": "He didn't know who the author was."
+          },
+          {
+            "input": "He asked me where was I working.",
+            "expected": "He asked me where I was working."
           }
         ],
         "negative": [
           {
             "input": "They wondered where the laboratory was.",
             "expected": "They wondered where the laboratory was."
+          },
+          {
+            "input": "He asked me where I was working.",
+            "expected": "He asked me where I was working."
           }
         ]
       }
@@ -8527,6 +8535,10 @@
           {
             "input": "The athlete render the gain.",
             "expected": "The athlete renders the gain."
+          },
+          {
+            "input": "Yesterday, a professor who teach several courses arrived.",
+            "expected": "Yesterday, a professor who teaches several courses arrived."
           }
         ],
         "negative": [
@@ -8537,6 +8549,10 @@
           {
             "input": "He said that the research findings were better.",
             "expected": "He said that the research findings were better."
+          },
+          {
+            "input": "Yesterday, the team conducted the survey.",
+            "expected": "Yesterday, the team conducted the survey."
           }
         ]
       }
@@ -11966,12 +11982,20 @@
           {
             "input": "The book which cover is torn belongs to the library.",
             "expected": "The book whose cover is torn belongs to the library."
+          },
+          {
+            "input": "The research center was part of an institution that its main objective is to promote cooperation.",
+            "expected": "The research center was part of an institution whose main objective is to promote cooperation."
           }
         ],
         "negative": [
           {
             "input": "The book which is torn belongs to the library.",
             "expected": "The book which is torn belongs to the library."
+          },
+          {
+            "input": "The fact that its main objective is to promote cooperation is important.",
+            "expected": "The fact that its main objective is to promote cooperation is important."
           }
         ]
       }
@@ -19112,12 +19136,20 @@
           {
             "input": "He insisted to pay.",
             "expected": "He insisted on paying."
+          },
+          {
+            "input": "They insisted to collaborate with their classmates.",
+            "expected": "They insisted on collaborating with their classmates."
           }
         ],
         "negative": [
           {
             "input": "He insisted on paying.",
             "expected": "He insisted on paying."
+          },
+          {
+            "input": "They insisted on collaborating with their classmates.",
+            "expected": "They insisted on collaborating with their classmates."
           }
         ]
       }
@@ -19202,6 +19234,198 @@
           {
             "input": "He is the taller of the two.",
             "expected": "He is the taller of the two."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-TO-INF-GERUND-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "infinitive_complement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "They managed completing the task.",
+            "expected": "They managed to complete the task."
+          },
+          {
+            "input": "He refused answering the question.",
+            "expected": "He refused to answer the question."
+          },
+          {
+            "input": "She decided changing the dates.",
+            "expected": "She decided to change the dates."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They managed to complete the task.",
+            "expected": "They managed to complete the task."
+          },
+          {
+            "input": "She manages accounting.",
+            "expected": "She manages accounting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-OBJ-TO-INF-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use an object + to-infinitive after encourage/advise/remind and similar verbs.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "object_infinitive_complement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The professor encouraged them not giving up.",
+            "expected": "The professor encouraged them not to give up."
+          },
+          {
+            "input": "She advised him not smoking.",
+            "expected": "She advised him not to smoke."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The professor encouraged them not to give up.",
+            "expected": "The professor encouraged them not to give up."
+          },
+          {
+            "input": "I saw him running.",
+            "expected": "I saw him running."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-TOO-TO-INF-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a to-infinitive, not a gerund, after \"too + adjective + to\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "too_to_infinitive"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I was too busy to attending the meeting.",
+            "expected": "I was too busy to attend the meeting."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I was too busy to attend the meeting.",
+            "expected": "I was too busy to attend the meeting."
+          },
+          {
+            "input": "The meeting was too important to miss.",
+            "expected": "The meeting was too important to miss."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-DOUBLE-NEG-WITHOUT-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use anybody/anything/anywhere, not a second negative, after \"without + gerund\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "negative_concord"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He left without informing nobody.",
+            "expected": "He left without informing anybody."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He left without informing anybody.",
+            "expected": "He left without informing anybody."
           }
         ]
       }

@@ -366,6 +366,14 @@ export function baseFromGerund(word: string): string | null {
     taking: 'take', coming: 'come', using: 'use', having: 'have',
     moving: 'move', losing: 'lose', closing: 'close', choosing: 'choose',
     providing: 'provide', deciding: 'decide', describing: 'describe',
+    changing: 'change', managing: 'manage', arranging: 'arrange',
+    encouraging: 'encourage', urging: 'urge', charging: 'charge',
+    judging: 'judge', damaging: 'damage', engaging: 'engage',
+    challenging: 'challenge', acknowledging: 'acknowledge',
+    noticing: 'notice', replacing: 'replace', producing: 'produce',
+    reducing: 'reduce', introducing: 'introduce', increasing: 'increase',
+    announcing: 'announce', advancing: 'advance', servicing: 'service',
+    convincing: 'convince', forcing: 'force',
   };
   if (SILENT_E_GERUNDS[lower]) return SILENT_E_GERUNDS[lower];
   const stem = lower.slice(0, -3);

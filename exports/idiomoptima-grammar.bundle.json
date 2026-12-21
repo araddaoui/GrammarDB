@@ -1567,10 +1567,10 @@
         "description": "Correct embedded indirect question inversion following matrix cognitive/reporting verbs (e.g. 'wonder where is he' -> 'where he is').",
         "match": {
           "type": "regex",
-          "pattern": "\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+(where|why|what|when|who)\\s+(is|was|are|were)\\s+((?:(?:the|a|an|this|that|these|those|my|our|their|his|her|its)\\s+)?[a-z]+(?:\\s+(?![a-z]+(?:ed|en|ing)\\b)[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en|ing)\\b)",
+          "pattern": "\\b((?:have|has|had)\\s+no\\s+idea|no\\s+idea|question|issue|problem|realize|realized|realizes|know|knows|knew|understand|understands|understood|explain|explains|explained|wonder|wonders|wondered|see|sees|saw|tell|tells|told|ask|asks|asked|determine|determined|clarify|clarified|discover|discovered|found\\s+out|learn|learned|remember|remembered|show|shows|showed)\\s+((?:(?:me|us|him|her|them|you)\\s+)?)(where|why|what|when|who)\\s+(is|was|are|were)\\s+((?:(?:the|a|an|this|that|these|those|my|our|their|his|her|its)\\s+)?[a-z]+(?:\\s+(?![a-z]+(?:ed|en|ing)\\b)[a-z]+)?)\\b(?=[.,;!\\?]|$|\\s+(?:that|which|who|and|or|but|because|although|since)\\b|\\s+[a-z]+(?:ed|en|ing)\\b)",
           "caseInsensitive": true
         },
-        "replacement": "$1 $2 $4 $3",
+        "replacement": "$1 $2$3 $5 $4",
         "confidence": 0.985,
         "priority": 93,
         "autoApply": true,
@@ -1593,12 +1593,20 @@
             {
               "input": "He didn't know who was the author.",
               "expected": "He didn't know who the author was."
+            },
+            {
+              "input": "He asked me where was I working.",
+              "expected": "He asked me where I was working."
             }
           ],
           "negative": [
             {
               "input": "They wondered where the laboratory was.",
               "expected": "They wondered where the laboratory was."
+            },
+            {
+              "input": "He asked me where I was working.",
+              "expected": "He asked me where I was working."
             }
           ]
         },
@@ -6864,16 +6872,20 @@
       "VAL-GERUND-EXT-001",
       "VAL-INSIST-ON-GERUND-001",
       "AGR-THERE-MUCH-SINGULAR-001",
-      "DET-COMPARATIVE-OF-TWO-001"
+      "DET-COMPARATIVE-OF-TWO-001",
+      "VAL-TO-INF-GERUND-001",
+      "VAL-OBJ-TO-INF-001",
+      "VAL-TOO-TO-INF-001",
+      "DET-DOUBLE-NEG-WITHOUT-001"
     ],
     "counts": {
-      "total": 469,
+      "total": 473,
       "exported": 160,
-      "excluded": 309
+      "excluded": 313
     }
   },
   "manifest": {
-    "checksum": "5d8ba5c3",
+    "checksum": "75f1d835",
     "algorithm": "fnv1a32"
   }
 }

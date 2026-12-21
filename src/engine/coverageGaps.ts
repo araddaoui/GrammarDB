@@ -135,6 +135,8 @@ const BASE_VERBS = new Set([
   'donate', 'organize', 'organise', 'protect', 'save', 'spend', 'waste', 'forget',
   'remember', 'choose', 'promise', 'offer', 'manage', 'fail', 'pretend', 'claim',
   'tend', 'hesitate', 'struggle', 'insist', 'wake',
+  'collaborate', 'cooperate', 'negotiate', 'participate', 'specialize', 'specialise',
+  'concentrate', 'focus', 'rely', 'depend',
 ]);
 
 const PERCEPTION_OR_COPULA_VERBS = new Set([
@@ -2256,6 +2258,152 @@ function addTenseAndAgreementCandidates(
   }
 }
 
+/**
+ * Gerunds that are also common lexical nouns. Converting them to an infinitive
+ * after a verb is safe only when an overt object follows ("managed writing the
+ * report" -> "managed to write the report"); a bare "manages accounting" is
+ * grammatical and must be left alone.
+ */
+const GERUND_NOUN_READINGS: ReadonlySet<string> = new Set([
+  'accounting', 'advertising', 'baking', 'banking', 'bowling', 'boxing',
+  'building', 'camping', 'clothing', 'climbing', 'computing', 'cooking',
+  'cycling', 'dancing', 'diving', 'drawing', 'drinking', 'driving', 'eating',
+  'engineering', 'fishing', 'flying', 'funding', 'gaming', 'gardening',
+  'hiking', 'housing', 'jogging', 'knitting', 'learning', 'lighting',
+  'marketing', 'meaning', 'meeting', 'missing', 'morning', 'opening',
+  'painting', 'planning', 'playing', 'processing', 'programming', 'reading',
+  'reasoning', 'riding', 'rowing', 'running', 'sailing', 'savings', 'seeing',
+  'shopping', 'singing', 'skating', 'skiing', 'sleeping', 'smoking',
+  'speaking', 'spelling', 'studying', 'surfing', 'swimming', 'talking',
+  'teaching', 'training', 'traveling', 'travelling', 'understanding',
+  'walking', 'watching', 'wedding', 'willing', 'working', 'writing',
+]);
+
+/** True when an object-like phrase immediately follows the gerund. */
+function hasGerundObject(text: string, end: number): boolean {
+  return /^\s+(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their|some|any|every|each|no|all|both|several|many|few|\d+|me|you|him|her|it|us|them)\b/i.test(
+    text.slice(end)
+  );
+}
+
+function addWaveTwoValencyCandidates(
+  text: string,
+  out: CorrectionCandidate[]
+): void {
+  let match: RegExpExecArray | null;
+
+  // "managed completing" / "refused answering" / "decided changing":
+  // verbs that select a to-infinitive take "to + base", not a gerund.
+  const toInfinitiveVerbs =
+    /\b(manage|manages|managed|decide|decides|decided|refuse|refuses|refused|promise|promises|promised|offer|offers|offered|hope|hopes|hoped|plan|plans|planned|expect|expects|expected|intend|intends|intended|fail|fails|failed|pretend|pretends|pretended|claim|claims|claimed|tend|tends|tended|hesitate|hesitates|hesitated|struggle|struggles|struggled|agree|agrees|agreed|prepare|prepares|prepared|arrange|arranges|arranged|afford|affords|afforded|deserve|deserves|deserved)\s+([a-z]+ing)\b/gi;
+  while ((match = toInfinitiveVerbs.exec(text)) !== null) {
+    const verb = match[1];
+    const gerund = match[2].toLowerCase();
+    const base = baseFromGerund(gerund);
+    if (!base || base === gerund) continue;
+    if (
+      GERUND_NOUN_READINGS.has(gerund) &&
+      !hasGerundObject(text, match.index + match[0].length)
+    ) {
+      continue;
+    }
+    emit(
+      out,
+      text,
+      'VAL-TO-INF-GERUND-001',
+      match.index,
+      match.index + match[0].length,
+      `${verb} to ${base}`,
+      0.98,
+      'SYN',
+      `"${verb}" takes a to-infinitive complement, not the gerund "${gerund}".`
+    );
+  }
+
+  // "encouraged them not giving up" -> "encouraged them not to give up".
+  // Only object-taking verbs listed here; perception and causative verbs
+  // (see/hear/watch/make/let/have) keep their bare or gerund complements.
+  const objectInfinitiveVerbs =
+    /\b(encourage|encourages|encouraged|urge|urges|urged|persuade|persuades|persuaded|advise|advises|advised|remind|reminds|reminded|tell|tells|told|ask|asks|asked|want|wants|wanted|expect|expects|expected|allow|allows|allowed|permit|permits|permitted|force|forces|forced|invite|invites|invited|convince|convinces|convinced|instruct|instructs|instructed|order|orders|ordered|warn|warns|warned)\s+(me|you|him|her|us|them|everyone|everybody|(?:the|these|those|my|our|his|her|their)\s+[a-z]+)\s+(not\s+)?([a-z]+ing)\b/gi;
+  while ((match = objectInfinitiveVerbs.exec(text)) !== null) {
+    const verb = match[1];
+    const object = match[2];
+    const negator = match[3] ?? '';
+    const gerund = match[4].toLowerCase();
+    const base = baseFromGerund(gerund);
+    if (!base || base === gerund) continue;
+    // The verb already has an overt object ("urged us ..."), so the -ing
+    // form cannot be a noun object like "accounting"; no lexicalised-gerund
+    // guard is needed here.
+    emit(
+      out,
+      text,
+      'VAL-OBJ-TO-INF-001',
+      match.index,
+      match.index + match[0].length,
+      `${verb} ${object} ${negator}to ${base}`,
+      0.98,
+      'SYN',
+      `"${verb}" takes an object + to-infinitive, not the gerund "${gerund}".`
+    );
+  }
+
+  // "too busy to attending" -> "too busy to attend".
+  const tooToGerund = /\btoo\s+([a-z]+)\s+to\s+([a-z]+ing)\b/gi;
+  while ((match = tooToGerund.exec(text)) !== null) {
+    const adjective = match[1].toLowerCase();
+    const gerund = match[2].toLowerCase();
+    const isAdjective =
+      ENOUGH_SHORT_ADJECTIVES.has(adjective) || ENOUGH_ADJECTIVE_SUFFIX.test(adjective);
+    if (!isAdjective) continue;
+    const base = baseFromGerund(gerund);
+    if (!base || base === gerund) continue;
+    if (
+      GERUND_NOUN_READINGS.has(gerund) &&
+      !hasGerundObject(text, match.index + match[0].length)
+    ) {
+      continue;
+    }
+    emit(
+      out,
+      text,
+      'VAL-TOO-TO-INF-001',
+      match.index,
+      match.index + match[0].length,
+      `${matchCase(match[0], 'too')} ${match[1]} to ${base}`,
+      0.98,
+      'SYN',
+      `"too ${match[1]} to" takes a to-infinitive, not the gerund "${gerund}".`
+    );
+  }
+
+  // "without informing nobody" -> "without informing anybody".
+  const withoutNegative =
+    /\b(without)\s+([a-z]+ing)\s+(nobody|nothing|nowhere|no\s+one)\b/gi;
+  const POSITIVE_NEGATIVE: Record<string, string> = {
+    nobody: 'anybody',
+    nothing: 'anything',
+    nowhere: 'anywhere',
+    'no one': 'anyone',
+  };
+  while ((match = withoutNegative.exec(text)) !== null) {
+    const negative = match[3].toLowerCase().replace(/\s+/g, ' ');
+    const positive = POSITIVE_NEGATIVE[negative];
+    if (!positive) continue;
+    emit(
+      out,
+      text,
+      'DET-DOUBLE-NEG-WITHOUT-001',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} ${match[2]} ${positive}`,
+      0.98,
+      'SYN',
+      `"Without" already negates the clause; use "${positive}", not "${match[3]}".`
+    );
+  }
+}
+
 function addVerbPatternCandidates(
   text: string,
   out: CorrectionCandidate[]
@@ -3185,6 +3333,7 @@ export function analyzeCoverageGaps(
   addPronounCaseCandidates(text, candidates);
   addMeasureAndQuantifierCandidates(text, candidates);
   addTenseAndAgreementCandidates(text, candidates);
+  addWaveTwoValencyCandidates(text, candidates);
   addVerbPatternCandidates(text, candidates);
   addAdverbAndWordOrderCandidates(text, candidates);
   addClauseStructureCandidates(text, candidates);

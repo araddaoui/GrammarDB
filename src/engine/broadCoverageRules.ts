@@ -104,10 +104,14 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     requires: ['pos_tagger', 'morphology'],
     guards: ['ignore_protected_spans'],
     examples: {
-      positive: [{ input: 'The athlete render the gain.', expected: 'The athlete renders the gain.' }],
+      positive: [
+        { input: 'The athlete render the gain.', expected: 'The athlete renders the gain.' },
+        { input: 'Yesterday, a professor who teach several courses arrived.', expected: 'Yesterday, a professor who teaches several courses arrived.' },
+      ],
       negative: [
         { input: 'The athlete renders the gain.', expected: 'The athlete renders the gain.' },
         { input: 'He said that the research findings were better.', expected: 'He said that the research findings were better.' },
+        { input: 'Yesterday, the team conducted the survey.', expected: 'Yesterday, the team conducted the survey.' },
       ],
     },
     provenance: 'POS analyser: singular subject -> third-person singular verb.',
@@ -1403,10 +1407,14 @@ function buildPhaseOneRules(): Rule[] {
       positive: [
         'The book which cover is torn belongs to the library.',
         'The book whose cover is torn belongs to the library.',
+        'The research center was part of an institution that its main objective is to promote cooperation.',
+        'The research center was part of an institution whose main objective is to promote cooperation.',
       ],
       negative: [
         'The book which is torn belongs to the library.',
         'The book which is torn belongs to the library.',
+        'The fact that its main objective is to promote cooperation is important.',
+        'The fact that its main objective is to promote cooperation is important.',
       ],
     },
     {
@@ -2654,8 +2662,18 @@ function buildCoverageGapRules(): Rule[] {
       relation: 'preposition_gerund_complement',
       confidence: 0.98,
       autoApply: true,
-      positive: ['He insisted to pay.', 'He insisted on paying.'],
-      negative: ['He insisted on paying.', 'He insisted on paying.'],
+      positive: [
+        'He insisted to pay.',
+        'He insisted on paying.',
+        'They insisted to collaborate with their classmates.',
+        'They insisted on collaborating with their classmates.',
+      ],
+      negative: [
+        'He insisted on paying.',
+        'He insisted on paying.',
+        'They insisted on collaborating with their classmates.',
+        'They insisted on collaborating with their classmates.',
+      ],
     },
     {
       id: 'AGR-THERE-MUCH-SINGULAR-001',
@@ -2679,6 +2697,82 @@ function buildCoverageGapRules(): Rule[] {
       autoApply: true,
       positive: ['He is the tallest of the two.', 'He is the taller of the two.'],
       negative: ['He is the taller of the two.', 'He is the taller of the two.'],
+    },
+    {
+      id: 'VAL-TO-INF-GERUND-001',
+      category: 'SYN',
+      description: 'Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs.',
+      relation: 'infinitive_complement',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'They managed completing the task.',
+        'They managed to complete the task.',
+        'He refused answering the question.',
+        'He refused to answer the question.',
+        'She decided changing the dates.',
+        'She decided to change the dates.',
+      ],
+      negative: [
+        'They managed to complete the task.',
+        'They managed to complete the task.',
+        'She manages accounting.',
+        'She manages accounting.',
+      ],
+    },
+    {
+      id: 'VAL-OBJ-TO-INF-001',
+      category: 'SYN',
+      description: 'Use an object + to-infinitive after encourage/advise/remind and similar verbs.',
+      relation: 'object_infinitive_complement',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'The professor encouraged them not giving up.',
+        'The professor encouraged them not to give up.',
+        'She advised him not smoking.',
+        'She advised him not to smoke.',
+      ],
+      negative: [
+        'The professor encouraged them not to give up.',
+        'The professor encouraged them not to give up.',
+        'I saw him running.',
+        'I saw him running.',
+      ],
+    },
+    {
+      id: 'VAL-TOO-TO-INF-001',
+      category: 'SYN',
+      description: 'Use a to-infinitive, not a gerund, after "too + adjective + to".',
+      relation: 'too_to_infinitive',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'I was too busy to attending the meeting.',
+        'I was too busy to attend the meeting.',
+      ],
+      negative: [
+        'I was too busy to attend the meeting.',
+        'I was too busy to attend the meeting.',
+        'The meeting was too important to miss.',
+        'The meeting was too important to miss.',
+      ],
+    },
+    {
+      id: 'DET-DOUBLE-NEG-WITHOUT-001',
+      category: 'SYN',
+      description: 'Use anybody/anything/anywhere, not a second negative, after "without + gerund".',
+      relation: 'negative_concord',
+      confidence: 0.98,
+      autoApply: true,
+      positive: [
+        'He left without informing nobody.',
+        'He left without informing anybody.',
+      ],
+      negative: [
+        'He left without informing anybody.',
+        'He left without informing anybody.',
+      ],
     },
   ];
 
