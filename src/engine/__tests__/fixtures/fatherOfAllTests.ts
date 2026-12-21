@@ -166,6 +166,25 @@ const ROWS: Array<[string, string]> = [
   ['Moreover the results were consistent.', 'Moreover, the results were consistent.'],
   ['In addition we need more data.', 'In addition, we need more data.'],
   ['Therefore the plan failed.', 'Therefore, the plan failed.'],
+  // P1 valency and structural families
+  ['The students managed completing the project.', 'The students managed to complete the project.'],
+  ['He refused answering the question.', 'He refused to answer the question.'],
+  ['They decided changing the dates.', 'They decided to change the dates.'],
+  ['The teacher encouraged them not giving up.', 'The teacher encouraged them not to give up.'],
+  ['I was too busy to attending the meeting.', 'I was too busy to attend the meeting.'],
+  ['They insisted to collaborate on the report.', 'They insisted on collaborating on the report.'],
+  ['The company that its profits fell closed a factory.', 'The company whose profits fell closed a factory.'],
+  ['He left without informing nobody.', 'He left without informing anybody.'],
+  ['She asked me where was I working.', 'She asked me where I was working.'],
+  ['Yesterday, a professor who teach several courses arrived.', 'Yesterday, a professor who teaches several courses arrived.'],
+  // P2 tense and backshift families
+  ['Yesterday, I went to the office because I have an important meeting.', 'Yesterday, I went to the office because I had an important meeting.'],
+  ['When I arrived, the changes that have been made were obvious.', 'When I arrived, the changes that had been made were obvious.'],
+  ['The committee was aware that the meeting has been postponed.', 'The committee was aware that the meeting had been postponed.'],
+  ["He told me that he doesn't understand the rule.", "He told me that he didn't understand the rule."],
+  ['I left the office feeling that I have learned many useful skills.', 'I left the office feeling that I had learned many useful skills.'],
+  ['The professor promised that he will send us the notes.', 'The professor promised that he would send us the notes.'],
+  ['He promised that he would call us as soon as he would arrive.', 'He promised that he would call us as soon as he arrived.'],
 ];
 
 export const FATHER_CASES: FatherCase[] = ROWS.map(([source, target], index) => ({
@@ -192,6 +211,21 @@ export const FATHER_ATTRIBUTION: Array<[source: string, ruleId: string]> = [
   ['They shared an important news with us.', 'ART-MASS-NEWS-001'],
   ["The book is her's.", 'PRON-POSS-APOSTROPHE-001'],
   ['The students pens are cheap.', 'BC-MISSING-APOSTROPHE-002'],
+  ['The students managed completing the project.', 'VAL-TO-INF-GERUND-001'],
+  ['The teacher encouraged them not giving up.', 'VAL-OBJ-TO-INF-001'],
+  ['I was too busy to attending the meeting.', 'VAL-TOO-TO-INF-001'],
+  ['They insisted to collaborate on the report.', 'VAL-INSIST-ON-GERUND-001'],
+  ['The company that its profits fell closed a factory.', 'PRON-WHOSE-REL-001'],
+  ['He left without informing nobody.', 'DET-DOUBLE-NEG-WITHOUT-001'],
+  ['She asked me where was I working.', 'EMBED-QUESTION-INVERSION-002'],
+  ['Yesterday, a professor who teach several courses arrived.', 'BC-SVA-SINGULAR-001'],
+  ['Yesterday, I went to the office because I have an important meeting.', 'TNS-PAST-FRAME-HAVE-001'],
+  ['When I arrived, the changes that have been made were obvious.', 'TNS-RELATIVE-PAST-PERFECT-001'],
+  ['The committee was aware that the meeting has been postponed.', 'TNS-REPORTED-PERFECT-001'],
+  ["He told me that he doesn't understand the rule.", 'TNS-REPORTED-DONT-001'],
+  ['I left the office feeling that I have learned many useful skills.', 'TNS-PAST-FRAME-PERFECT-001'],
+  ['The professor promised that he will send us the notes.', 'TNS-REPORTED-FUTURE-001'],
+  ['He promised that he would call us as soon as he would arrive.', 'TNS-TEMPORAL-WOULD-PAST-001'],
 ];
 
 /**
@@ -307,6 +341,27 @@ export const FATHER_EXTRA_CONTROLS: string[] = [
   'These results do not support the theory.',
   'The author wrote, "These results does not supports the theory."',
   'The author wrote, "The results does not supports the theory."',
+  // P1/P2 precision controls
+  'She manages accounting.',
+  'The professor encouraged them not to give up.',
+  'I saw him running.',
+  'I was too busy to attend the meeting.',
+  'They insisted on collaborating on the report.',
+  'He left without informing anybody.',
+  'The report shows that its profits fell.',
+  'Yesterday, I went to the office because I had an important meeting.',
+  'The changes that have been made are significant.',
+  'He is aware that the meeting has been postponed.',
+  "He says that he doesn't understand the rule.",
+  "A colleague told me that she doesn't ever submit a paper without an editor reading it first.",
+  'I feel that I have learned many useful things.',
+  'The professor promises that he will send us the notes.',
+  'The supervisor said that she will follow up with the team.',
+  'He will send the notes as soon as he returns.',
+  'He promised that he would call us as soon as he arrived.',
+  'He said that it was important.',
+  'His earnings were high.',
+  'She has several language courses.',
 ];
 
 /** Collocation edits are out of scope for auto-apply and stay suggestions. */
