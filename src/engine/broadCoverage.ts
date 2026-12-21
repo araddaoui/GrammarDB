@@ -1552,6 +1552,10 @@ function addQuantifierCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       const noun = sentence.terms[j];
       if (!hasTag(noun, 'Noun') || !hasTag(noun, 'Singular')) continue;
       if (isMassNoun(noun.normal) || SINGULAR_LOOKING_PLURALS.has(noun.normal)) continue;
+      // "Many teacher's work here" is a possessive/apostrophe error handled by
+      // the pronoun/possessive families; naive pluralization would produce
+      // "teacher'ses".
+      if (/['\u2019]/.test(noun.text)) continue;
       if (/^[A-Z]/.test(noun.text) && j !== 0) continue;
       if (sentence.terms[j + 1]?.normal === 'of') continue;
 
@@ -2180,12 +2184,14 @@ function addPassiveParticipleCandidates(text: string): CorrectionCandidate[] {
 }
 
 /**
- * Common base verbs that are also frequent predicate nominals. "The issue is
- * use." is a noun predicate, not a broken passive, so these are not converted
- * by the passive-base family. (Tags alone cannot distinguish them.)
+ * Common base verbs that are also frequent predicate nominals or predicate
+ * adjectives. "The issue is use." is a noun predicate and "You are always
+ * welcome." is an adjective predicate, not a broken passive, so these are not
+ * converted by the passive-base family. (Tags alone cannot distinguish them.)
  */
 const PASSIVE_BASE_NOUN_GUARD: ReadonlySet<string> = new Set([
   'use', 'provide', 'message', 'stock', 'contract', 'cycle', 'wont',
+  'welcome', 'fit',
 ]);
 
 /** be + base verb -> be + past participle ("is submit" -> "is submitted"). */
@@ -3888,11 +3894,23 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     us: 'we',
     them: 'they',
   };
+  // Forms that are verbs rather than nouns. "Me and her left" must not be
+  // parsed as the noun phrase "her left" followed by a stray "and I".
+  const IRREGULAR_VERB_FORMS = new Set<string>();
+  for (const forms of Object.values(IRREGULAR_VERBS)) {
+    IRREGULAR_VERB_FORMS.add(forms.past);
+    IRREGULAR_VERB_FORMS.add(forms.participle);
+  }
+  const looksLikeVerbForm = (word: string): boolean => {
+    const lower = word.toLowerCase();
+    return /(?:ed|ing)$/.test(lower) || IRREGULAR_VERB_FORMS.has(lower);
+  };
   const OBJECT_AND_POSSESSIVE =
     /\b(Me|Him|Her|Us|Them)\s+and\s+(my|his|her|our|their)\s+([a-z]+)\b/gi;
   while ((match = OBJECT_AND_POSSESSIVE.exec(text)) !== null) {
     const subject = OBJECT_SUBJECT[match[1].toLowerCase()];
     if (!subject) continue;
+    if (looksLikeVerbForm(match[3])) continue;
     const possessive = matchCase(match[1], match[2]);
     const noun = matchCase(match[3], match[3]);
     const replacement = `${possessive.charAt(0).toUpperCase()}${possessive.slice(1)} ${noun} and ${subject}`;

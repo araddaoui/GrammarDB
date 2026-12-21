@@ -11616,6 +11616,10 @@
           {
             "input": "The paper is submitted.",
             "expected": "The paper is submitted."
+          },
+          {
+            "input": "You are always welcome.",
+            "expected": "You are always welcome."
           }
         ]
       }
@@ -17138,6 +17142,10 @@
           {
             "input": "She is quick.",
             "expected": "She is quick."
+          },
+          {
+            "input": "The room is always quiet.",
+            "expected": "The room is always quiet."
           }
         ]
       }

@@ -902,7 +902,7 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
     {
       id: 'ART-MASS-NEWS-001',
       pattern:
-        /\b(a|an)\s+(?:(good|bad|great|important|sad|wonderful|terrible|exciting|surprising|interesting|breaking|latest|further|new|old|recent)\s+)?news\b(?=\s*(?:[.,;:!?]|$|\b(?:is|are|was|were|has|have|had|seems|seemed|sounds|sounded|looks|looked|comes|came|from|about|for|to|in|on|that|which|when|because)\b))/gi,
+        /\b(a|an)\s+(?:(good|bad|great|important|sad|wonderful|terrible|exciting|surprising|interesting|breaking|latest|further|new|old|recent)\s+)?news\b(?=\s*(?:[.,;:!?]|$|\b(?:is|are|was|were|has|have|had|seems|seemed|sounds|sounded|looks|looked|comes|came|from|about|for|to|in|on|at|by|with|of|during|after|before|that|which|when|because)\b))/gi,
       replace: (m) => {
         const rest = m[0].replace(/^(a|an)\s+/i, '');
         return /^[A-Z]/.test(m[1]) ? rest.charAt(0).toUpperCase() + rest.slice(1) : rest;
@@ -1586,7 +1586,7 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
 
   // "me and him went" -> "he and I went".
   const objectCoordinatedSubject =
-    /\b(me|him|her|them|us)\s+and\s+(me|him|her|them|us)\b(?=\s+(?:[a-z]+ed|went|came|are|were|is|was|have|had|do|did|will|would|can|could|should|must)\b)/gi;
+    /\b(me|him|her|them|us)\s+and\s+(me|him|her|them|us)\b(?=\s+(?:[a-z]+ed|went|came|left|felt|saw|took|gave|made|found|knew|thought|told|became|showed|had|are|were|is|was|have|do|did|will|would|can|could|should|must)\b)/gi;
   while ((match = objectCoordinatedSubject.exec(text)) !== null) {
     const first = OBJECT_TO_SUBJECT_PRONOUN[match[1].toLowerCase()];
     const second = OBJECT_TO_SUBJECT_PRONOUN[match[2].toLowerCase()];
@@ -2478,7 +2478,16 @@ function addAdverbAndWordOrderCandidates(
     );
   }
 
-  // "runs quick" -> "runs quickly".
+  // "runs quick" -> "runs quickly". The preceding token must look like a
+  // verb; adverbs ending in -s ("always", "sometimes") are not verbs, so
+  // "The room is always quiet" must not become "always quietly".
+  const FLAT_ADVERB_NON_VERB_PRECEDERS = new Set([
+    'always', 'sometimes', 'perhaps', 'besides', 'towards', 'afterwards',
+    'backwards', 'forwards', 'upwards', 'downwards', 'outwards', 'inwards',
+    'sideways', 'anyways', 'nowadays', 'indoors', 'outdoors', 'upstairs',
+    'downstairs', 'nevertheless', 'nonetheless', 'regardless', 'unless',
+    'whereas', 'thus', 'across', 'yes',
+  ]);
   const flatAdverb = new RegExp(
     `\\b([a-z]+(?:s|ed|ing))\\s+(${Object.keys(ADVERB_FROM_ADJECTIVE).join('|')})\\b(?=\\s*(?:[.,;:!?]|$))`,
     'gim'
@@ -2486,6 +2495,7 @@ function addAdverbAndWordOrderCandidates(
   while ((match = flatAdverb.exec(text)) !== null) {
     const preceding = match[1].toLowerCase();
     if (PERCEPTION_OR_COPULA_VERBS.has(preceding)) continue;
+    if (FLAT_ADVERB_NON_VERB_PRECEDERS.has(preceding)) continue;
     const adverb = ADVERB_FROM_ADJECTIVE[match[2].toLowerCase()];
     if (!adverb) continue;
     const replacement = `${match[1]} ${adverb}`;

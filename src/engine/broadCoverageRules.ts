@@ -1271,6 +1271,8 @@ function buildPhaseOneRules(): Rule[] {
       negative: [
         'The paper is submitted.',
         'The paper is submitted.',
+        'You are always welcome.',
+        'You are always welcome.',
       ],
     },
     {
@@ -2140,7 +2142,12 @@ function buildCoverageGapRules(): Rule[] {
       confidence: 0.98,
       autoApply: true,
       positive: ['She runs quick.', 'She runs quickly.'],
-      negative: ['She is quick.', 'She is quick.'],
+      negative: [
+        'She is quick.',
+        'She is quick.',
+        'The room is always quiet.',
+        'The room is always quiet.',
+      ],
     },
     {
       id: 'WORD-ORDER-ADVERB-OBJECT-001',

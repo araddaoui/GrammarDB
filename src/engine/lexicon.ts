@@ -140,6 +140,7 @@ export const MASS_NOUN_PLURALS: Readonly<Record<string, string>> = Object.freeze
  * Used by the subject-number heuristic.
  */
 export const IRREGULAR_PLURALS: ReadonlySet<string> = new Set([
+  'bacteria',
   'children',
   'criteria',
   'data',

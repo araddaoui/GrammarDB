@@ -21,7 +21,8 @@
     "bench": "tsx scripts/benchmark.ts",
     "eval:grammar": "tsx scripts/evaluate-grammar.ts",
     "eval:grammar:gate": "tsx scripts/evaluate-grammar.ts --gate",
-    "test": "node --import tsx --test \"src/**/*.test.ts\""
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "test:father": "node --import tsx --test src/engine/__tests__/fatherOfAllTests.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

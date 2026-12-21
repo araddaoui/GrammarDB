@@ -27,7 +27,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `ADV-ACAD-FLAT-006` | ADV | stable | yes | verified | pass×1 | pass×1 |
 | `ADV-ACAD-FLAT-007` | ADV | stable | yes | verified | pass×1 | pass×1 |
 | `ADV-ACAD-FLAT-008` | ADV | stable | yes | verified | pass×1 | pass×1 |
-| `ADV-FLAT-MANNER-001` | ADV | candidate | yes | verified | pass×1 | pass×1 |
+| `ADV-FLAT-MANNER-001` | ADV | candidate | yes | verified | pass×1 | pass×2 |
 | `ADV-GOOD-WELL-001` | ADV | candidate | yes | verified | pass×1 | pass×1 |
 | `ADV-HARDLY-NOT-001` | ADV | stable | yes | verified | pass×1 | pass×1 |
 | `ADV-UNTIL-RECENT-001` | ADV | stable | yes | verified | pass×2 | pass×1 |
@@ -399,7 +399,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `SYN-PARALLEL-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-PARALLEL-LIST-001` | SYN | candidate | yes | verified-with-warnings | verified-with-other-edits×1 | changed-by-other-rule×1 |
 | `SYN-PARALLEL-NOT-ONLY-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
-| `SYN-PASSIVE-BASE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-PASSIVE-BASE-001` | SYN | candidate | yes | verified | pass×1 | pass×2 |
 | `SYN-PASSIVE-INTRANSITIVE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-PASSIVE-TOBE-BY-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `SYN-REASON-BECAUSE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |

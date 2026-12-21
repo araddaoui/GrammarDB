@@ -65,7 +65,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `ADV-ACAD-FLAT-006` | ADV | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `ADV-ACAD-FLAT-007` | ADV | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `ADV-ACAD-FLAT-008` | ADV | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
-| `ADV-FLAT-MANNER-001` | ADV | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
+| `ADV-FLAT-MANNER-001` | ADV | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `ADV-GOOD-WELL-001` | ADV | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `ADV-HARDLY-NOT-001` | ADV | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `ADV-UNTIL-RECENT-001` | ADV | stable | yes | tier1-local | regex | 2/1 | 0 |  |  |
@@ -446,7 +446,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `SYN-PARALLEL-GERUND-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:Wave 1 high-frequency coverage families correct held-out errors |  |
 | `SYN-PARALLEL-LIST-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:syn-list-parallel |  |
 | `SYN-PARALLEL-NOT-ONLY-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:syn-not-only-inversion |  |
-| `SYN-PASSIVE-BASE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
+| `SYN-PASSIVE-BASE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
 | `SYN-PASSIVE-INTRANSITIVE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `SYN-PASSIVE-TOBE-BY-001` | SYN | experimental | yes | tier2-syntax | dependency_pattern | 1/1 | 0 |  |  |
 | `SYN-REASON-BECAUSE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
