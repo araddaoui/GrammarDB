@@ -4788,11 +4788,15 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
     }
   }
 
-  // "The analyst explained that she has forgotten ..." -> "had forgotten".
+  // "The analyst explained that she has forgotten ..." -> "had forgotten";
+  // "Neither the professor nor his assistants were aware that the meeting has
+  // been postponed." -> "had been postponed". Present-frame "is aware that ..."
+  // has no past reporting frame and is left alone.
   const REPORTED_PERFECT =
-    /\b(said|explained|stated|reported|claimed|mentioned|noted|argued|admitted|announced|confirmed|added|realized|believed|thought|told|insisted|suggested)\s+that\s+([A-Za-z][A-Za-z'-]*)\s+(has|have)\s+(not\s+)?([a-z]+)\b/gi;
+    /\b(?:(said|explained|stated|reported|claimed|mentioned|noted|argued|admitted|announced|confirmed|added|realized|realised|believed|thought|told|insisted|suggested|knew|learned|learnt|remembered|noticed|discovered)|(was|were)\s+aware)\s+(?:(?:me|us|him|her|them|you)\s+)?that\s+((?:[A-Za-z][A-Za-z'-]*\s+){0,3}[A-Za-z][A-Za-z'-]*)\s+(has|have)\s+(not\s+)?([a-z]+)\b/gi;
   while ((match = REPORTED_PERFECT.exec(text)) !== null) {
-    const participle = match[5].toLowerCase();
+    const frame = match[1] ?? `${match[2]} aware`;
+    const participle = match[6].toLowerCase();
     if (!isParticipleLike(participle)) continue;
     const auxOffset = match[0].search(/\b(?:has|have)\b/i);
     if (auxOffset < 0) continue;
@@ -4810,9 +4814,244 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
         replacement,
         0.98,
         'TNS',
-        `A past reporting verb ("${match[1]}") backshifts the present perfect to the past perfect "${replacement}".`
+        `A past reporting frame ("${frame}") backshifts the present perfect to the past perfect "${replacement}".`
       )
     );
+  }
+
+  return candidates;
+}
+
+/** Tense backshift and past-frame families (P2). */
+function addBackshiftCandidates(
+  text: string,
+  sentences: Sentence[]
+): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
+
+  const isPastFrameVerb = (term: Term): boolean =>
+    isPastTense(term) || ['was', 'were', 'had', 'did'].includes(term.normal);
+
+  for (const sentence of sentences) {
+    const terms = sentence.terms;
+
+    // "Yesterday, I went to the university because I have an important
+    // meeting." -> "because I had an important meeting."
+    if (hasPastTimeFrame(sentence)) {
+      const PAST_FRAME_HAVE =
+        /\b(because)\s+((?:I|you|he|she|it|we|they)|(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\s+[A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*)?)\s+(have|has)\s+([A-Za-z][A-Za-z'-]*)\b/gi;
+      while ((match = PAST_FRAME_HAVE.exec(sentence.text)) !== null) {
+        const following = match[4].toLowerCase();
+        if (
+          [
+            'to', 'been', 'had', 'got', 'never', 'not', 'already', 'just',
+            'always', 'ever', 'also',
+          ].includes(following) ||
+          isParticipleLike(following)
+        ) {
+          continue;
+        }
+        const aux = match[3];
+        const nextPos = match[0].length - match[4].length;
+        const auxOffset = match[0].toLowerCase().lastIndexOf(aux.toLowerCase(), nextPos);
+        if (auxOffset < 0) continue;
+        const start = sentence.start + match.index + auxOffset;
+        const end = start + aux.length;
+        const original = text.slice(start, end);
+        const replacement = matchCase(original, 'had');
+        if (replacement === original) continue;
+        candidates.push(
+          makeTextCandidate(
+            'TNS-PAST-FRAME-HAVE-001',
+            start,
+            end,
+            original,
+            replacement,
+            0.98,
+            'TNS',
+            `A past-time frame requires the past possessive "had", not "${original}".`
+          )
+        );
+      }
+    }
+
+    // "the changes that have been made" after a past matrix clause ->
+    // "the changes that had been made".
+    const matrixPastBefore = (index: number): boolean =>
+      terms.some((term, termIndex) => termIndex < index && isPastFrameVerb(term)) ||
+      hasPastTimeFrame(sentence);
+    for (let i = 1; i < terms.length - 2; i++) {
+      const relative = terms[i];
+      if (!['that', 'which'].includes(relative.normal)) continue;
+      if (relative.normal === 'that' && !isRelativeThatPronoun(terms, i)) continue;
+      const antecedent = terms[i - 1];
+      if (!hasTag(antecedent, 'Noun') && !hasTag(antecedent, 'ProperNoun')) continue;
+      if (hasTag(antecedent, 'Pronoun') || hasTag(antecedent, 'Verb')) continue;
+      const aux = terms[i + 1];
+      if (!aux || !['have', 'has'].includes(aux.normal)) continue;
+      let j = i + 2;
+      if (terms[j]?.normal === 'not') j++;
+      const participle = terms[j];
+      if (!participle || !isParticipleLike(participle.normal)) continue;
+      if (!matrixPastBefore(i)) continue;
+      const original = text.slice(aux.start, aux.end);
+      const replacement = matchCase(original, 'had');
+      if (replacement === original) continue;
+      candidates.push(
+        makeTextCandidate(
+          'TNS-RELATIVE-PAST-PERFECT-001',
+          aux.start,
+          aux.end,
+          original,
+          replacement,
+          0.98,
+          'TNS',
+          `A past matrix clause backshifts the relative-clause present perfect to the past perfect "${replacement}".`
+        )
+      );
+    }
+
+    // "told me that he doesn't understand" -> "didn't understand".
+    const REPORTED_DONT =
+      /\b(told|said|asked|explained|thought|knew|realized|realised|noticed|remembered|learned|learnt|discovered|insisted|suggested|admitted|claimed|believed)\s+(?:(?:me|us|him|her|them|you)\s+)?that\s+((?:I|you|he|she|it|we|they)|(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\s+[A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*)?)\s+(don['’]t|doesn['’]t)\b/gi;
+    while ((match = REPORTED_DONT.exec(sentence.text)) !== null) {
+      const aux = match[3];
+      // Habitual/generic present tense after a past reporting verb ("told me
+      // that she doesn't ever submit ...") is valid and must stay present.
+      const after = sentence.text.slice(match.index + match[0].length);
+      if (
+        /^\s+(?:ever|always|usually|often|sometimes|never|normally|regularly|generally|still)\b/i.test(
+          after
+        )
+      ) {
+        continue;
+      }
+      const start = sentence.start + match.index + match[0].lastIndexOf(aux);
+      const end = start + aux.length;
+      const original = text.slice(start, end);
+      const replacement = matchCase(original, "didn't");
+      if (replacement === original) continue;
+      candidates.push(
+        makeTextCandidate(
+          'TNS-REPORTED-DONT-001',
+          start,
+          end,
+          original,
+          replacement,
+          0.99,
+          'TNS',
+          `A past reporting frame requires "didn't", not "${original}".`
+        )
+      );
+    }
+
+    // "I left the university feeling that I have learned ..." -> "had learned".
+    const PAST_FRAME_PERFECT =
+      /\b(feeling|knowing|thinking|realizing|realising|noticing|remembering|admitting)\s+that\s+((?:I|you|he|she|it|we|they)|(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\s+[A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*)?)\s+(have|has)\s+(not\s+)?([a-z]+)\b/gi;
+    while ((match = PAST_FRAME_PERFECT.exec(sentence.text)) !== null) {
+      const framePos = sentence.start + match.index;
+      const pastMain = terms.some(
+        (term) => term.start < framePos && isPastFrameVerb(term)
+      );
+      if (!pastMain && !hasPastTimeFrame(sentence)) continue;
+      const participle = match[5].toLowerCase();
+      if (!isParticipleLike(participle)) continue;
+      const aux = match[3];
+      const nextPos = match[0].length - match[5].length;
+      const auxOffset = match[0].toLowerCase().lastIndexOf(aux.toLowerCase(), nextPos);
+      if (auxOffset < 0) continue;
+      const start = sentence.start + match.index + auxOffset;
+      const end = start + aux.length;
+      const original = text.slice(start, end);
+      const replacement = matchCase(original, 'had');
+      if (replacement === original) continue;
+      candidates.push(
+        makeTextCandidate(
+          'TNS-PAST-FRAME-PERFECT-001',
+          start,
+          end,
+          original,
+          replacement,
+          0.98,
+          'TNS',
+          `A past main clause backshifts the subordinate present perfect to the past perfect "${replacement}".`
+        )
+      );
+    }
+
+    // "The professor promised that he will send ..." -> "would send".
+    const REPORTED_FUTURE =
+      /\b(promised)\s+(?:(?:me|us|him|her|them|you)\s+)?that\s+((?:I|you|he|she|it|we|they)|(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\s+[A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*)?)\s+(will)\s+([a-z]+)\b/gi;
+    while ((match = REPORTED_FUTURE.exec(sentence.text)) !== null) {
+      const modal = match[3];
+      const basePos = match[0].length - match[4].length;
+      const modalOffset = match[0].toLowerCase().lastIndexOf(modal.toLowerCase(), basePos);
+      if (modalOffset < 0) continue;
+      const start = sentence.start + match.index + modalOffset;
+      const end = start + modal.length;
+      const original = text.slice(start, end);
+      const replacement = matchCase(original, 'would');
+      if (replacement === original) continue;
+      candidates.push(
+        makeTextCandidate(
+          'TNS-REPORTED-FUTURE-001',
+          start,
+          end,
+          original,
+          replacement,
+          0.98,
+          'TNS',
+          `A past reporting frame backshifts the future modal to "${replacement}".`
+        )
+      );
+    }
+
+    // "as soon as he would return" in a past/future-in-past matrix ->
+    // "as soon as he returned".
+    const TEMPORAL_WOULD =
+      /\b(as soon as|when|after|before|until|once)\s+((?:I|you|he|she|it|we|they)|(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\s+[A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*)?)\s+(would)\s+([a-z]+)\b/gi;
+    while ((match = TEMPORAL_WOULD.exec(sentence.text)) !== null) {
+      const connectorAbs = sentence.start + match.index;
+      const matrixIsPast = terms.some(
+        (term) =>
+          term.end <= connectorAbs &&
+          (isPastFrameVerb(term) || term.normal === 'would')
+      );
+      if (!matrixIsPast) continue;
+      const base = match[4].toLowerCase();
+      if (!/^[a-z]+$/.test(base) || base.length < 2) continue;
+      let past = simplePast(base);
+      if (base === 'be') {
+        const subject = match[2].toLowerCase();
+        past =
+          ['i', 'he', 'she', 'it'].includes(subject) ||
+          /^(?:the|a|an|this|that|my|your|his|her|its)\b/.test(subject)
+            ? 'was'
+            : 'were';
+      }
+      const modal = match[3];
+      const basePos = match[0].length - match[4].length;
+      const modalOffset = match[0].toLowerCase().lastIndexOf(modal.toLowerCase(), basePos);
+      if (modalOffset < 0) continue;
+      const start = sentence.start + match.index + modalOffset;
+      const end = sentence.start + match.index + match[0].length;
+      const original = text.slice(start, end);
+      const replacement = matchCase(original, past);
+      if (replacement === original) continue;
+      candidates.push(
+        makeTextCandidate(
+          'TNS-TEMPORAL-WOULD-PAST-001',
+          start,
+          end,
+          original,
+          replacement,
+          0.98,
+          'TNS',
+          `A past/future-in-past matrix clause takes the simple past "${replacement}" in the temporal clause.`
+        )
+      );
+    }
   }
 
   return candidates;
@@ -5628,6 +5867,7 @@ export function analyzeBroadCoverage(
     ...addKindRelativeAgreementCandidates(text),
     ...addMidSentenceCapitalizationCandidates(text),
     ...addTenseFrameCandidates(text, sentences),
+    ...addBackshiftCandidates(text, sentences),
     ...addExtendedAgreementCandidates(text, sentences),
     ...addArticleAndWordFormCandidates(text, sentences),
     ...addPunctuationAndListCandidates(text, sentences),

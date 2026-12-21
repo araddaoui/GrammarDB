@@ -45,8 +45,24 @@ const CASES: Array<[string, string]> = [
   ['He asked me where was the laboratory.', 'He asked me where the laboratory was.'],
   ['They asked us why was the experiment delayed.', 'They asked us why the experiment was delayed.'],
   // Long-distance relative-clause agreement in a past-time frame
-  ['Yesterday, I went to the university earlier than usual because I have an important meeting with a professor who teach several language courses.', 'Yesterday, I went to the university earlier than usual because I have an important meeting with a professor who teaches several language courses.'],
+  ['Yesterday, I went to the university earlier than usual because I have an important meeting with a professor who teach several language courses.', 'Yesterday, I went to the university earlier than usual because I had an important meeting with a professor who teaches several language courses.'],
   ['Yesterday, a professor who teach several courses arrived.', 'Yesterday, a professor who teaches several courses arrived.'],
+  // TNS-PAST-FRAME-HAVE-001
+  ['Yesterday, I went to the university because I have an important meeting.', 'Yesterday, I went to the university because I had an important meeting.'],
+  // TNS-RELATIVE-PAST-PERFECT-001
+  ['When I arrived, the changes that have been made were obvious.', 'When I arrived, the changes that had been made were obvious.'],
+  // TNS-REPORTED-PERFECT-001 (extended)
+  ['Neither the professor nor his assistants were aware that the meeting has been postponed.', 'Neither the professor nor his assistants were aware that the meeting had been postponed.'],
+  ['He said that the research findings have been published.', 'He said that the research findings had been published.'],
+  // TNS-REPORTED-DONT-001
+  ["He told me that he don't understand.", "He told me that he didn't understand."],
+  ["He told me that he doesn't understand.", "He told me that he didn't understand."],
+  // TNS-PAST-FRAME-PERFECT-001
+  ['I left the university feeling that I have learned many useful things.', 'I left the university feeling that I had learned many useful things.'],
+  // TNS-REPORTED-FUTURE-001 and TNS-TEMPORAL-WOULD-PAST-001
+  ['The professor promised that he will send us the documents.', 'The professor promised that he would send us the documents.'],
+  ['He promised that he would send the documents as soon as he would return.', 'He promised that he would send the documents as soon as he returned.'],
+  ['The professor promised that he will send us the documents as soon as he would return to his office.', 'The professor promised that he would send us the documents as soon as he returned to his office.'],
 ];
 
 const UNCHANGED: string[] = [
@@ -87,6 +103,16 @@ const UNCHANGED: string[] = [
   // Past-time agreement controls
   'Yesterday, the team conducted the survey.',
   'Yesterday, the professor who teaches several courses arrived.',
+  // P2 tense and backshift controls
+  'I have to study every day.',
+  'Yesterday, I went to the university because I had an important meeting.',
+  'The changes that have been made are significant.',
+  'He is aware that the meeting has been postponed.',
+  "He says that he doesn't understand.",
+  'I feel that I have learned many useful things.',
+  'The professor promises that he will send us the documents.',
+  'He will send the documents as soon as he returns.',
+  'He promised that he would send the documents as soon as he returned.',
 ];
 
 test('Wave 2 valency and structural families correct held-out errors', () => {

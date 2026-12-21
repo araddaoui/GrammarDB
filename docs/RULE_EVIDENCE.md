@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **473**
-- Certified rules (`stable` or `candidate`): **426**, with hard failures or missing examples: **0**
+- Rules evaluated: **479**
+- Certified rules (`stable` or `candidate`): **432**, with hard failures or missing examples: **0**
 - Uncertified rules (`experimental`): **47**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
 - `verified-with-warnings`: **54**
-- `verified`: **418**
+- `verified`: **424**
 - `advisory-only`: **0**
 
 ## All rules
@@ -422,14 +422,20 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `TNS-HARMONY-001` | TNS | experimental | no | hard-failure | no-edit×1 | pass×1 |
 | `TNS-PARTICIPLE-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-FRAME-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
+| `TNS-PAST-FRAME-HAVE-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
+| `TNS-PAST-FRAME-PERFECT-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-PERFECT-BY-TIME-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-PERFECT-WHEN-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-SIMPLE-DEFINITE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PRESENT-PERFECT-KNOW-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PRESENT-PERFECT-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PRESENT-PERFECT-PROGRESSIVE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
-| `TNS-REPORTED-PERFECT-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
+| `TNS-RELATIVE-PAST-PERFECT-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
+| `TNS-REPORTED-DONT-001` | TNS | candidate | yes | verified | pass×2 | pass×3 |
+| `TNS-REPORTED-FUTURE-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
+| `TNS-REPORTED-PERFECT-001` | TNS | candidate | yes | verified | pass×3 | pass×2 |
 | `TNS-STATIVE-PROGRESSIVE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
+| `TNS-TEMPORAL-WOULD-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
 | `TNS-TO-INF-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `USAGE-COMPRISE-001` | USAGE | stable | yes | verified | pass×1 | pass×1 |
 | `USAGE-IRREGARDLESS-001` | USAGE | stable | yes | verified-with-warnings | verified-with-other-edits×1 | changed-by-other-rule×1 |

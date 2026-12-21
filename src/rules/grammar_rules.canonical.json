@@ -11600,12 +11600,24 @@
           {
             "input": "The analyst explained that she has forgotten the file.",
             "expected": "The analyst explained that she had forgotten the file."
+          },
+          {
+            "input": "Neither the professor nor his assistants were aware that the meeting has been postponed.",
+            "expected": "Neither the professor nor his assistants were aware that the meeting had been postponed."
+          },
+          {
+            "input": "He said that the research findings have been published.",
+            "expected": "He said that the research findings had been published."
           }
         ],
         "negative": [
           {
             "input": "The analyst explains that she has forgotten the file.",
             "expected": "The analyst explains that she has forgotten the file."
+          },
+          {
+            "input": "He is aware that the meeting has been postponed.",
+            "expected": "He is aware that the meeting has been postponed."
           }
         ]
       }
@@ -19426,6 +19438,286 @@
           {
             "input": "He left without informing anybody.",
             "expected": "He left without informing anybody."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PAST-FRAME-HAVE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use past possessive \"had\" in a past-time frame after \"because\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "past_time_frame_possession"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Yesterday, I went to the university because I have an important meeting.",
+            "expected": "Yesterday, I went to the university because I had an important meeting."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I have to study every day.",
+            "expected": "I have to study every day."
+          },
+          {
+            "input": "Yesterday, I went to the university because I had an important meeting.",
+            "expected": "Yesterday, I went to the university because I had an important meeting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-RELATIVE-PAST-PERFECT-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Backshift a relative-clause present perfect after a past matrix clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "relative_clause_past_perfect"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "When I arrived, the changes that have been made were obvious.",
+            "expected": "When I arrived, the changes that had been made were obvious."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The changes that have been made are significant.",
+            "expected": "The changes that have been made are significant."
+          },
+          {
+            "input": "The changes that had been made were significant.",
+            "expected": "The changes that had been made were significant."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-REPORTED-DONT-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Backshift \"don't/doesn't\" to \"didn't\" after a past reporting frame.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "reported_negation_backshift"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He told me that he don't understand.",
+            "expected": "He told me that he didn't understand."
+          },
+          {
+            "input": "He told me that he doesn't understand.",
+            "expected": "He told me that he didn't understand."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He says that he doesn't understand.",
+            "expected": "He says that he doesn't understand."
+          },
+          {
+            "input": "He told me that he didn't understand.",
+            "expected": "He told me that he didn't understand."
+          },
+          {
+            "input": "A colleague told me that she doesn't ever submit a paper without an editor reading it first.",
+            "expected": "A colleague told me that she doesn't ever submit a paper without an editor reading it first."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PAST-FRAME-PERFECT-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Backshift a subordinate present perfect after a past perception frame.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "past_perception_perfect_backshift"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I left the university feeling that I have learned many useful things.",
+            "expected": "I left the university feeling that I had learned many useful things."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I feel that I have learned many useful things.",
+            "expected": "I feel that I have learned many useful things."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-REPORTED-FUTURE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Backshift \"will\" to \"would\" after a past promise with \"that\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "reported_future_backshift"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The professor promised that he will send us the documents.",
+            "expected": "The professor promised that he would send us the documents."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The professor promises that he will send us the documents.",
+            "expected": "The professor promises that he will send us the documents."
+          },
+          {
+            "input": "The supervisor said that she will follow up with the team.",
+            "expected": "The supervisor said that she will follow up with the team."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-TEMPORAL-WOULD-PAST-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the simple past, not \"would + base\", in a temporal clause of a past/future-in-past matrix.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "temporal_clause_past"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He promised that he would send the documents as soon as he would return.",
+            "expected": "He promised that he would send the documents as soon as he returned."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He will send the documents as soon as he returns.",
+            "expected": "He will send the documents as soon as he returns."
+          },
+          {
+            "input": "He promised that he would send the documents as soon as he returned.",
+            "expected": "He promised that he would send the documents as soon as he returned."
           }
         ]
       }

@@ -6876,16 +6876,22 @@
       "VAL-TO-INF-GERUND-001",
       "VAL-OBJ-TO-INF-001",
       "VAL-TOO-TO-INF-001",
-      "DET-DOUBLE-NEG-WITHOUT-001"
+      "DET-DOUBLE-NEG-WITHOUT-001",
+      "TNS-PAST-FRAME-HAVE-001",
+      "TNS-RELATIVE-PAST-PERFECT-001",
+      "TNS-REPORTED-DONT-001",
+      "TNS-PAST-FRAME-PERFECT-001",
+      "TNS-REPORTED-FUTURE-001",
+      "TNS-TEMPORAL-WOULD-PAST-001"
     ],
     "counts": {
-      "total": 473,
+      "total": 479,
       "exported": 160,
-      "excluded": 313
+      "excluded": 319
     }
   },
   "manifest": {
-    "checksum": "75f1d835",
+    "checksum": "63e6e1c4",
     "algorithm": "fnv1a32"
   }
 }
