@@ -128,7 +128,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `BC-COLLOC-IN-HASTE-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-CONTRACTION-ITS-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-CONTRACTION-THEYRE-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
-| `BC-DET-COUNT-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `BC-DET-COUNT-001` | AGR | candidate | yes | verified | pass×1 | pass×2 |
 | `BC-DOUBLE-NEG-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-DOUBLE-NEG-002` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-MASS-PLURAL-001` | NUM | candidate | yes | verified | pass×2 | pass×2 |
@@ -154,7 +154,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `BC-SPELL-TYPO-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-SVA-COORD-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-SVA-PLURAL-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
-| `BC-SVA-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `BC-SVA-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×2 |
 | `BC-THEIR-EXISTENTIAL-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-WORD-IMAGINATIVE-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `COLLOC-LIGHTVERB-DO-MAKE-001` | COLLOC | experimental | yes | verified-with-warnings | suggested-only×2 | pass×1 |
@@ -403,8 +403,8 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `SYN-PASSIVE-INTRANSITIVE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-PASSIVE-TOBE-BY-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
 | `SYN-REASON-BECAUSE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
-| `SYN-RESUMP-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
-| `SYN-RESUMP-002` | SYN | stable | yes | verified | pass×1 | pass×1 |
+| `SYN-RESUMP-001` | SYN | stable | yes | verified | pass×1 | pass×2 |
+| `SYN-RESUMP-002` | SYN | stable | yes | verified | pass×1 | pass×2 |
 | `SYN-RESUMP-003` | SYN | stable | yes | verified-with-warnings | pass×1 | changed-by-other-rule×1 |
 | `SYN-RESUMPTIVE-001` | SYN | candidate | yes | verified | pass×2 | pass×2 |
 | `SYN-RESUMPTIVE-SUBJECT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |

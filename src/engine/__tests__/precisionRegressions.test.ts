@@ -22,6 +22,8 @@ const CASES: Array<[string, string]> = [
   ['He hurt hisself.', 'He hurt himself.'],
   ['Not only he but also she are here.', 'Not only he but also she is here.'],
   ['Not only he refused to comply, but also she presented a counterargument.', 'Not only did he refuse to comply, but she also presented a counterargument.'],
+  ['The book which it was on the table is old.', 'The book which was on the table is old.'],
+  ['The book that he read it was old.', 'The book that he read was old.'],
 ];
 
 const UNCHANGED: string[] = [
@@ -37,6 +39,23 @@ const UNCHANGED: string[] = [
   'The staff made a research on competitors.',
   'The committee has reached its decision.',
   'The staff are friendly, and the news is good.',
+  // Complementizer "that" must not be treated as a relative pronoun.
+  'He said that the research findings were better.',
+  'The professor explained that the results were significant.',
+  'The report says that the data are reliable.',
+  'He said that it was important.',
+  'He reminded us that it was important.',
+  'He said that he called me.',
+  'She told me that she saw him.',
+  'He said that they are ready.',
+  'She said that they are ready.',
+  'He said that he was tired.',
+  // Compound nouns and plural-only nouns.
+  'She has several language courses.',
+  'His earnings were high.',
+  'The goods are here.',
+  // Ditransitive relative clauses keep their indirect object.
+  'The book that he gave me was old.',
 ];
 
 test('wave 0 precision regressions use the correct repair', () => {

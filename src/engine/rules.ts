@@ -1198,7 +1198,7 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: "Prune redundant resumptive subject pronoun 'it' in relative clauses (e.g. 'which it is' -> 'which is').",
     match: {
       type: 'regex',
-      pattern: '\\b(which|that)\\s+it\\s+(is|was|has|had)\\b',
+      pattern: '\\b(which)\\s+it\\s+(is|was|has|had)\\b',
       caseInsensitive: true,
     },
     replacement: '$1 $2',
@@ -1209,9 +1209,12 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     guards: ['ignore_protected_spans'],
     examples: {
       positive: [{ input: 'The results were conclusive, which it is a significant finding.', expected: 'The results were conclusive, which is a significant finding.' }],
-      negative: [{ input: 'The results were conclusive, which is a significant finding.', expected: 'The results were conclusive, which is a significant finding.' }],
+      negative: [
+        { input: 'The results were conclusive, which is a significant finding.', expected: 'The results were conclusive, which is a significant finding.' },
+        { input: 'He said that it was important.', expected: 'He said that it was important.' },
+      ],
     },
-    provenance: 'Relative pronoun serves as the clause subject; resumptive pronoun is ungrammatical.',
+    provenance: 'Relative pronoun "which" serves as the clause subject; a resumptive pronoun is ungrammatical. Complementizer "that" is excluded.',
     enabled: true,
   },
   {
@@ -1221,7 +1224,7 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     description: "Prune redundant resumptive plural subject pronoun 'they' in relative clauses (e.g. 'which they are' -> 'which are').",
     match: {
       type: 'regex',
-      pattern: '\\b(which|that)\\s+they\\s+(are|were|have|had)\\b',
+      pattern: '\\b(which)\\s+they\\s+(are|were|have|had)\\b',
       caseInsensitive: true,
     },
     replacement: '$1 $2',
@@ -1232,9 +1235,12 @@ export const COMPREHENSIVE_RULES: Rule[] = [
     guards: ['ignore_protected_spans'],
     examples: {
       positive: [{ input: 'These were the factors, which they were evaluated thoroughly.', expected: 'These were the factors, which were evaluated thoroughly.' }],
-      negative: [{ input: 'These were the factors, which were evaluated thoroughly.', expected: 'These were the factors, which were evaluated thoroughly.' }],
+      negative: [
+        { input: 'These were the factors, which were evaluated thoroughly.', expected: 'These were the factors, which were evaluated thoroughly.' },
+        { input: 'She said that they were ready.', expected: 'She said that they were ready.' },
+      ],
     },
-    provenance: 'Relative pronoun already fulfills syntactic argument role.',
+    provenance: 'Relative pronoun "which" already fulfills the syntactic argument role. Complementizer "that" is excluded.',
     enabled: true,
   },
   {

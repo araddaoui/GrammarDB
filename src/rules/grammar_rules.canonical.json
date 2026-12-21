@@ -1910,7 +1910,7 @@
       "description": "Prune redundant resumptive subject pronoun 'it' in relative clauses (e.g. 'which it is' -> 'which is').",
       "match": {
         "type": "regex",
-        "pattern": "\\b(which|that)\\s+it\\s+(is|was|has|had)\\b",
+        "pattern": "\\b(which)\\s+it\\s+(is|was|has|had)\\b",
         "caseInsensitive": true
       },
       "replacement": "$1 $2",
@@ -1923,7 +1923,7 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Relative pronoun serves as the clause subject; resumptive pronoun is ungrammatical.",
+      "provenance": "Relative pronoun \"which\" serves as the clause subject; a resumptive pronoun is ungrammatical. Complementizer \"that\" is excluded.",
       "examples": {
         "positive": [
           {
@@ -1935,6 +1935,10 @@
           {
             "input": "The results were conclusive, which is a significant finding.",
             "expected": "The results were conclusive, which is a significant finding."
+          },
+          {
+            "input": "He said that it was important.",
+            "expected": "He said that it was important."
           }
         ]
       }
@@ -1949,7 +1953,7 @@
       "description": "Prune redundant resumptive plural subject pronoun 'they' in relative clauses (e.g. 'which they are' -> 'which are').",
       "match": {
         "type": "regex",
-        "pattern": "\\b(which|that)\\s+they\\s+(are|were|have|had)\\b",
+        "pattern": "\\b(which)\\s+they\\s+(are|were|have|had)\\b",
         "caseInsensitive": true
       },
       "replacement": "$1 $2",
@@ -1962,7 +1966,7 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Relative pronoun already fulfills syntactic argument role.",
+      "provenance": "Relative pronoun \"which\" already fulfills the syntactic argument role. Complementizer \"that\" is excluded.",
       "examples": {
         "positive": [
           {
@@ -1974,6 +1978,10 @@
           {
             "input": "These were the factors, which were evaluated thoroughly.",
             "expected": "These were the factors, which were evaluated thoroughly."
+          },
+          {
+            "input": "She said that they were ready.",
+            "expected": "She said that they were ready."
           }
         ]
       }
@@ -8525,6 +8533,10 @@
           {
             "input": "The athlete renders the gain.",
             "expected": "The athlete renders the gain."
+          },
+          {
+            "input": "He said that the research findings were better.",
+            "expected": "He said that the research findings were better."
           }
         ]
       }
@@ -8555,7 +8567,7 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Quantifier + singular count noun -> plural count noun.",
+      "provenance": "Quantifier + singular count noun -> plural count noun; a noun followed by another noun is a compound modifier.",
       "examples": {
         "positive": [
           {
@@ -8567,6 +8579,10 @@
           {
             "input": "It has several adverse effects.",
             "expected": "It has several adverse effects."
+          },
+          {
+            "input": "She has several language courses.",
+            "expected": "She has several language courses."
           }
         ]
       }

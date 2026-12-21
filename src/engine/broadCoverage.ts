@@ -582,6 +582,48 @@ function isInsidePrepositionalPhrase(terms: Term[], nounIndex: number): boolean 
   return false;
 }
 
+/**
+ * Nouns that commonly introduce a content clause with complementizer "that"
+ * ("the fact that ...", "the possibility that ...") rather than a relative
+ * clause. Used to keep complementizer "that" from being treated as a relative
+ * pronoun by agreement/resumptive detectors.
+ */
+const COMPLEMENT_TAKING_NOUNS: ReadonlySet<string> = new Set([
+  'fact', 'idea', 'belief', 'claim', 'suggestion', 'news', 'possibility',
+  'evidence', 'hope', 'fear', 'view', 'opinion', 'notion', 'assumption',
+  'conclusion', 'realization', 'sense', 'sign', 'chance', 'doubt',
+  'guarantee', 'promise', 'rumor', 'rumour', 'theory', 'thought',
+  'understanding', 'warning', 'wish', 'likelihood', 'certainty',
+  'probability', 'indication', 'impression', 'feeling',
+]);
+
+/**
+ * "that" is a relative pronoun only when it follows a noun antecedent.
+ * After a reporting verb, pronoun, adjective or preposition it is the
+ * complementizer ("He said that ...", "He told us that ..."), which must not
+ * be treated as a relative pronoun. Content-clause nouns ("the fact that ...")
+ * are also excluded because the clause's own subject follows "that".
+ */
+function isRelativeThatPronoun(terms: Term[], index: number): boolean {
+  const previous = terms[index - 1];
+  if (!previous) return false;
+  if (!(hasTag(previous, 'Noun') || hasTag(previous, 'ProperNoun'))) return false;
+  if (hasTag(previous, 'Pronoun') || hasTag(previous, 'Verb')) return false;
+  if (COMPLEMENT_TAKING_NOUNS.has(previous.normal)) return false;
+  return true;
+}
+
+/** True when a genuine relative pronoun occurs shortly before `index`. */
+function hasRelativePronounBefore(terms: Term[], index: number): boolean {
+  for (let i = Math.max(0, index - 4); i < index; i++) {
+    const candidate = terms[i];
+    if (!RELATIVE_PRONOUNS.has(candidate.normal)) continue;
+    if (candidate.normal === 'that' && !isRelativeThatPronoun(terms, i)) continue;
+    return true;
+  }
+  return false;
+}
+
 function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
   const immediatePrevious = terms[verbIndex - 1];
   // Expletive "there" is not a lexical subject; "there is few information"
@@ -632,6 +674,15 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
 
     // A relative pronoun introduces a relative clause.
     if (RELATIVE_PRONOUNS.has(term.normal)) {
+      // Complementizer "that" ("He said that the findings were") is not a
+      // relative pronoun. Stop at it with the embedded clause's subject NP
+      // intact; walking further left would cross into the matrix clause.
+      if (term.normal === 'that' && !isRelativeThatPronoun(terms, index)) {
+        if (nouns.length > 0) break;
+        index--;
+        steps++;
+        continue;
+      }
       if (!sawFiniteVerb) {
         // If the relative clause already has its own subject between the
         // pronoun and the verb ("the book which I read"), that subject governs
@@ -835,9 +886,7 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       // antecedent, but stop at any other finite verb (clause boundary).
       // Participles used adjectivally ("the submitted research articles") are
       // not finite verbs and are skipped above by isLikelyFiniteVerb.
-      const relativeBefore = terms
-        .slice(Math.max(0, index - 4), index)
-        .some((candidate) => RELATIVE_PRONOUNS.has(candidate.normal));
+      const relativeBefore = hasRelativePronounBefore(terms, index);
       if (relativeBefore) {
         sawFiniteVerb = true;
         lastFiniteVerbIndex = index;
@@ -854,9 +903,7 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
     // to the matrix clause.
     if (isVerbLike(term) && isPastTense(term)) {
       const next = terms[index + 1];
-      const relativeBefore = terms
-        .slice(Math.max(0, index - 4), index)
-        .some((candidate) => RELATIVE_PRONOUNS.has(candidate.normal));
+      const relativeBefore = hasRelativePronounBefore(terms, index);
 
       // In "the man who I met is ..." / "the man who met me is ...", the past
       // verb belongs to the relative clause and the matrix subject is to its
@@ -1558,6 +1605,19 @@ function addQuantifierCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       if (/['\u2019]/.test(noun.text)) continue;
       if (/^[A-Z]/.test(noun.text) && j !== 0) continue;
       if (sentence.terms[j + 1]?.normal === 'of') continue;
+      // A noun immediately followed by another noun is a compound modifier
+      // ("several language courses", "many research findings"), not a count
+      // noun to pluralize. Skip the head noun so "language" stays singular.
+      {
+        const nextTerm = sentence.terms[j + 1];
+        if (
+          nextTerm &&
+          (hasTag(nextTerm, 'Noun') || hasTag(nextTerm, 'ProperNoun')) &&
+          !hasTag(nextTerm, 'Pronoun')
+        ) {
+          continue;
+        }
+      }
 
       const plural = pluralizeNoun(noun.text);
       if (!plural || plural === noun.text) continue;
@@ -2260,12 +2320,40 @@ function addResumptiveCandidates(text: string, sentences: Sentence[]): Correctio
   const candidates: CorrectionCandidate[] = [];
   const SUBJECT_PRONOUNS = new Set(['i', 'you', 'he', 'she', 'we', 'they']);
   const OBJECT_PRONOUNS = new Set(['me', 'you', 'him', 'her', 'it', 'us', 'them']);
+  // A pronoun after a ditransitive verb may be an indirect object, not a
+  // resumptive direct object: "the book that he gave me" is grammatical and
+  // must not become "the book that he gave". Skip these verbs.
+  const DITRANSITIVE_VERBS = new Set([
+    'give', 'gives', 'gave', 'giving',
+    'send', 'sends', 'sent', 'sending',
+    'tell', 'tells', 'told', 'telling',
+    'show', 'shows', 'showed', 'shown', 'showing',
+    'offer', 'offers', 'offered', 'offering',
+    'lend', 'lends', 'lent', 'lending',
+    'teach', 'teaches', 'taught', 'teaching',
+    'buy', 'buys', 'bought', 'buying',
+    'bring', 'brings', 'brought', 'bringing',
+    'pass', 'passes', 'passed', 'passing',
+    'hand', 'hands', 'handed', 'handing',
+    'promise', 'promises', 'promised', 'promising',
+    'ask', 'asks', 'asked', 'asking',
+    'cost', 'costs',
+    'write', 'writes', 'wrote', 'written', 'writing',
+    'read', 'reads', 'reading',
+    'get', 'gets', 'got', 'gotten', 'getting',
+    'make', 'makes', 'made', 'making',
+    'leave', 'leaves', 'left', 'leaving',
+    'find', 'finds', 'found', 'finding',
+    'keep', 'keeps', 'kept', 'keeping',
+    'call', 'calls', 'called', 'calling',
+  ]);
 
   for (const sentence of sentences) {
     const terms = sentence.terms;
     for (let i = 0; i < terms.length; i++) {
       const relative = terms[i];
       if (!['who', 'whom', 'which', 'that'].includes(relative.normal)) continue;
+      if (relative.normal === 'that' && !isRelativeThatPronoun(terms, i)) continue;
       const subject = terms[i + 1];
       if (!subject || !SUBJECT_PRONOUNS.has(subject.normal)) continue;
       let verbIndex = i + 2;
@@ -2283,11 +2371,10 @@ function addResumptiveCandidates(text: string, sentences: Sentence[]): Correctio
       // "He is the man who he called me": the verb already has the object
       // "me", so the relative pronoun "who" is the subject. The spurious
       // pronoun is "he", not "me": delete the resumptive subject to produce
-      // "the man who called me".
-      if (
-        ['who', 'that', 'which'].includes(relative.normal) &&
-        ['he', 'she', 'it'].includes(subject.normal)
-      ) {
+      // "the man who called me". Restrict this subject-deletion reading to
+      // "who": with "that"/"which" the relative pronoun may be the object
+      // ("the book that he gave me"), where "he" is the real subject.
+      if (relative.normal === 'who' && ['he', 'she', 'it'].includes(subject.normal)) {
         let subjectEnd = subject.end;
         if (text[subjectEnd] === ' ') subjectEnd++;
         candidates.push(
@@ -2304,6 +2391,7 @@ function addResumptiveCandidates(text: string, sentences: Sentence[]): Correctio
         );
         continue;
       }
+      if (DITRANSITIVE_VERBS.has(verb.normal) && object.normal !== 'it') continue;
       let end = object.end;
       if (text[end] === ' ') end++;
       candidates.push(
@@ -2324,6 +2412,7 @@ function addResumptiveCandidates(text: string, sentences: Sentence[]): Correctio
     for (let i = 0; i < terms.length; i++) {
       const relative = terms[i];
       if (!['who', 'whom', 'which', 'that'].includes(relative.normal)) continue;
+      if (relative.normal === 'that' && !isRelativeThatPronoun(terms, i)) continue;
       const subject = terms[i + 1];
       if (!subject || !SUBJECT_PRONOUNS.has(subject.normal)) continue;
       let verbIndex = i + 2;
@@ -4732,6 +4821,7 @@ function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): Co
       for (let j = i - 1; j >= Math.max(0, i - 10); j--) {
         const term = terms[j];
         if (RELATIVE_PRONOUNS.has(term.normal)) {
+          if (term.normal === 'that' && !isRelativeThatPronoun(terms, j)) continue;
           relIndex = j;
           break;
         }

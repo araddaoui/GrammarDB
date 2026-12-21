@@ -105,7 +105,10 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     guards: ['ignore_protected_spans'],
     examples: {
       positive: [{ input: 'The athlete render the gain.', expected: 'The athlete renders the gain.' }],
-      negative: [{ input: 'The athlete renders the gain.', expected: 'The athlete renders the gain.' }],
+      negative: [
+        { input: 'The athlete renders the gain.', expected: 'The athlete renders the gain.' },
+        { input: 'He said that the research findings were better.', expected: 'He said that the research findings were better.' },
+      ],
     },
     provenance: 'POS analyser: singular subject -> third-person singular verb.',
     enabled: true,
@@ -124,9 +127,12 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     guards: ['ignore_protected_spans'],
     examples: {
       positive: [{ input: 'It has several adverse effect.', expected: 'It has several adverse effects.' }],
-      negative: [{ input: 'It has several adverse effects.', expected: 'It has several adverse effects.' }],
+      negative: [
+        { input: 'It has several adverse effects.', expected: 'It has several adverse effects.' },
+        { input: 'She has several language courses.', expected: 'She has several language courses.' },
+      ],
     },
-    provenance: 'Quantifier + singular count noun -> plural count noun.',
+    provenance: 'Quantifier + singular count noun -> plural count noun; a noun followed by another noun is a compound modifier.',
     enabled: true,
   },
   {

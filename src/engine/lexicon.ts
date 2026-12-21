@@ -153,6 +153,22 @@ export const IRREGULAR_PLURALS: ReadonlySet<string> = new Set([
   'police',
   'teeth',
   'women',
+  // Plural-only nouns: these take plural agreement even when the tagger
+  // labels them uncountable ("His earnings were high", "The goods are here").
+  'arms',
+  'belongings',
+  'clothes',
+  'congratulations',
+  'earnings',
+  'goods',
+  'outskirts',
+  'premises',
+  'riches',
+  'sales',
+  'savings',
+  'surroundings',
+  'thanks',
+  'wages',
 ]);
 
 /**

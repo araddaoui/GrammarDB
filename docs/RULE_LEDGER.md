@@ -147,10 +147,10 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `AGR-THERE-IS-QUANT-PLURAL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `AGR-THERE-MUCH-SINGULAR-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
 | `AGR-THERE-WAS-PLUR-001` | AGR | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
-| `BC-DET-COUNT-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | pilot-corpus | 1.00/1/0/0 |
+| `BC-DET-COUNT-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | pilot-corpus | 1.00/1/0/0 |
 | `BC-SVA-COORD-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | pilot-corpus | 1.00/1/0/0 |
 | `BC-SVA-PLURAL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | pilot-corpus | 1.00/6/0/0 |
-| `BC-SVA-SINGULAR-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | pilot-corpus | 1.00/5/0/0 |
+| `BC-SVA-SINGULAR-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | pilot-corpus | 1.00/5/0/0 |
 | `DET-AMOUNT-NUMBER-001` | AGR | stable | yes | tier1-local | regex | 1/1 | 0 |  | 1.00/1/0/0 |
 | `DET-ANOTHER-PLURAL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `DET-AS-AS-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:Wave 1 high-frequency coverage families correct held-out errors |  |
@@ -450,8 +450,8 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `SYN-PASSIVE-INTRANSITIVE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `SYN-PASSIVE-TOBE-BY-001` | SYN | experimental | yes | tier2-syntax | dependency_pattern | 1/1 | 0 |  |  |
 | `SYN-REASON-BECAUSE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
-| `SYN-RESUMP-001` | SYN | stable | yes | tier1-local | regex | 1/1 | 1 |  |  |
-| `SYN-RESUMP-002` | SYN | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
+| `SYN-RESUMP-001` | SYN | stable | yes | tier1-local | regex | 1/2 | 1 |  |  |
+| `SYN-RESUMP-002` | SYN | stable | yes | tier1-local | regex | 1/2 | 0 |  |  |
 | `SYN-RESUMP-003` | SYN | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `SYN-RESUMPTIVE-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
 | `SYN-RESUMPTIVE-SUBJECT-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
