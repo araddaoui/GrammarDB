@@ -960,7 +960,7 @@
       "tier": "tier1-local",
       "status": "stable",
       "riskLevel": "medium",
-      "priority": 94,
+      "priority": 96,
       "description": "Correct \"was/is/has/have/had broke\" to \"broken\".",
       "match": {
         "type": "regex",
@@ -2670,14 +2670,14 @@
       "tier": "tier1-local",
       "status": "stable",
       "riskLevel": "medium",
-      "priority": 91,
-      "description": "Correct quantifier agreement \"Each of the [plural] are/were/have\" to singular auxiliary.",
+      "priority": 94,
+      "description": "Correct the perfect auxiliary in \"Each of the [plural] have\" to \"has\".",
       "match": {
         "type": "regex",
-        "pattern": "\\bEach\\s+of\\s+the\\s+([a-z]+s)\\s+(are|were|have)\\b",
+        "pattern": "\\bEach\\s+of\\s+the\\s+([a-z]+s)\\s+have\\b",
         "caseInsensitive": true
       },
-      "replacement": "Each of the $1 is",
+      "replacement": "Each of the $1 has",
       "confidence": 0.985,
       "autoApply": true,
       "enabled": true,
@@ -2687,18 +2687,18 @@
       "guards": [
         "ignore_protected_spans"
       ],
-      "provenance": "Distributive quantifier \"each\" grammatically heads singular verb.",
+      "provenance": "Distributive quantifier \"each\" grammatically heads a singular verb; past and present copula concord are owned by AGR-EACH-OF-WERE-001 and AGR-EACH-OF-ARE-001.",
       "examples": {
         "positive": [
           {
-            "input": "Each of the participants were tested.",
-            "expected": "Each of the participants was tested."
+            "input": "Each of the participants have been tested.",
+            "expected": "Each of the participants has been tested."
           }
         ],
         "negative": [
           {
-            "input": "Each of the participants was tested.",
-            "expected": "Each of the participants was tested."
+            "input": "Each of the participants has been tested.",
+            "expected": "Each of the participants has been tested."
           }
         ]
       }
@@ -2709,7 +2709,7 @@
       "tier": "tier1-local",
       "status": "stable",
       "riskLevel": "medium",
-      "priority": 93,
+      "priority": 95,
       "description": "Correct \"Each of the ... were\" to \"was\".",
       "match": {
         "type": "regex",
@@ -2748,7 +2748,7 @@
       "tier": "tier1-local",
       "status": "stable",
       "riskLevel": "medium",
-      "priority": 93,
+      "priority": 95,
       "description": "Correct \"Each of the ... are\" to \"is\".",
       "match": {
         "type": "regex",
@@ -9535,9 +9535,9 @@
       "id": "AGR-NEITHER-NOR-001",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
-      "priority": 92,
+      "priority": 96,
       "description": "Agree the verb with the nearer subject in \"neither ... nor\".",
       "match": {
         "type": "morphosyntactic_pattern",
@@ -9832,7 +9832,7 @@
       "tier": "tier2-syntax",
       "status": "candidate",
       "riskLevel": "high",
-      "priority": 90,
+      "priority": 94,
       "description": "Use the past simple, not \"would have\", in a hypothetical if-clause.",
       "match": {
         "type": "morphosyntactic_pattern",
@@ -11144,6 +11144,14 @@
           {
             "input": "It rained, which surprised everyone.",
             "expected": "It rained, which surprised everyone."
+          },
+          {
+            "input": "Although the plan was costly, the board approved it.",
+            "expected": "Although the plan was costly, the board approved it."
+          },
+          {
+            "input": "Because it rained, we stayed home.",
+            "expected": "Because it rained, we stayed home."
           }
         ]
       }
@@ -14168,7 +14176,7 @@
       "tier": "tier2-syntax",
       "status": "candidate",
       "riskLevel": "high",
-      "priority": 90,
+      "priority": 92,
       "description": "Place the adjective before \"enough\" after \"not\".",
       "match": {
         "type": "morphosyntactic_pattern",
@@ -15460,6 +15468,10 @@
           {
             "input": "If I knew, I would tell you.",
             "expected": "If I knew, I would tell you."
+          },
+          {
+            "input": "If I would have more time, I would write a longer paper.",
+            "expected": "If I had more time, I would write a longer paper."
           }
         ]
       }

@@ -415,6 +415,7 @@ const PROMOTION_LIST: RulePromotion[] = [
   regression('BC-PREP-EXPLAIN-TO-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Explain takes "to" before its indirect object.'),
   regression('EMBED-QUESTION-REPORTED-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Embedded wh-question uses declarative word order.'),
   regression('AGR-HEAD-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Matrix verb agrees with the head noun across an intervening relative clause.'),
+  regression('AGR-NEITHER-NOR-001', 'passage55.test.ts', 'passage 55: input produces the corrected target exactly, including paragraph breaks', 'Proximity agreement in "neither ... nor" verified on the 55-error passage and its clean reversals.'),
 ];
 
 export const RULE_PROMOTIONS: Readonly<Record<string, RulePromotion>> = Object.fromEntries(

@@ -5,6 +5,7 @@ import { BROAD_COVERAGE_RULES } from './broadCoverageRules';
 import { OFFICIAL_GRAMMAR_EXCEPTIONS } from './guards';
 import { effectiveRuleStatus } from './ruleLifecycle';
 import { CANONICAL_PACK_ID, CANONICAL_PACK_VERSION, CANONICAL_ENGINE_VERSION } from './version';
+import { applyOwnershipPriorities } from './ruleOwnership';
 
 /**
  * Derives the lifecycle status of a rule when the authoring source has not set
@@ -64,7 +65,7 @@ export function buildCanonicalRulePack(): GrammarRulesSchema {
       minAutoApplyConfidence: 0.98,
       dialect: 'preserve-user-setting',
     },
-    rules: merged.map(withLifecycle),
+    rules: applyOwnershipPriorities(merged).map(withLifecycle),
   };
 }
 

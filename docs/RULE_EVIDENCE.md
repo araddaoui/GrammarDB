@@ -7,12 +7,12 @@ Each rule is exercised through the real engine on its own positive and negative 
 ## Summary
 
 - Rules evaluated: **479**
-- Certified rules (`stable` or `candidate`): **432**, with hard failures or missing examples: **0**
-- Uncertified rules (`experimental`): **47**, with hard failures or missing examples: **1**
+- Certified rules (`stable` or `candidate`): **433**, with hard failures or missing examples: **0**
+- Uncertified rules (`experimental`): **46**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
-- `verified-with-warnings`: **54**
-- `verified`: **424**
+- `verified-with-warnings`: **55**
+- `verified`: **423**
 - `advisory-only`: **0**
 
 ## All rules
@@ -50,7 +50,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `AGR-ICS-SUBJECT-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-MEASURE-AMOUNT-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-MEASURE-AND-HALF-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
-| `AGR-NEITHER-NOR-001` | AGR | experimental | yes | verified | pass×1 | pass×1 |
+| `AGR-NEITHER-NOR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-NEITHER-OF-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-NEITHER-OF-WERE-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-NEWS-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
@@ -183,7 +183,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `COND-FUTURE-PROT-001` | COND | stable | yes | verified | pass×1 | pass×1 |
 | `COND-FUTURE-PROT-002` | COND | stable | yes | verified | pass×1 | pass×1 |
 | `COND-IF-WILL-PRESENT-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
-| `COND-IF-WOULD-BASE-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
+| `COND-IF-WOULD-BASE-001` | COND | candidate | yes | verified-with-warnings | pass×1 | pass×1, changed-by-other-rule×1 |
 | `COND-IF-WOULD-HAVE-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
 | `COND-IF-WOULD-INVEST-001` | COND | stable | yes | verified | pass×1 | pass×1 |
 | `COND-MIX-PAST-PRES-001` | COND | experimental | yes | verified | pass×1 | pass×1 |
@@ -387,7 +387,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `SYN-DOUBLED-SUBJ-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
 | `SYN-EXISTENTIAL-THERE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-EXPLETIVE-PASSIVE-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
-| `SYN-FRAGMENT-001` | SYN | experimental | no | verified-with-warnings | suggested-only×1 | pass×1 |
+| `SYN-FRAGMENT-001` | SYN | experimental | no | verified-with-warnings | suggested-only×1 | pass×3 |
 | `SYN-FRAGMENT-REL-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-GERUND-SUBJECT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-INFINITIVE-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |

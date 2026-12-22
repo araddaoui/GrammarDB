@@ -1650,7 +1650,10 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
   }
 
   // "If I would know" -> "If I knew".
-  const ifWouldBase = /\bif\s+(I|you|he|she|it|we|they)\s+would\s+([a-z]+)\b(?!\s+have\b)/gi;
+  // Exclude "would have" before capturing the lexical base verb: "have" is an
+  // auxiliary there ("If I would have more time" -> "If I had more time"), owned
+  // by COND-IF-WOULD-HAVE-001 / COND-PAST-HYPO-001, not "If I haved".
+  const ifWouldBase = /\bif\s+(I|you|he|she|it|we|they)\s+would\s+(?!have\b)([a-z]+)\b/gi;
   while ((match = ifWouldBase.exec(text)) !== null) {
     const base = match[2].toLowerCase();
     if (!BASE_VERBS.has(base)) continue;

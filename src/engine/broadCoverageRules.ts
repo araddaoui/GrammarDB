@@ -1100,7 +1100,14 @@ function buildPhaseOneRules(): Rule[] {
       confidence: 0.85,
       autoApply: false,
       positive: ['It rained. Because the sky was dark.', 'It rained, because the sky was dark.'],
-      negative: ['It rained, which surprised everyone.', 'It rained, which surprised everyone.'],
+      negative: [
+        'It rained, which surprised everyone.',
+        'It rained, which surprised everyone.',
+        'Although the plan was costly, the board approved it.',
+        'Although the plan was costly, the board approved it.',
+        'Because it rained, we stayed home.',
+        'Because it rained, we stayed home.',
+      ],
     },
     {
       id: 'SYN-FRAGMENT-REL-001',
@@ -1674,7 +1681,8 @@ function buildPhaseOneRules(): Rule[] {
     category: string,
     description: string,
     positive: [string, string],
-    negative: [string, string]
+    negative: [string, string],
+    ...extraNegatives: Array<[string, string]>
   ): FamilySpec => ({
     id,
     category,
@@ -1683,7 +1691,7 @@ function buildPhaseOneRules(): Rule[] {
     confidence: 0.98,
     autoApply: true,
     positive: [...positive],
-    negative: [...negative],
+    negative: [negative, ...extraNegatives].flat(),
   });
 
   specs.push(
@@ -1753,7 +1761,7 @@ function buildPhaseOneRules(): Rule[] {
     waveOne('AGR-PRON-SUBJECT-COORD-004', 'AGR', 'Use subject pronouns in a coordinated subject.', ['Me and him went.', 'He and I went.'], ['He and I went.', 'He and I went.']),
     waveOne('AGR-PRON-SUBJECT-COORD-005', 'AGR', 'Keep every conjunct in a coordinated subject in subject case.', ['Both she and him went.', 'Both she and he went.'], ['Both she and he went.', 'Both she and he went.']),
     waveOne('TNS-ABLE-TO-GERUND-001', 'SYN', 'Use a base verb after "able to".', ['I am able to swimming.', 'I am able to swim.'], ['I am able to swim.', 'I am able to swim.']),
-    waveOne('COND-IF-WOULD-BASE-001', 'COND', 'Use the past simple, not "would + base", in a hypothetical if-clause.', ['If I would know, I would tell you.', 'If I knew, I would tell you.'], ['If I knew, I would tell you.', 'If I knew, I would tell you.']),
+    waveOne('COND-IF-WOULD-BASE-001', 'COND', 'Use the past simple, not "would + base", in a hypothetical if-clause.', ['If I would know, I would tell you.', 'If I knew, I would tell you.'], ['If I knew, I would tell you.', 'If I knew, I would tell you.'], ['If I would have more time, I would write a longer paper.', 'If I had more time, I would write a longer paper.']),
     waveOne('COND-UNLESS-DOUBLE-NEG-001', 'COND', 'Do not add another negative after "unless".', ["Unless you don't study, you will fail.", 'Unless you study, you will fail.'], ['Unless you study, you will fail.', 'Unless you study, you will fail.']),
     waveOne('COND-MIXED-PAST-001', 'COND', 'Use "had + past participle" in a past counterfactual protasis.', ['If he studied, he would have passed.', 'If he had studied, he would have passed.'], ['If he had studied, he would have passed.', 'If he had studied, he would have passed.']),
     waveOne('TNS-PAST-PERFECT-WHEN-001', 'TNS', 'Use the past perfect for an earlier event in a past-time when-clause.', ['When I arrived, he has left.', 'When I arrived, he had left.'], ['When I arrived, he had left.', 'When I arrived, he had left.']),

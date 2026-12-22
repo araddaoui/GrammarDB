@@ -206,6 +206,12 @@ export const IdiomOptimaWorkbench: React.FC = () => {
   );
 
   const [result, setResult] = useState<EngineResult>(() => engine.process(inputText, config));
+  const guardedCount = result.suppressedCandidates.filter(
+    (candidate) => candidate.status === 'suppressed_by_guard'
+  ).length;
+  const conflictCount = result.suppressedCandidates.filter(
+    (candidate) => candidate.status === 'conflict_dropped'
+  ).length;
 
   useEffect(() => {
     if (autoTransform) {
@@ -1086,9 +1092,13 @@ export const IdiomOptimaWorkbench: React.FC = () => {
                     </span>{' '}
                     suggested ·{' '}
                     <span className="font-bold text-slate-400">
-                      {result.suppressedCandidates.length}
+                      {guardedCount}
                     </span>{' '}
-                    guarded
+                    guarded ·{' '}
+                    <span className="font-bold text-slate-400">
+                      {conflictCount}
+                    </span>{' '}
+                    conflict-dropped
                   </div>
                 </div>
 
@@ -1242,7 +1252,7 @@ export const IdiomOptimaWorkbench: React.FC = () => {
                 </span>
               </div>
               <span className="text-xs text-slate-400">
-                Rule Policy: confidence ≥ 0.98 auto-applies; 0.90–0.979 suggests; guarded = suppressed
+                Rule Policy: confidence ≥ 0.98 auto-applies; 0.90–0.979 suggests; guarded = guard-suppressed, conflict-dropped = lost overlap
               </span>
             </div>
 

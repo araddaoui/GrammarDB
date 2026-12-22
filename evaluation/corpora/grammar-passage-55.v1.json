@@ -1,0 +1,711 @@
+{
+  "corpusId": "idiomoptima.grammar.passage55",
+  "version": "1.0.0",
+  "status": "seed-provisional",
+  "description": "Dev-split gold corpus for the 55-error mixed grammar passage. All 55 issues are minimal contiguous spans derived from the corrected target; must-not-change spans pin the five paragraph breaks.",
+  "createdAt": "2026-12-22T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "passage55-mixed-001",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "The results of the study shows a clear pattern, and the number of participants have increased. Neither the students nor the supervisor were aware of the problem. A number of researchers has criticised the method, and each of the authors were invited. There is several reasons for this, and there is also many exceptions. Everyone have the right to speak, and nobody are allowed to interrupt.\n\nThe book who I borrowed is old, and the man which called me is my uncle. Whom do you think wrote the report? Yesterday I go to the library, and last week she come late. I am living here since 2015, and she is working in this lab since March. Last year I have visited Tunis, and two days ago he has sent the file.\n\nIf I would have more time, I would write a longer paper, and if he will come tomorrow, we will begin. Why you rejected the paper? She asked where was the library, and he wondered why did the experiment fail. My brother he is a doctor, and the book which I read it was long. He is teacher, and she works as engineer in a bank. He sings very good, and she runs quick.\n\nHe speaks fluently English, and always I drink tea. Although the plan was costly, but the board approved it. Because it rained, so we stayed home. It is need to be revised, and the equipment is broke. She not coming today, and they been working since morning. Its been a long year, and their going to publish soon.\n\nMe and my friend went to the lab, and him and I wrote the report. My sister has thirty years, and my brother have two children. He suggested to go home, and she recommended me to read the book. I am used to work at night, and she is looking forward to see the results. The study was long, it took three years. The aim of this paper is to discussing the problem. There is a few water in the tank.\n\nWrite papers in English are difficult for many students. It was so a good paper, and he is not enough qualified. Despite he was tired, he continued, and because of the team was late, we started.",
+      "goldIssues": [
+        {
+          "id": "p55-i01",
+          "start": 25,
+          "end": 30,
+          "original": "shows",
+          "accepted": [
+            "show"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-PLURAL-001"
+        },
+        {
+          "id": "p55-i02",
+          "start": 79,
+          "end": 83,
+          "original": "have",
+          "accepted": [
+            "has"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "p55-i03",
+          "start": 135,
+          "end": 139,
+          "original": "were",
+          "accepted": [
+            "was"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-NEITHER-NOR-001"
+        },
+        {
+          "id": "p55-i04",
+          "start": 186,
+          "end": 189,
+          "original": "has",
+          "accepted": [
+            "have"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-PLURAL-001"
+        },
+        {
+          "id": "p55-i05",
+          "start": 217,
+          "end": 241,
+          "original": "each of the authors were",
+          "accepted": [
+            "each of the authors was"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-EACH-OF-WERE-001"
+        },
+        {
+          "id": "p55-i06",
+          "start": 251,
+          "end": 275,
+          "original": "There is several reasons",
+          "accepted": [
+            "There are several reasons"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-THERE-IS-PLUR-001"
+        },
+        {
+          "id": "p55-i07",
+          "start": 290,
+          "end": 319,
+          "original": "there is also many exceptions",
+          "accepted": [
+            "there are also many exceptions"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-THERE-IS-QUANT-PLURAL-001"
+        },
+        {
+          "id": "p55-i08",
+          "start": 330,
+          "end": 334,
+          "original": "have",
+          "accepted": [
+            "has"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "p55-i09",
+          "start": 366,
+          "end": 369,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "p55-i10",
+          "start": 397,
+          "end": 405,
+          "original": "book who",
+          "accepted": [
+            "book that"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: REL-PRON-THING-001"
+        },
+        {
+          "id": "p55-i11",
+          "start": 437,
+          "end": 442,
+          "original": "which",
+          "accepted": [
+            "who"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "attributed rule: REL-HUMAN-WHO-001"
+        },
+        {
+          "id": "p55-i12",
+          "start": 466,
+          "end": 470,
+          "original": "Whom",
+          "accepted": [
+            "Who"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-PRON-CASE-001"
+        },
+        {
+          "id": "p55-i13",
+          "start": 514,
+          "end": 516,
+          "original": "go",
+          "accepted": [
+            "went"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-PAST-FRAME-001"
+        },
+        {
+          "id": "p55-i14",
+          "start": 551,
+          "end": 555,
+          "original": "come",
+          "accepted": [
+            "came"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-PAST-FRAME-001"
+        },
+        {
+          "id": "p55-i15",
+          "start": 562,
+          "end": 573,
+          "original": "I am living",
+          "accepted": [
+            "I have been living"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-PRESENT-PERFECT-PROGRESSIVE-001"
+        },
+        {
+          "id": "p55-i16",
+          "start": 595,
+          "end": 609,
+          "original": "she is working",
+          "accepted": [
+            "she has been working"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-PRESENT-PERFECT-PROGRESSIVE-001"
+        },
+        {
+          "id": "p55-i17",
+          "start": 647,
+          "end": 659,
+          "original": "have visited",
+          "accepted": [
+            "visited"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-PRESENT-PERFECT-PAST-001"
+        },
+        {
+          "id": "p55-i18",
+          "start": 687,
+          "end": 695,
+          "original": "has sent",
+          "accepted": [
+            "sent"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-PRESENT-PERFECT-PAST-001"
+        },
+        {
+          "id": "p55-i19",
+          "start": 707,
+          "end": 722,
+          "original": "If I would have",
+          "accepted": [
+            "If I had"
+          ],
+          "category": "COND",
+          "severity": "major",
+          "note": "attributed rule: COND-IF-WOULD-HAVE-001"
+        },
+        {
+          "id": "p55-i20",
+          "start": 768,
+          "end": 783,
+          "original": "if he will come",
+          "accepted": [
+            "if he comes"
+          ],
+          "category": "COND",
+          "severity": "major",
+          "note": "attributed rule: COND-IF-WILL-PRESENT-001"
+        },
+        {
+          "id": "p55-i21",
+          "start": 809,
+          "end": 836,
+          "original": "Why you rejected the paper?",
+          "accepted": [
+            "Why did you reject the paper?"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-WH-QUESTION-DO-001"
+        },
+        {
+          "id": "p55-i22",
+          "start": 847,
+          "end": 868,
+          "original": "where was the library",
+          "accepted": [
+            "where the library was"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: EMBED-QUESTION-REPORTED-001"
+        },
+        {
+          "id": "p55-i23",
+          "start": 886,
+          "end": 913,
+          "original": "why did the experiment fail",
+          "accepted": [
+            "why the experiment failed"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: EMBED-QUESTION-REPORTED-001"
+        },
+        {
+          "id": "p55-i24",
+          "start": 915,
+          "end": 931,
+          "original": "My brother he is",
+          "accepted": [
+            "My brother is"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-RESUMPTIVE-SUBJECT-001"
+        },
+        {
+          "id": "p55-i25",
+          "start": 968,
+          "end": 971,
+          "original": "it ",
+          "accepted": [
+            ""
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-RESUMPTIVE-001"
+        },
+        {
+          "id": "p55-i26",
+          "start": 981,
+          "end": 994,
+          "original": "He is teacher",
+          "accepted": [
+            "He is a teacher"
+          ],
+          "category": "ART",
+          "severity": "major",
+          "note": "attributed rule: ART-MISSING-INDEFINITE-PROFESSION-001"
+        },
+        {
+          "id": "p55-i27",
+          "start": 1010,
+          "end": 1021,
+          "original": "as engineer",
+          "accepted": [
+            "as an engineer"
+          ],
+          "category": "ART",
+          "severity": "major",
+          "note": "attributed rule: ART-MISSING-INDEFINITE-PROFESSION-002"
+        },
+        {
+          "id": "p55-i28",
+          "start": 1036,
+          "end": 1051,
+          "original": "sings very good",
+          "accepted": [
+            "sings very well"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rule: ADV-GOOD-WELL-001"
+        },
+        {
+          "id": "p55-i29",
+          "start": 1061,
+          "end": 1071,
+          "original": "runs quick",
+          "accepted": [
+            "runs quickly"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rule: ADV-FLAT-MANNER-001"
+        },
+        {
+          "id": "p55-i30",
+          "start": 1077,
+          "end": 1100,
+          "original": "speaks fluently English",
+          "accepted": [
+            "speaks English fluently"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rule: WORD-ORDER-ADVERB-OBJECT-001"
+        },
+        {
+          "id": "p55-i31",
+          "start": 1102,
+          "end": 1115,
+          "original": "and always I ",
+          "accepted": [
+            "and I always "
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rule: WORD-ORDER-FREQ-ADVERB-001"
+        },
+        {
+          "id": "p55-i32",
+          "start": 1126,
+          "end": 1159,
+          "original": "Although the plan was costly, but",
+          "accepted": [
+            "Although the plan was costly,"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-CORRELATIVE-BUT-001"
+        },
+        {
+          "id": "p55-i33",
+          "start": 1183,
+          "end": 1204,
+          "original": "Because it rained, so",
+          "accepted": [
+            "Because it rained,"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-CORRELATIVE-SO-001"
+        },
+        {
+          "id": "p55-i34",
+          "start": 1221,
+          "end": 1237,
+          "original": "It is need to be",
+          "accepted": [
+            "It needs to be"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-IT-IS-NEED-001"
+        },
+        {
+          "id": "p55-i35",
+          "start": 1265,
+          "end": 1273,
+          "original": "is broke",
+          "accepted": [
+            "is broken"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rule: MODAL-PERF-IRREG-BROKE-001"
+        },
+        {
+          "id": "p55-i36",
+          "start": 1275,
+          "end": 1289,
+          "original": "She not coming",
+          "accepted": [
+            "She is not coming"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-AUX-MISSING-NEG-001"
+        },
+        {
+          "id": "p55-i37",
+          "start": 1301,
+          "end": 1318,
+          "original": "they been working",
+          "accepted": [
+            "they have been working"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-AUX-MISSING-PERFECT-001"
+        },
+        {
+          "id": "p55-i38",
+          "start": 1334,
+          "end": 1337,
+          "original": "Its",
+          "accepted": [
+            "It's"
+          ],
+          "category": "WORD",
+          "severity": "major",
+          "note": "attributed rule: BC-CONTRACTION-ITS-001"
+        },
+        {
+          "id": "p55-i39",
+          "start": 1360,
+          "end": 1374,
+          "original": "their going to",
+          "accepted": [
+            "they're going to"
+          ],
+          "category": "SPELL",
+          "severity": "major",
+          "note": "attributed rule: BC-CONTRACTION-THEYRE-001"
+        },
+        {
+          "id": "p55-i40",
+          "start": 1390,
+          "end": 1406,
+          "original": "Me and my friend",
+          "accepted": [
+            "My friend and I"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-PRON-SUBJECT-COORD-001"
+        },
+        {
+          "id": "p55-i41",
+          "start": 1428,
+          "end": 1437,
+          "original": "him and I",
+          "accepted": [
+            "he and I"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-PRON-SUBJECT-COORD-003"
+        },
+        {
+          "id": "p55-i42",
+          "start": 1466,
+          "end": 1482,
+          "original": "has thirty years",
+          "accepted": [
+            "is thirty years old"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: VAL-AGE-001"
+        },
+        {
+          "id": "p55-i43",
+          "start": 1499,
+          "end": 1503,
+          "original": "have",
+          "accepted": [
+            "has"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "p55-i44",
+          "start": 1521,
+          "end": 1536,
+          "original": "suggested to go",
+          "accepted": [
+            "suggested going"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: VAL-SUGGEST-GERUND-001"
+        },
+        {
+          "id": "p55-i45",
+          "start": 1551,
+          "end": 1573,
+          "original": "recommended me to read",
+          "accepted": [
+            "recommended that I read"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: VAL-SUGGEST-TO-001"
+        },
+        {
+          "id": "p55-i46",
+          "start": 1584,
+          "end": 1601,
+          "original": "I am used to work",
+          "accepted": [
+            "I am used to working"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: VAL-BE-USED-TO-GERUND-001"
+        },
+        {
+          "id": "p55-i47",
+          "start": 1623,
+          "end": 1645,
+          "original": "looking forward to see",
+          "accepted": [
+            "looking forward to seeing"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rule: PREP-TO-GERUND-001"
+        },
+        {
+          "id": "p55-i48",
+          "start": 1677,
+          "end": 1678,
+          "original": ",",
+          "accepted": [
+            ";"
+          ],
+          "category": "PUN",
+          "severity": "major",
+          "note": "attributed rule: SYN-COMMA-SPLICE-001"
+        },
+        {
+          "id": "p55-i49",
+          "start": 1722,
+          "end": 1738,
+          "original": "is to discussing",
+          "accepted": [
+            "is to discuss"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-INFINITIVE-GERUND-001"
+        },
+        {
+          "id": "p55-i50",
+          "start": 1763,
+          "end": 1772,
+          "original": "few water",
+          "accepted": [
+            "little water"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: DET-FEW-LITTLE-001"
+        },
+        {
+          "id": "p55-i51",
+          "start": 1787,
+          "end": 1814,
+          "original": "Write papers in English are",
+          "accepted": [
+            "Writing papers in English is"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-GERUND-SUBJECT-001"
+        },
+        {
+          "id": "p55-i52",
+          "start": 1851,
+          "end": 1866,
+          "original": "so a good paper",
+          "accepted": [
+            "such a good paper"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: DET-SO-SUCH-001"
+        },
+        {
+          "id": "p55-i53",
+          "start": 1878,
+          "end": 1898,
+          "original": "not enough qualified",
+          "accepted": [
+            "not qualified enough"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rule: WORD-ORDER-NOT-ENOUGH-001"
+        },
+        {
+          "id": "p55-i54",
+          "start": 1900,
+          "end": 1914,
+          "original": "Despite he was",
+          "accepted": [
+            "Although he was"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-DESPITE-CLAUSE-001"
+        },
+        {
+          "id": "p55-i55",
+          "start": 1940,
+          "end": 1963,
+          "original": "because of the team was",
+          "accepted": [
+            "because the team was"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-BECAUSE-OF-CLAUSE-001"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 391,
+          "end": 393,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 705,
+          "end": 707,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 1072,
+          "end": 1074,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 1388,
+          "end": 1390,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 1785,
+          "end": 1787,
+          "reason": "paragraph break"
+        }
+      ],
+      "expectedOutput": "The results of the study show a clear pattern, and the number of participants has increased. Neither the students nor the supervisor was aware of the problem. A number of researchers have criticised the method, and each of the authors was invited. There are several reasons for this, and there are also many exceptions. Everyone has the right to speak, and nobody is allowed to interrupt.\n\nThe book that I borrowed is old, and the man who called me is my uncle. Who do you think wrote the report? Yesterday I went to the library, and last week she came late. I have been living here since 2015, and she has been working in this lab since March. Last year I visited Tunis, and two days ago he sent the file.\n\nIf I had more time, I would write a longer paper, and if he comes tomorrow, we will begin. Why did you reject the paper? She asked where the library was, and he wondered why the experiment failed. My brother is a doctor, and the book which I read was long. He is a teacher, and she works as an engineer in a bank. He sings very well, and she runs quickly.\n\nHe speaks English fluently, and I always drink tea. Although the plan was costly, the board approved it. Because it rained, we stayed home. It needs to be revised, and the equipment is broken. She is not coming today, and they have been working since morning. It's been a long year, and they're going to publish soon.\n\nMy friend and I went to the lab, and he and I wrote the report. My sister is thirty years old, and my brother has two children. He suggested going home, and she recommended that I read the book. I am used to working at night, and she is looking forward to seeing the results. The study was long; it took three years. The aim of this paper is to discuss the problem. There is a little water in the tank.\n\nWriting papers in English is difficult for many students. It was such a good paper, and he is not qualified enough. Although he was tired, he continued, and because the team was late, we started.",
+      "source": "seed:user-passage-55-corrections",
+      "tags": [
+        "mixed",
+        "55-corrections",
+        "paragraph-breaks"
+      ]
+    }
+  ]
+}
