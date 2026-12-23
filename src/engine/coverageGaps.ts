@@ -22,7 +22,11 @@ import {
   SINGULAR_LOOKING_PLURALS,
   isMassNoun,
 } from './lexicon';
-import { baseToPastParticiple, baseToPastTense } from './danglingModifiers';
+import {
+  baseToPastParticiple,
+  baseToPastTense,
+  isPastParticipleToken,
+} from './danglingModifiers';
 import { isKnownWord } from './spellcheck';
 
 const IRREGULAR_SINGULAR_TO_PLURAL: Readonly<Record<string, string>> = Object.freeze({
@@ -3150,11 +3154,47 @@ function addArticleAndExistentialCandidates(
   }
 }
 
+const HAVING_BARE_VERBS = new Set([
+  'finish', 'complete', 'review', 'submit', 'write', 'prepare', 'examine',
+  'analyse', 'analyze', 'check', 'solve', 'build', 'make', 'take', 'give',
+  'find', 'see', 'start', 'begin', 'end', 'close', 'open', 'sign', 'send',
+  'receive', 'collect', 'gather', 'present', 'publish', 'discuss', 'consider',
+  'assess', 'evaluate', 'describe', 'explain', 'identify', 'confirm', 'verify',
+  'hold', 'conduct', 'read', 'learn', 'teach', 'think', 'bring', 'buy', 'pay',
+  'say', 'tell', 'know', 'show', 'draw', 'grow', 'lead', 'meet', 'run', 'sit',
+  'stand', 'sleep', 'speak', 'spend', 'understand', 'wear', 'win',
+]);
+
 function addNonFinitenessCandidates(
   text: string,
   out: CorrectionCandidate[]
 ): void {
   let match: RegExpExecArray | null;
+
+  // "Having finish the review, ..." -> "Having finished the review, ...".
+  // "Having" selects the past participle; only curated bare verb bases that
+  // are not already participles or gerunds qualify ("Having trouble ..." is
+  // a noun phrase and must stay untouched).
+  const HAVING_BASE = /\b(Having|having)\s+([a-z]+)\b/g;
+  while ((match = HAVING_BASE.exec(text)) !== null) {
+    const lower = match[2].toLowerCase();
+    if (!HAVING_BARE_VERBS.has(lower)) continue;
+    if (isPastParticipleToken(lower)) continue;
+    const participle = baseToPastParticiple(lower);
+    if (!participle || participle === lower) continue;
+    const replacement = `${match[1]} ${matchCase(match[2], participle)}`;
+    out.push({
+      ruleId: 'TNS-HAVING-PARTICIPLE-001',
+      start: match.index,
+      end: match.index + match[0].length,
+      original: match[0],
+      replacement,
+      confidence: 0.99,
+      category: 'TNS',
+      rationale: `The perfect opener "Having" requires the past participle "${participle}", not the bare base "${match[2]}".`,
+      provenance: 'Irregular/regular participle morphology (baseToPastParticiple)',
+    });
+  }
 
   // "She not coming today" -> "She is not coming today".
   const pronounNotGerund = /\b(i|you|he|she|it|we|they)\s+not\s+([a-z]+ing)\b/gi;

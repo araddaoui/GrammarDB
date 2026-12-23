@@ -22,7 +22,7 @@
 import nlp from 'compromise';
 import { CorrectionCandidate, ProtectedSpan } from './types';
 import { isRangeOverlappingProtected } from './protectedSpans';
-import { spellWord } from './spellcheck';
+import { isKnownWord, spellWord } from './spellcheck';
 import {
   BODY_PART_NOUNS,
   COLLOCATION_CORRECTIONS,
@@ -485,6 +485,30 @@ function getSentences(text: string): Sentence[] {
   });
 }
 
+function clauseBoundsForAnchor(
+  terms: Term[],
+  sentenceStart: number,
+  sentenceEnd: number,
+  anchor: number
+): { start: number; end: number } {
+  let start = sentenceStart;
+  for (const term of terms) {
+    if (term.start >= anchor) break;
+    if (/^[,;:]$/.test(term.text) || PAST_FRAME_SUBORDINATORS.has(term.normal)) {
+      start = term.end;
+    }
+  }
+  let end = sentenceEnd;
+  for (const term of terms) {
+    if (term.start < anchor) continue;
+    if (/^[,;:]$/.test(term.text) || PAST_FRAME_SUBORDINATORS.has(term.normal)) {
+      end = term.start;
+      break;
+    }
+  }
+  return { start, end };
+}
+
 function editDistance(a: string, b: string): number {
   const m = a.length;
   const n = b.length;
@@ -506,6 +530,41 @@ function editDistance(a: string, b: string): number {
     [previous, current] = [current, previous];
   }
   return previous[n];
+}
+
+/**
+ * Irregular pasts whose regularized form is also a valid or attested English
+ * word (e.g. "hanged", "lied", "costed", "payed") stay out of the curated
+ * overregularization map so they are never rewritten.
+ */
+const AMBIGUOUS_OVERREGULARIZED_BASES = new Set([
+  'arise', 'awake', 'be', 'bear', 'beat', 'bend', 'bet', 'burst', 'cost',
+  'cut', 'hang', 'hit', 'hurt', 'lay', 'lie', 'pay', 'put', 'read', 'ring',
+  'rise', 'set', 'shine', 'shut', 'sing', 'spring', 'spread', 'sting',
+  'wake', 'win',
+]);
+
+const OVERREGULARIZED_PAST: Readonly<Record<string, string>> = Object.freeze(
+  Object.fromEntries(
+    Object.entries(IRREGULAR_VERBS)
+      .filter(([base]) => !AMBIGUOUS_OVERREGULARIZED_BASES.has(base))
+      .map(([base, forms]) => [base.endsWith('e') ? `${base}d` : `${base}ed`, forms.past])
+      .filter(([over, past]) => over !== past)
+  )
+);
+
+/** Regular inflections of known dictionary words must not trigger spell suggestions. */
+function isRegularInflectionOfKnownWord(word: string): boolean {
+  const lower = word.toLowerCase();
+  if (lower.length < 4) return false;
+  const stems: string[] = [];
+  if (/(?:s|es)$/.test(lower)) stems.push(lower.slice(0, -1), lower.slice(0, -2));
+  if (/ed$/.test(lower)) stems.push(lower.slice(0, -2), lower.slice(0, -1));
+  if (/ing$/.test(lower)) stems.push(lower.slice(0, -3), `${lower.slice(0, -3)}e`);
+  if (/ies$/.test(lower)) stems.push(`${lower.slice(0, -3)}y`);
+  if (/ly$/.test(lower)) stems.push(lower.slice(0, -2));
+  if (/er$|est$/.test(lower)) stems.push(lower.replace(/(?:er|est)$/, ''), lower.replace(/(?:er|est)$/, 'e'));
+  return stems.some((stem) => stem.length >= 3 && isKnownWord(stem));
 }
 
 function splitPossessive(text: string): { base: string; suffix: string } {
@@ -1216,7 +1275,33 @@ function addSpellingCandidates(text: string, sentences: Sentence[]): CorrectionC
         continue;
       }
 
+      // Contraction suffixes ("don't", "couldn't") are not possessives and
+      // must never be spelled as bare stems ("don" -> "donut").
+      if (suffix && !/^['\u2019]s$/i.test(suffix)) continue;
+      // A contraction whose apostrophe is not a trailing possessive marker
+      // ("don't") is never an unknown single word.
+      if (/['\u2019]/.test(base)) continue;
+
+      // Curated overregularized irregular pasts ("bringed" -> "brought") own
+      // the span ahead of generic nearest-word spelling suggestions.
+      const overregularized = OVERREGULARIZED_PAST[lower];
+      if (overregularized) {
+        candidates.push({
+          ruleId: 'TNS-IRREG-OVERREG-001',
+          start: term.start,
+          end: term.end,
+          original: term.text,
+          replacement: matchCase(base, overregularized) + suffix,
+          confidence: 0.99,
+          category: 'TNS',
+          rationale: `Overregularized irregular past "${base}" takes the true irregular past "${overregularized}".`,
+          provenance: 'Curated irregular-verb morphology (IRREGULAR_VERBS)',
+        });
+        continue;
+      }
+
       if (base.length <= 2) continue;
+      if (isRegularInflectionOfKnownWord(base)) continue;
       const result = spellWord(base);
       if (result.correct) continue;
       const suggestions = result.suggestions
@@ -1296,7 +1381,12 @@ function hasPastInitialSubordinateClause(sentence: Sentence): boolean {
   );
 }
 
-function hasPastTimeFrame(sentence: Sentence): boolean {
+function hasPastTimeFrame(sentence: Sentence, anchor?: number): boolean {
+  if (anchor !== undefined) {
+    const clause = clauseBoundsForAnchor(sentence.terms, sentence.start, sentence.end, anchor);
+    const clauseText = sentence.text.slice(clause.start - sentence.start, clause.end - sentence.start);
+    return PAST_TIME_ADVERBIAL.test(clauseText) || hasPastInitialSubordinateClause(sentence);
+  }
   return PAST_TIME_ADVERBIAL.test(sentence.text) || hasPastInitialSubordinateClause(sentence);
 }
 
@@ -1540,7 +1630,7 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
         // forms are ambiguous with the past narrative.
         !['was', 'were'].includes(term.normal) &&
         !relativeClauseSubject &&
-        hasPastTimeFrame(sentence)
+        hasPastTimeFrame(sentence, term.start)
       ) {
         continue;
       }
@@ -2840,7 +2930,7 @@ function nextTermAfter(sentences: Sentence[], offset: number): Term | null {
   let best: Term | null = null;
   for (const sentence of sentences) {
     for (const term of sentence.terms) {
-      if (term.start < offset) continue;
+      if (term.start < offset || !term.text.trim()) continue;
       if (!best || term.start < best.start) best = term;
     }
   }
@@ -2866,7 +2956,7 @@ function addDeterminerCandidates(text: string, sentences: Sentence[]): Correctio
       if (!/\b(?:is|was|are|were|has|have|had|there)\s+$/i.test(before)) continue;
     }
     const expletive = isLittle && /\bthere\s+(?:is|was)\s+$/i.test(text.slice(Math.max(0, match.index - 24), match.index));
-    const replacement = `${isLittle ? 'few' : 'fewer'} ${match[2]}`;
+    const replacement = `${matchCase(match[1], isLittle ? 'few' : 'fewer')} ${match[2]}`;
     candidates.push(
       makeTextCandidate(
         'DET-FEW-LITTLE-001',
@@ -2998,7 +3088,7 @@ function addDeterminerCandidates(text: string, sentences: Sentence[]): Correctio
 
   // "less accurate then it claims" -> "than".
   const THEN_THAN =
-    /\b(more|less|fewer|better|worse|other|rather|greater|smaller|larger|higher|lower|older|younger|faster|slower|longer|shorter|stronger|weaker|richer|poorer|earlier|later|closer|further|farther)\b([^.;!?,]{0,30}?)\bthen\b/gi;
+    /\b(more|less|fewer|better|worse|other|rather|greater|smaller|larger|higher|lower|older|younger|faster|slower|longer|shorter|stronger|weaker|richer|poorer|earlier|later|closer|further|farther)\b([^.;!?,]{0,90}?)\bthen\b/gi;
   while ((match = THEN_THAN.exec(text)) !== null) {
     if (/\band\b/i.test(match[2])) continue;
     const thenOffset = match[0].search(/\bthen\b/i);
@@ -3620,6 +3710,36 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     );
   }
 
+  // "needs to quickly review the figures, focus on the core deliverables,
+  // and submitting a clean copy" -> "and submit a clean copy". A gerund in the
+  // last conjunct of a to-infinitive list breaks parallelism.
+  const INFINITIVE_LIST_GERUND =
+    /\bto\s+(?:(?:quickly|carefully|thoroughly|promptly|regularly|properly|fully)\s+)?([a-z]{3,})\s+([^,.;!?]{1,50}),\s+([a-z]{3,})\s+([^,.;!?]{1,50}),\s+and\s+([a-z]{4,}ing)\b/gi;
+  while ((match = INFINITIVE_LIST_GERUND.exec(text)) !== null) {
+    const base = baseFromGerund(match[5]);
+    if (!base) continue;
+    if (/\band\b/i.test(`${match[2]} ${match[4]}`)) continue;
+    if (/(?:ed|ing)$/i.test(match[1]) || /(?:ed|ing)$/i.test(match[3])) continue;
+    const after = text.slice(match.index + match[0].length);
+    // "and submitting forms is forbidden" is a gerund subject, not a conjunct.
+    if (/^\s+(?:is|are|was|were|will|would|can|could|should|must|has|have|had)\b/i.test(after)) continue;
+    const andOffset = match[0].length - match[5].length - 4;
+    const start = match.index + andOffset;
+    const end = start + 4 + match[5].length;
+    candidates.push(
+      makeTextCandidate(
+        'SYN-PARALLEL-LIST-001',
+        start,
+        end,
+        text.slice(start, end),
+        `and ${matchCase(match[5], base)}`,
+        0.98,
+        'SYN',
+        `The final conjunct of the to-infinitive list takes the base verb "${base}", not the gerund "${match[5]}".`
+      )
+    );
+  }
+
   // "Although the sample was small, The findings ..." -> lowercase. A
   // capitalized function word cannot start a new sentence after a comma.
   const MID_SENTENCE_CASE =
@@ -4034,7 +4154,25 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
   while ((match = OBJECT_AND_NAME.exec(text)) !== null) {
     const subject = OBJECT_SUBJECT[match[1].toLowerCase()];
     if (!subject) continue;
-    const replacement = `${match[2]} and ${subject}`;
+    // Only subject-position coordination. After a preposition, verb, or
+    // conjunction inside an object phrase ("I invited her and David"), the
+    // object-case pronoun is already correct.
+    const before = text.slice(0, match.index).trimEnd();
+    const prevToken = before.match(/([A-Za-z]+|[",;:.!?(\[]+)\s*$/)?.[1] ?? '';
+    const isSubjectPosition =
+      !prevToken ||
+      /^[",;:.!?(\[]+$/.test(prevToken) ||
+      /^(?:and|but|or|nor|yet|so|although|though|because|when|while|if|unless|since|after|before|that)$/i.test(
+        prevToken
+      );
+    if (!isSubjectPosition) continue;
+    // Traditional courtesy order keeps "Me and Sarah" -> "Sarah and I";
+    // other object pronouns in subject coordination take natural order.
+    const isMe = match[1].toLowerCase() === 'me';
+    const subjectName = `${subject.charAt(0).toUpperCase()}${subject.slice(1)}`;
+    const replacement = isMe
+      ? `${match[2]} and ${subject}`
+      : `${subjectName} and ${match[2]}`;
     candidates.push(
       makeTextCandidate(
         'AGR-PRON-SUBJECT-COORD-002',
@@ -4044,7 +4182,7 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
         replacement,
         0.98,
         'AGR',
-        `Subject coordination takes the subject pronoun "${subject}" and puts the other person first.`
+        `Subject coordination takes the subject-case pronoun "${subjectName}".`
       )
     );
   }
@@ -4079,21 +4217,36 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     const word = match[2].toLowerCase();
     const pronoun = match[1].toLowerCase();
     let applies = isMassNoun(word);
+    const first = nextTermAfter(sentences, match.index + match[1].length);
+    const following = first ? nextTermAfter(sentences, first.end) : null;
+    const isPlainNoun = (term: Term | null) =>
+      !!term &&
+      hasTag(term, 'Noun') &&
+      !hasTag(term, 'Verb') &&
+      !hasTag(term, 'Adverb') &&
+      !hasTag(term, 'Determiner') &&
+      !hasTag(term, 'Pronoun') &&
+      !hasTag(term, 'ProperNoun');
+    if (!applies && pronoun === "they're") {
+      if (word === 'own') applies = isPlainNoun(following);
+      else applies = isPlainNoun(first) && !isMassNoun(word);
+    }
     if (!applies && pronoun === 'there') {
-      const first = nextTermAfter(sentences, match.index + match[1].length);
-      const following = first ? nextTermAfter(sentences, first.end) : null;
       if (word === 'own') {
-        applies = !!following && hasTag(following, 'Noun');
+        applies = isPlainNoun(following);
       } else if (
         first &&
         first.normal === word &&
-        hasTag(first, 'Noun') &&
-        !hasTag(first, 'Verb') &&
-        !hasTag(first, 'Adverb') &&
-        !hasTag(first, 'Determiner') &&
-        !hasTag(first, 'Pronoun') &&
-        !hasTag(first, 'ProperNoun')
+        isPlainNoun(first)
       ) {
+        applies = true;
+      } else if (
+        first &&
+        hasTag(first, 'Adjective') &&
+        isPlainNoun(following)
+      ) {
+        // "there diagnostic report" -> "their diagnostic report":
+        // a locative/existential "there" cannot take an attributive adjective.
         applies = true;
       }
     }
@@ -4172,6 +4325,29 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
         0.98,
         'ADV',
         `"${match[1]} ${match[2]}" is modified by the adverb "${adverb}", not the adjective "${match[3]}".`
+      )
+    );
+  }
+
+  // "she spoke clear and calm" -> "she spoke clearly and calmly". A
+  // coordinated predicative complement of a manner verb takes adverb forms;
+  // copular verbs ("looked tired and calm") are excluded.
+  const MANNER_VERB_COORD_ADJ =
+    /\b(spoke|talked|walked|worked|wrote|wrote|read|acted|performed|responded|replied|explained|described|listened|moved|sang|ran|drove|answered|studied|checked|analys[sz]ed|reviewed|presented)\s+(clear|quick|slow|serious|quiet|loud|careful|calm|polite|honest|confident|thorough|accurate|precise|efficient|effective|direct|frequent|recent|soft|gentle)\s+and\s+(clear|quick|slow|serious|quiet|loud|careful|calm|polite|honest|confident|thorough|accurate|precise|efficient|effective|direct|frequent|recent|soft|gentle)\b/gi;
+  while ((match = MANNER_VERB_COORD_ADJ.exec(text)) !== null) {
+    const first = adverbForm(match[2]);
+    const second = adverbForm(match[3]);
+    if (!first || !second) continue;
+    candidates.push(
+      makeTextCandidate(
+        'BC-ADV-MANNER-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        `${match[1]} ${matchCase(match[2], first)} and ${matchCase(match[3], second)}`,
+        0.98,
+        'ADV',
+        `"${match[1]}" is modified by the coordinated adverbs "${first} and ${second}".`
       )
     );
   }
@@ -4269,7 +4445,7 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
       !nextWord ||
       ![
         'the', 'a', 'an', 'this', 'that', 'these', 'those', 'it', 'they',
-        'we', 'he', 'she', 'i', 'you', 'there',
+        'we', 'he', 'she', 'i', 'you', 'there', 'to', 'if',
       ].includes(nextWord)
     ) {
       continue;
@@ -4402,6 +4578,7 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     loudly: 'loud',
     seriously: 'serious',
     calmly: 'calm',
+    tiredly: 'tired',
     nervously: 'nervous',
     confidently: 'confident',
     patiently: 'patient',
@@ -4625,11 +4802,22 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
   const MODAL_PERFECT_BEFORE =
     /\b(?:would|could|should|may|might|must|can|will|shall)\b(?:\s+(?:not|never|also|already|just|still|only|even|perhaps|probably|certainly|definitely|likely|maybe|simply|actually|really|always|often|sometimes|usually))?\s*$/i;
   for (const sentence of sentences) {
-    if (!DEFINITE_PAST_TIME.test(sentence.text)) continue;
+    const timeMatch = DEFINITE_PAST_TIME.exec(sentence.text);
+    if (!timeMatch) continue;
+    const timeOffset = sentence.start + timeMatch.index;
     const HAS_HAVE = /\b(has|have)\s+(not\s+)?([a-z]+)\b/gi;
     while ((match = HAS_HAVE.exec(sentence.text)) !== null) {
       if (match[2]) continue;
       if (MODAL_PERFECT_BEFORE.test(sentence.text.slice(0, match.index))) continue;
+      // A past-time marker in a subordinate clause ("even though the deadline
+      // passed two days ago") does not anchor the main-clause perfect.
+      const clause = clauseBoundsForAnchor(
+        sentence.terms,
+        sentence.start,
+        sentence.end,
+        sentence.start + match.index
+      );
+      if (timeOffset < clause.start || timeOffset >= clause.end) continue;
       const participle = match[3].toLowerCase();
       if (participle === 'been' || participle === 'being') continue;
       if (!isParticipleLike(participle)) continue;
@@ -5060,6 +5248,7 @@ function addBackshiftCandidates(
 /** Embedded-relative agreement, distributive "each", reflexives, possessive relatives, and subject "who". */
 function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
+  let match: RegExpExecArray | null;
   const AUX_COPULA = new Set(['was', 'were', 'is', 'are', 'has', 'have']);
 
   for (const sentence of sentences) {
@@ -5114,6 +5303,12 @@ function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): Co
         .slice(0, embeddedVerbIndex)
         .some((term) => hasTag(term, 'Noun') || hasTag(term, 'Pronoun'));
       if (!hasEmbeddedSubject) continue;
+      // When a plural noun immediately precedes the copula/auxiliary, it is the
+      // head of the matrix subject NP ("none of the archived records were
+      // lost"): its local plural agreement must not be overridden by a distant
+      // pre-relative head.
+      const localHead = terms[i - 1];
+      if (localHead && hasTag(localHead, 'Noun') && isPluralTerm(localHead)) continue;
       // Only change an agreeing copula/auxiliary that actually mismatches the
       // head; a correct verb (or a lexical verb) must be left alone, otherwise
       // repeated passes would oscillate ("was" -> "were" -> "have").
@@ -5350,6 +5545,27 @@ function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): Co
           0.98,
           'WORD',
           `Before the noun "${next.text}", the possessive relative determiner "whose" is required, not "who's".`
+        )
+      );
+    }
+
+    // "Whose going to tell ..." -> "Who's going to tell ...". Before a
+    // progressive or perfect verb, "whose" is a possessive determiner and
+    // cannot serve as the interrogative subject; the contraction is required.
+    const WHOSE_WHOS = /\b(Whose|whose)\s+(going\s+to|been|coming\s+(?:here|tomorrow|today|soon))\b/g;
+    while ((match = WHOSE_WHOS.exec(sentence.text)) !== null) {
+      const contraction = match[1][0] === 'W' ? "Who's" : "who's";
+      const start = sentence.start + match.index;
+      candidates.push(
+        makeTextCandidate(
+          'WORD-WHOSE-WHOS-001',
+          start,
+          start + match[0].length,
+          match[0],
+          `${contraction} ${match[2]}`,
+          0.99,
+          'WORD',
+          `The interrogative subject before "${match[2]}" is the contraction "${contraction}", not the possessive "whose".`
         )
       );
     }

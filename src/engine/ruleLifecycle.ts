@@ -416,6 +416,19 @@ const PROMOTION_LIST: RulePromotion[] = [
   regression('EMBED-QUESTION-REPORTED-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Embedded wh-question uses declarative word order.'),
   regression('AGR-HEAD-001', 'adversarialPassage.test.ts', COVERAGE_GAP_CASE, 'Matrix verb agrees with the head noun across an intervening relative clause.'),
   regression('AGR-NEITHER-NOR-001', 'passage55.test.ts', 'passage 55: input produces the corrected target exactly, including paragraph breaks', 'Proximity agreement in "neither ... nor" verified on the 55-error passage and its clean reversals.'),
+
+  // --- Committee-budget and laboratory-outage hardening ---------------------
+  regression('TNS-IRREG-OVERREG-001', 'committeeBudget.test.ts', 'committee budget: 19 attributed corrections and zero suggestions', 'Overregularized irregular past "bringed" owns the span ahead of spelling suggestions.'),
+  regression('TNS-HAVING-PARTICIPLE-001', 'committeeBudget.test.ts', 'committee budget: 19 attributed corrections and zero suggestions', 'Perfect opener "Having" selects the past participle.'),
+  regression('WORD-WHOSE-WHOS-001', 'committeeBudget.test.ts', 'committee budget: 19 attributed corrections and zero suggestions', 'Interrogative contraction "Who\'s" before a progressive verb.'),
+  regression('AGR-PRON-SUBJECT-COORD-002', 'committeeBudget.test.ts', 'committee budget: 19 attributed corrections and zero suggestions', 'Subject-case pronoun in subject-position coordination with a name.'),
+  regression('SPELL-THEIR-001', 'laboratoryOutage.test.ts', 'laboratory outage: all inventory errors corrected with zero false positives', 'Possessive "their" before an adjective + noun or a plain noun.'),
+  regression('WORD-WEATHER-WHETHER-001', 'laboratoryOutage.test.ts', 'laboratory outage: all inventory errors corrected with zero false positives', '"Whether" before an infinitive complement.'),
+  regression('BC-ADV-COPULA-001', 'laboratoryOutage.test.ts', 'laboratory outage: all inventory errors corrected with zero false positives', 'Predicative adjective after "looked".'),
+  regression('BC-ADV-MANNER-001', 'laboratoryOutage.test.ts', 'laboratory outage: all inventory errors corrected with zero false positives', 'Coordinated manner adverbs after "spoke".'),
+  regression('DET-THAN-001', 'laboratoryOutage.test.ts', 'laboratory outage: all inventory errors corrected with zero false positives', 'Comparative "than" after a long noun phrase.'),
+  regression('TNS-PRESENT-PERFECT-PAST-001', 'cleanControl.test.ts', 'clean control passage receives zero applied edits', 'Present perfect is not rewritten by a past-time marker in a subordinate clause.'),
+  regression('AGR-REL-INTERVENING-001', 'cleanControl.test.ts', 'clean control passage receives zero applied edits', 'Local plural head "records" owns "none of the archived records were".'),
 ];
 
 export const RULE_PROMOTIONS: Readonly<Record<string, RulePromotion>> = Object.fromEntries(

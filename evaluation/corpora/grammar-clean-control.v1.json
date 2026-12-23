@@ -1,0 +1,35 @@
+{
+  "corpusId": "idiomoptima.grammar.cleanControl",
+  "version": "1.0.0",
+  "status": "seed-provisional",
+  "description": "Dev-split zero-edit restraint control: a grammatically correct passage that must receive zero applied, suggested, or suppressed edits.",
+  "createdAt": "2026-12-22T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "idiomoptima.grammar.cleanControl.case-001",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Neither of the senior engineers has completed their diagnostic report, even though the deadline passed two days ago. If I were in charge of the laboratory, I would insist that everyone submit their findings before leaving the building. Every one of the servers in the basement needs to be rebooted, and the data from the north wing is still missing.\n\nAs the team walked into the conference room, the projector flickered violently and shut itself down. Dr. Patel reminded the interns that they should have backed up the files before updating the software, which was supposed to run overnight. The team discussed the outage for nearly an hour, unable to decide whether to replace the router or wait for the technician whose van had broken down on the highway.\n\nBarely had the meeting ended when the alarm began ringing across the third floor. Fewer people attended the afternoon briefing than expected, mostly because the email had been sent to the wrong distribution list. Although the manager looked tired, she spoke clearly and calmly, reassuring the staff that none of the archived records were lost. Among the three departments, the billing office took the longest to recover, and their manager could hardly believe how fast the backup kicked in.",
+      "goldIssues": [],
+      "mustNotChange": [
+        {
+          "start": 349,
+          "end": 351,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 757,
+          "end": 759,
+          "reason": "paragraph break"
+        }
+      ],
+      "expectedOutput": "Neither of the senior engineers has completed their diagnostic report, even though the deadline passed two days ago. If I were in charge of the laboratory, I would insist that everyone submit their findings before leaving the building. Every one of the servers in the basement needs to be rebooted, and the data from the north wing is still missing.\n\nAs the team walked into the conference room, the projector flickered violently and shut itself down. Dr. Patel reminded the interns that they should have backed up the files before updating the software, which was supposed to run overnight. The team discussed the outage for nearly an hour, unable to decide whether to replace the router or wait for the technician whose van had broken down on the highway.\n\nBarely had the meeting ended when the alarm began ringing across the third floor. Fewer people attended the afternoon briefing than expected, mostly because the email had been sent to the wrong distribution list. Although the manager looked tired, she spoke clearly and calmly, reassuring the staff that none of the archived records were lost. Among the three departments, the billing office took the longest to recover, and their manager could hardly believe how fast the backup kicked in.",
+      "source": "seed:user-passage-clean control",
+      "tags": [
+        "mixed",
+        "0-corrections",
+        "paragraph-breaks"
+      ]
+    }
+  ]
+}

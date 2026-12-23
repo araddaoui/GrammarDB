@@ -843,6 +843,49 @@
         "riskLevel": "medium"
       },
       {
+        "id": "TNS-PAST-SIMPLE-SEEN-001",
+        "category": "TNS",
+        "tier": "tier1-local",
+        "description": "Use the simple past \"saw\", not the past participle \"seen\", without an auxiliary.",
+        "match": {
+          "type": "regex",
+          "pattern": "(?<!\\b(?:have|has|had|did|do|does|to|not|never|already|just|also|will|would|could|should|might|must|if|when|whether|because|although|while|that|who|which|is|are|was|were|been|be)\\s+)\\b(she|he|they|we|i|you|it)\\s+seen\\b(?!\\s+(?:as|by)\\b)",
+          "caseInsensitive": true
+        },
+        "replacement": "$1 saw",
+        "confidence": 0.99,
+        "priority": 94,
+        "autoApply": true,
+        "requires": [
+          "local_regex"
+        ],
+        "guards": [
+          "ignore_protected_spans"
+        ],
+        "examples": {
+          "positive": [
+            {
+              "input": "When Maya arrived, she seen that the slides were printed.",
+              "expected": "When Maya arrived, she saw that the slides were printed."
+            }
+          ],
+          "negative": [
+            {
+              "input": "When Maya arrived, she had seen the slides.",
+              "expected": "When Maya arrived, she had seen the slides."
+            },
+            {
+              "input": "Have they seen the report?",
+              "expected": "Have they seen the report?"
+            }
+          ]
+        },
+        "provenance": "Bare past simple requires \"saw\"; \"seen\" requires a perfect auxiliary.",
+        "enabled": true,
+        "status": "stable",
+        "riskLevel": "medium"
+      },
+      {
         "id": "MODAL-PERF-IRREG-TOOK-001",
         "category": "MODAL",
         "tier": "tier1-local",
@@ -1126,7 +1169,7 @@
         "description": "Correct hypothetical/subjunctive 'If I/he/she/it was' to 'If I/he/she/it were' in counterfactual and prospective frames.",
         "match": {
           "type": "regex",
-          "pattern": "\\bIf\\s+(I|he|she|it)\\s+was\\s+(to\\s+[a-z]+|you|possible|feasible|available|better|able)\\b",
+          "pattern": "\\bIf\\s+(I|he|she|it)\\s+was\\s+(to\\s+[a-z]+|you|possible|feasible|available|better|able|in\\s+charge)\\b",
           "caseInsensitive": true
         },
         "replacement": "If $1 were $2",
@@ -1148,6 +1191,10 @@
             {
               "input": "If I was you, I would publish immediately.",
               "expected": "If I were you, I would publish immediately."
+            },
+            {
+              "input": "If I was in charge of the laboratory, I would insist on backups.",
+              "expected": "If I were in charge of the laboratory, I would insist on backups."
             }
           ],
           "negative": [
@@ -2562,6 +2609,173 @@
           ]
         },
         "provenance": "Singular quantifier head \"Every one\" governs singular verb.",
+        "enabled": true,
+        "status": "stable",
+        "riskLevel": "medium"
+      },
+      {
+        "id": "AGR-EVERY-ONE-OF-NEEDS-001",
+        "category": "AGR",
+        "tier": "tier1-local",
+        "description": "Correct \"Every one of the [plural] need\" to \"needs\".",
+        "match": {
+          "type": "regex",
+          "pattern": "\\b(Every\\s+one\\s+of\\s+the\\s+[a-z]+s(?:\\s+(?:in|on|at|from|for|by|with|under|over|near)\\s+(?:the\\s+|a\\s+|an\\s+)?[a-z-]+(?:\\s+[a-z-]+)?)?\\s+)need\\b",
+          "caseInsensitive": true
+        },
+        "replacement": "$1needs",
+        "confidence": 0.99,
+        "priority": 93,
+        "autoApply": true,
+        "requires": [
+          "local_regex"
+        ],
+        "guards": [
+          "ignore_protected_spans"
+        ],
+        "examples": {
+          "positive": [
+            {
+              "input": "Every one of the servers need to be rebooted.",
+              "expected": "Every one of the servers needs to be rebooted."
+            }
+          ],
+          "negative": [
+            {
+              "input": "Every one of the servers needs to be rebooted.",
+              "expected": "Every one of the servers needs to be rebooted."
+            }
+          ]
+        },
+        "provenance": "Singular quantifier head \"Every one\" governs singular present verb.",
+        "enabled": true,
+        "status": "stable",
+        "riskLevel": "medium"
+      },
+      {
+        "id": "SYN-BARELY-WHEN-001",
+        "category": "SYN",
+        "tier": "tier1-local",
+        "description": "Use \"when\", not \"than\", after an inverted \"Barely/Hardly/Scarcely had\" clause.",
+        "match": {
+          "type": "regex",
+          "pattern": "\\b(Barely|Hardly|Scarcely)\\s+had\\s+([^.;!?]{1,60}?)\\s+than\\b",
+          "caseInsensitive": true
+        },
+        "replacement": "$1 had $2 when",
+        "confidence": 0.99,
+        "priority": 93,
+        "autoApply": true,
+        "requires": [
+          "local_regex"
+        ],
+        "guards": [
+          "ignore_protected_spans"
+        ],
+        "examples": {
+          "positive": [
+            {
+              "input": "Barely had the meeting ended than the alarm began ringing.",
+              "expected": "Barely had the meeting ended when the alarm began ringing."
+            }
+          ],
+          "negative": [
+            {
+              "input": "Barely had the meeting ended when the alarm began ringing.",
+              "expected": "Barely had the meeting ended when the alarm began ringing."
+            },
+            {
+              "input": "No sooner had the meeting ended than the alarm began ringing.",
+              "expected": "No sooner had the meeting ended than the alarm began ringing."
+            }
+          ]
+        },
+        "provenance": "Correlative \"Barely/Hardly/Scarcely ... when\" frames the simultaneous event.",
+        "enabled": true,
+        "status": "stable",
+        "riskLevel": "medium"
+      },
+      {
+        "id": "TNS-PAST-BEGAN-001",
+        "category": "TNS",
+        "tier": "tier1-local",
+        "description": "Use the simple past \"began\" before a progressive verb without a perfect auxiliary.",
+        "match": {
+          "type": "regex",
+          "pattern": "\\b([A-Za-z]+)\\s+(?<!\\b(?:has|have|had|been|having)\\s+)begun\\s+([a-z]+ing)\\b"
+        },
+        "replacement": "$1 began $2",
+        "confidence": 0.99,
+        "priority": 94,
+        "autoApply": true,
+        "requires": [
+          "local_regex"
+        ],
+        "guards": [
+          "ignore_protected_spans"
+        ],
+        "examples": {
+          "positive": [
+            {
+              "input": "The alarm begun ringing across the third floor.",
+              "expected": "The alarm began ringing across the third floor."
+            }
+          ],
+          "negative": [
+            {
+              "input": "The alarm began ringing across the third floor.",
+              "expected": "The alarm began ringing across the third floor."
+            },
+            {
+              "input": "The alarm has begun ringing.",
+              "expected": "The alarm has begun ringing."
+            }
+          ]
+        },
+        "provenance": "Simple past \"began\" takes a following progressive without a perfect auxiliary.",
+        "enabled": true,
+        "status": "stable",
+        "riskLevel": "medium"
+      },
+      {
+        "id": "PREP-AMONG-THREE-001",
+        "category": "PREP",
+        "tier": "tier1-local",
+        "description": "Use \"among\", not \"between\", with three or more counted items.",
+        "match": {
+          "type": "regex",
+          "pattern": "\\bbetween\\s+((?:the\\s+)?)(three|four|five|six|seven|eight|nine|ten|many|several|various|multiple)\\s+([a-z]+s)\\b",
+          "caseInsensitive": true
+        },
+        "replacement": "among $1$2 $3",
+        "confidence": 0.98,
+        "priority": 93,
+        "autoApply": true,
+        "requires": [
+          "local_regex"
+        ],
+        "guards": [
+          "ignore_protected_spans"
+        ],
+        "examples": {
+          "positive": [
+            {
+              "input": "Between the three departments, the billing office took the longest.",
+              "expected": "Among the three departments, the billing office took the longest."
+            }
+          ],
+          "negative": [
+            {
+              "input": "Among the three departments, the billing office took the longest.",
+              "expected": "Among the three departments, the billing office took the longest."
+            },
+            {
+              "input": "The choice between two options was difficult.",
+              "expected": "The choice between two options was difficult."
+            }
+          ]
+        },
+        "provenance": "\"Between\" governs two items; \"among\" governs three or more.",
         "enabled": true,
         "status": "stable",
         "riskLevel": "medium"
@@ -5660,7 +5874,7 @@
         "id": "USAGE-IRREGARDLESS-001",
         "category": "USAGE",
         "tier": "tier1-local",
-        "priority": 93,
+        "priority": 94,
         "description": "Correct non-standard double-negative adverb \"irregardless\" to \"regardless\".",
         "match": {
           "type": "regex",
@@ -6423,6 +6637,7 @@
       "MODAL-DID-CAME-001",
       "MODAL-PERF-IRREG-WENT-001",
       "MODAL-PERF-IRREG-SAW-001",
+      "TNS-PAST-SIMPLE-SEEN-001",
       "MODAL-PERF-IRREG-TOOK-001",
       "MODAL-PERF-IRREG-BEGAN-001",
       "MODAL-PERF-IRREG-WROTE-001",
@@ -6466,6 +6681,10 @@
       "AGR-ART-SING-VERB-001",
       "NOUN-COUNT-POLLUTION-001",
       "AGR-EVERY-ONE-OF-001",
+      "AGR-EVERY-ONE-OF-NEEDS-001",
+      "SYN-BARELY-WHEN-001",
+      "TNS-PAST-BEGAN-001",
+      "PREP-AMONG-THREE-001",
       "AGR-NEITHER-OF-001",
       "AGR-NEITHER-OF-WERE-001",
       "AGR-ONE-OF-THE-001",
@@ -6617,6 +6836,7 @@
       "CONCISE-ETC-PLEONASM-001",
       "BC-SPELL-TYPO-001",
       "BC-SPELL-SUGGEST-001",
+      "TNS-IRREG-OVERREG-001",
       "BC-SVA-COORD-001",
       "BC-SVA-PLURAL-001",
       "BC-SVA-SINGULAR-001",
@@ -6882,16 +7102,18 @@
       "TNS-REPORTED-DONT-001",
       "TNS-PAST-FRAME-PERFECT-001",
       "TNS-REPORTED-FUTURE-001",
-      "TNS-TEMPORAL-WOULD-PAST-001"
+      "TNS-TEMPORAL-WOULD-PAST-001",
+      "TNS-HAVING-PARTICIPLE-001",
+      "WORD-WHOSE-WHOS-001"
     ],
     "counts": {
-      "total": 479,
-      "exported": 160,
-      "excluded": 319
+      "total": 487,
+      "exported": 165,
+      "excluded": 322
     }
   },
   "manifest": {
-    "checksum": "3a4b7834",
+    "checksum": "22d9e657",
     "algorithm": "fnv1a32"
   }
 }

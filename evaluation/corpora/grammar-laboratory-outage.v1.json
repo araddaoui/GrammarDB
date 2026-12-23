@@ -1,0 +1,324 @@
+{
+  "corpusId": "idiomoptima.grammar.laboratoryOutage",
+  "version": "1.0.0",
+  "status": "seed-provisional",
+  "description": "Dev-split gold corpus for the 24-error laboratory-outage passage; \"data ... are\" is retained by deliberate longitudinal restraint.",
+  "createdAt": "2026-12-22T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "idiomoptima.grammar.laboratoryOutage.case-001",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Neither of the senior engineers have completed there diagnostic report, even though the deadline passed two days ago. If I was in charge of the laboratory, I would insists that everyone submits they're findings before leaving the building. Every one of the servers in the basement need to be rebooted, and the data from the north wing are still missing.\n\nWalking into the conference room, the projector flickered violently and shut itself down. Dr. Patel reminded the interns that they should of backed up the files before updating the software, which it was supposed to run overnight. The team discussed about the outage for nearly an hour, unable to decide weather to replace the router or wait for the technician who's van had broke down on the highway.\n\nBarely had the meeting ended than the alarm begun ringing across the third floor. Less people attended the afternoon briefing then expected, mostly because the email had been send to the wrong distribution list. Although the manager looked tiredly, she spoke clear and calm, reassuring the staff that none of the archived records was lost. Between the three departments, the billing office took the longest to recover, and they're manager couldn't hardly believe how fast the backup kicked in.",
+      "goldIssues": [
+        {
+          "id": "laboratoryoutage-i01",
+          "start": 32,
+          "end": 36,
+          "original": "have",
+          "accepted": [
+            "has"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "laboratoryoutage-i02",
+          "start": 47,
+          "end": 63,
+          "original": "there diagnostic",
+          "accepted": [
+            "their diagnostic"
+          ],
+          "category": "SPELL",
+          "severity": "major",
+          "note": "attributed rule: SPELL-THEIR-001"
+        },
+        {
+          "id": "laboratoryoutage-i03",
+          "start": 118,
+          "end": 136,
+          "original": "If I was in charge",
+          "accepted": [
+            "If I were in charge"
+          ],
+          "category": "COND",
+          "severity": "major",
+          "note": "attributed rule: COND-SUBJ-WERE-001"
+        },
+        {
+          "id": "laboratoryoutage-i04",
+          "start": 158,
+          "end": 171,
+          "original": "would insists",
+          "accepted": [
+            "would insist"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-AUX-BASE-001"
+        },
+        {
+          "id": "laboratoryoutage-i05",
+          "start": 186,
+          "end": 193,
+          "original": "submits",
+          "accepted": [
+            "submit"
+          ],
+          "category": "COND",
+          "severity": "major",
+          "note": "attributed rule: SUBJ-MAND-VERB-001"
+        },
+        {
+          "id": "laboratoryoutage-i06",
+          "start": 194,
+          "end": 210,
+          "original": "they're findings",
+          "accepted": [
+            "their findings"
+          ],
+          "category": "SPELL",
+          "severity": "major",
+          "note": "attributed rule: SPELL-THEIR-001"
+        },
+        {
+          "id": "laboratoryoutage-i07",
+          "start": 240,
+          "end": 285,
+          "original": "Every one of the servers in the basement need",
+          "accepted": [
+            "Every one of the servers in the basement needs"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-EVERY-ONE-OF-NEEDS-001"
+        },
+        {
+          "id": "laboratoryoutage-i08",
+          "start": 355,
+          "end": 387,
+          "original": "Walking into the conference room",
+          "accepted": [
+            "As the team walked into the conference room"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-DANG-PRES-PART-001"
+        },
+        {
+          "id": "laboratoryoutage-i09",
+          "start": 486,
+          "end": 502,
+          "original": "should of backed",
+          "accepted": [
+            "should have backed"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rule: MODAL-OF-001"
+        },
+        {
+          "id": "laboratoryoutage-i10",
+          "start": 546,
+          "end": 558,
+          "original": "which it was",
+          "accepted": [
+            "which was"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-RESUMP-001"
+        },
+        {
+          "id": "laboratoryoutage-i11",
+          "start": 595,
+          "end": 610,
+          "original": "discussed about",
+          "accepted": [
+            "discussed"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rule: PREP-TRANS-001"
+        },
+        {
+          "id": "laboratoryoutage-i12",
+          "start": 652,
+          "end": 666,
+          "original": "decide weather",
+          "accepted": [
+            "decide whether"
+          ],
+          "category": "WORD",
+          "severity": "major",
+          "note": "attributed rule: WORD-WEATHER-WHETHER-001"
+        },
+        {
+          "id": "laboratoryoutage-i13",
+          "start": 716,
+          "end": 721,
+          "original": "who's",
+          "accepted": [
+            "whose"
+          ],
+          "category": "WORD",
+          "severity": "major",
+          "note": "attributed rule: WORD-WHOS-WHOSE-001"
+        },
+        {
+          "id": "laboratoryoutage-i14",
+          "start": 726,
+          "end": 735,
+          "original": "had broke",
+          "accepted": [
+            "had broken"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rule: MODAL-PERF-IRREG-BROKE-001"
+        },
+        {
+          "id": "laboratoryoutage-i15",
+          "start": 758,
+          "end": 791,
+          "original": "Barely had the meeting ended than",
+          "accepted": [
+            "Barely had the meeting ended when"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-BARELY-WHEN-001"
+        },
+        {
+          "id": "laboratoryoutage-i16",
+          "start": 796,
+          "end": 815,
+          "original": "alarm begun ringing",
+          "accepted": [
+            "alarm began ringing"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-PAST-BEGAN-001"
+        },
+        {
+          "id": "laboratoryoutage-i17",
+          "start": 840,
+          "end": 851,
+          "original": "Less people",
+          "accepted": [
+            "Fewer people"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: DET-FEW-LITTLE-001"
+        },
+        {
+          "id": "laboratoryoutage-i18",
+          "start": 884,
+          "end": 888,
+          "original": "then",
+          "accepted": [
+            "than"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: DET-THAN-001"
+        },
+        {
+          "id": "laboratoryoutage-i19",
+          "start": 933,
+          "end": 937,
+          "original": "send",
+          "accepted": [
+            "sent"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-PASSIVE-BASE-001"
+        },
+        {
+          "id": "laboratoryoutage-i20",
+          "start": 991,
+          "end": 1005,
+          "original": "looked tiredly",
+          "accepted": [
+            "looked tired"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rule: BC-ADV-COPULA-001"
+        },
+        {
+          "id": "laboratoryoutage-i21",
+          "start": 1011,
+          "end": 1031,
+          "original": "spoke clear and calm",
+          "accepted": [
+            "spoke clearly and calmly"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rule: BC-ADV-MANNER-001"
+        },
+        {
+          "id": "laboratoryoutage-i22",
+          "start": 1098,
+          "end": 1127,
+          "original": "Between the three departments",
+          "accepted": [
+            "Among the three departments"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rule: PREP-AMONG-THREE-001"
+        },
+        {
+          "id": "laboratoryoutage-i23",
+          "start": 1181,
+          "end": 1196,
+          "original": "they're manager",
+          "accepted": [
+            "their manager"
+          ],
+          "category": "SPELL",
+          "severity": "major",
+          "note": "attributed rule: SPELL-THEIR-001"
+        },
+        {
+          "id": "laboratoryoutage-i24",
+          "start": 1197,
+          "end": 1212,
+          "original": "couldn't hardly",
+          "accepted": [
+            "can hardly"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rule: ADV-HARDLY-NOT-001"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 353,
+          "end": 355,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 756,
+          "end": 758,
+          "reason": "paragraph break"
+        }
+      ],
+      "expectedOutput": "Neither of the senior engineers has completed their diagnostic report, even though the deadline passed two days ago. If I were in charge of the laboratory, I would insist that everyone submit their findings before leaving the building. Every one of the servers in the basement needs to be rebooted, and the data from the north wing are still missing.\n\nAs the team walked into the conference room, the projector flickered violently and shut itself down. Dr. Patel reminded the interns that they should have backed up the files before updating the software, which was supposed to run overnight. The team discussed the outage for nearly an hour, unable to decide whether to replace the router or wait for the technician whose van had broken down on the highway.\n\nBarely had the meeting ended when the alarm began ringing across the third floor. Fewer people attended the afternoon briefing than expected, mostly because the email had been sent to the wrong distribution list. Although the manager looked tired, she spoke clearly and calmly, reassuring the staff that none of the archived records was lost. Among the three departments, the billing office took the longest to recover, and their manager can hardly believe how fast the backup kicked in.",
+      "source": "seed:user-passage-laboratory outage",
+      "tags": [
+        "mixed",
+        "24-corrections",
+        "paragraph-breaks"
+      ]
+    }
+  ]
+}

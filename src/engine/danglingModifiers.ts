@@ -198,7 +198,7 @@ export function v3ToPastTense(v3Form: string): string {
   return lower;
 }
 
-function isPastParticipleToken(word: string): boolean {
+export function isPastParticipleToken(word: string): boolean {
   const lower = word.toLowerCase();
   if (IRREGULAR_V3_SET.has(lower) || EXTRA_V3_TO_V1.has(lower)) return true;
   if (lower.length >= 4 && lower.endsWith('ed')) return true;
@@ -841,8 +841,20 @@ function inferAgentFromContext(
   if (/\b(budget|revenue|profits|market|sales|quarterly|company|firm|deadline|project|proposal)\b/.test(combined)) {
     return 'the team';
   }
+  if (/\b(conference|room|projector|meeting|briefing|staff|interns?|manager|technician|colleagues?|office|department)\b/.test(combined)) {
+    return 'the team';
+  }
   return 'we';
 }
+
+/**
+ * Inanimate domain nouns that can be a grammatical subject but cannot perform
+ * an intentional participial action ("the servers walked into the room").
+ */
+const INANIMATE_AGENT_HEADS =
+  /\b(?:servers?|data|projectors?|machines?|routers?|computers?|laptops?|files?|documents?|reports?|records?|alarms?|software|hardware|equipment|systems?|buildings?|rooms?|floors?|wings?|vans?|cars?|vehicles?|budgets?|deadlines?|results?|findings?|samples?|specimens?|trials?|studies?|experiments?|papers?|articles?|drafts?|slides?|charts?|figures?|tables?|numbers?|emails?|messages?|protocols?|policies?)\b/i;
+const ANIMATE_AGENT_CUE =
+  /\b(?:team|researchers?|engineers?|managers?|committee|staff|interns?|students?|authors?|technicians?|doctors?|clinicians?|analysts?|auditors?|director|chair|dean|chancellor|members?|people|persons?|she|he|they|we|I)\b/i;
 
 /**
  * Extracts an active animate subject from a sentence to propagate as priorActiveAgent to following sentences.
@@ -856,8 +868,17 @@ function extractActiveAgentFromSentence(sentenceText: string): string | null {
       ? cleaned.slice(commaIdx + 1).trim()
       : cleaned;
 
+  // A counterfactual "If I were in charge, I would ..." does not establish an
+  // active agent for the actual events that follow.
+  if (/^(?:If|Unless)\b/i.test(mainPart)) return null;
   const subjInfo = analyzeMatrixSubject(mainPart);
   if (subjInfo && subjInfo.isAgentive && !subjInfo.isPassiveMatrix) {
+    if (
+      INANIMATE_AGENT_HEADS.test(subjInfo.subjectNP) &&
+      !ANIMATE_AGENT_CUE.test(subjInfo.subjectNP)
+    ) {
+      return null;
+    }
     return subjInfo.subjectNP;
   }
   return null;

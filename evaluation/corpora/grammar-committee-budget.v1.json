@@ -1,0 +1,264 @@
+{
+  "corpusId": "idiomoptima.grammar.committeeBudget",
+  "version": "1.0.0",
+  "status": "seed-provisional",
+  "description": "Dev-split gold corpus for the 19-error committee-budget passage; must-not-change spans pin the two paragraph breaks.",
+  "createdAt": "2026-12-22T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "idiomoptima.grammar.committeeBudget.case-001",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "Last Tuesday, the committee of experts meet at 9 a.m. to discuss the budget, although nobody bringed their laptop. Each of the proposals have serious flaws, and neither the director nor the managers were willing to sign off on them. When Maya arrived, she seen that the slides was already printed, but she had forgot to include the appendix.\n\n\"We must fix this before Friday,\" Sarah said, \"or the grant will be lost.\" Her and David has worked on the draft since three weeks, yet the numbers still dont align. Between you and I, the revised schedule is more worse than the original one, and it affects me more then you.\n\nIf the board had knew about the shortfall earlier, they would have cut travel first. Having finish the review, the report was sent to the dean, who's signature was missing. The team needs to quickly review the figures, focus on the core deliverables, and submitting a clean copy. Whose going to tell the chancellor that we ran out of funds, irregardless of the excuses?",
+      "goldIssues": [
+        {
+          "id": "committeebudget-i01",
+          "start": 39,
+          "end": 43,
+          "original": "meet",
+          "accepted": [
+            "meets"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "committeebudget-i02",
+          "start": 93,
+          "end": 100,
+          "original": "bringed",
+          "accepted": [
+            "brought"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-IRREG-OVERREG-001"
+        },
+        {
+          "id": "committeebudget-i03",
+          "start": 115,
+          "end": 141,
+          "original": "Each of the proposals have",
+          "accepted": [
+            "Each of the proposals has"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-EACH-OF-001"
+        },
+        {
+          "id": "committeebudget-i04",
+          "start": 252,
+          "end": 260,
+          "original": "she seen",
+          "accepted": [
+            "she saw"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-PAST-SIMPLE-SEEN-001"
+        },
+        {
+          "id": "committeebudget-i05",
+          "start": 277,
+          "end": 280,
+          "original": "was",
+          "accepted": [
+            "were"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-PLURAL-001"
+        },
+        {
+          "id": "committeebudget-i06",
+          "start": 306,
+          "end": 316,
+          "original": "had forgot",
+          "accepted": [
+            "had forgotten"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-AUX-PARTICIPLE-001"
+        },
+        {
+          "id": "committeebudget-i07",
+          "start": 418,
+          "end": 431,
+          "original": "Her and David",
+          "accepted": [
+            "She and David"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: AGR-PRON-SUBJECT-COORD-002"
+        },
+        {
+          "id": "committeebudget-i08",
+          "start": 432,
+          "end": 435,
+          "original": "has",
+          "accepted": [
+            "have"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: BC-SVA-COORD-001"
+        },
+        {
+          "id": "committeebudget-i09",
+          "start": 456,
+          "end": 473,
+          "original": "since three weeks",
+          "accepted": [
+            "for three weeks"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rule: PREP-SINCE-DURATION-001"
+        },
+        {
+          "id": "committeebudget-i10",
+          "start": 497,
+          "end": 501,
+          "original": "dont",
+          "accepted": [
+            "don't"
+          ],
+          "category": "SPELL",
+          "severity": "major",
+          "note": "attributed rule: BC-MISSING-APOSTROPHE-001"
+        },
+        {
+          "id": "committeebudget-i11",
+          "start": 509,
+          "end": 526,
+          "original": "Between you and I",
+          "accepted": [
+            "Between you and me"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "attributed rule: PREP-CASE-001"
+        },
+        {
+          "id": "committeebudget-i12",
+          "start": 552,
+          "end": 562,
+          "original": "more worse",
+          "accepted": [
+            "worse"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: DET-DOUBLE-COMP-001"
+        },
+        {
+          "id": "committeebudget-i13",
+          "start": 609,
+          "end": 613,
+          "original": "then",
+          "accepted": [
+            "than"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rule: DET-THAN-001"
+        },
+        {
+          "id": "committeebudget-i14",
+          "start": 633,
+          "end": 641,
+          "original": "had knew",
+          "accepted": [
+            "had known"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-AUX-PARTICIPLE-001"
+        },
+        {
+          "id": "committeebudget-i15",
+          "start": 705,
+          "end": 718,
+          "original": "Having finish",
+          "accepted": [
+            "Having finished"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rule: TNS-HAVING-PARTICIPLE-001"
+        },
+        {
+          "id": "committeebudget-i16",
+          "start": 764,
+          "end": 769,
+          "original": "who's",
+          "accepted": [
+            "whose"
+          ],
+          "category": "WORD",
+          "severity": "major",
+          "note": "attributed rule: WORD-WHOS-WHOSE-001"
+        },
+        {
+          "id": "committeebudget-i17",
+          "start": 871,
+          "end": 885,
+          "original": "and submitting",
+          "accepted": [
+            "and submit"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rule: SYN-PARALLEL-LIST-001"
+        },
+        {
+          "id": "committeebudget-i18",
+          "start": 900,
+          "end": 914,
+          "original": "Whose going to",
+          "accepted": [
+            "Who's going to"
+          ],
+          "category": "WORD",
+          "severity": "major",
+          "note": "attributed rule: WORD-WHOSE-WHOS-001"
+        },
+        {
+          "id": "committeebudget-i19",
+          "start": 961,
+          "end": 973,
+          "original": "irregardless",
+          "accepted": [
+            "regardless"
+          ],
+          "category": "USAGE",
+          "severity": "major",
+          "note": "attributed rule: USAGE-IRREGARDLESS-001"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 341,
+          "end": 343,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 618,
+          "end": 620,
+          "reason": "paragraph break"
+        }
+      ],
+      "expectedOutput": "Last Tuesday, the committee of experts meets at 9 a.m. to discuss the budget, although nobody brought their laptop. Each of the proposals has serious flaws, and neither the director nor the managers were willing to sign off on them. When Maya arrived, she saw that the slides were already printed, but she had forgotten to include the appendix.\n\n\"We must fix this before Friday,\" Sarah said, \"or the grant will be lost.\" She and David have worked on the draft for three weeks, yet the numbers still don't align. Between you and me, the revised schedule is worse than the original one, and it affects me more than you.\n\nIf the board had known about the shortfall earlier, they would have cut travel first. Having finished the review, the report was sent to the dean, whose signature was missing. The team needs to quickly review the figures, focus on the core deliverables, and submit a clean copy. Who's going to tell the chancellor that we ran out of funds, regardless of the excuses?",
+      "source": "seed:user-passage-committee budget",
+      "tags": [
+        "mixed",
+        "19-corrections",
+        "paragraph-breaks"
+      ]
+    }
+  ]
+}

@@ -26,6 +26,12 @@ export const OWNERSHIP_PRIORITIES: Readonly<Record<string, number>> = {
   'EMBED-QUESTION-REPORTED-001': 96,
   // Plural noun phrase in "there is" owns the overlap with the quantifier family.
   'AGR-THERE-IS-PLUR-001': 92,
+  // Curated irregular overregularization owns the span ahead of spell suggestions.
+  'TNS-IRREG-OVERREG-001': 95,
+  // Interrogative contraction owns "Whose going" ahead of generic homophone rules.
+  'WORD-WHOSE-WHOS-001': 95,
+  // Idiomatic "irregardless" owns the overlap with generic spell correction.
+  'USAGE-IRREGARDLESS-001': 94,
 };
 
 export interface OwnershipPair {
@@ -84,6 +90,21 @@ export const OWNERSHIP_PAIRS: readonly OwnershipPair[] = [
     owner: 'AGR-THERE-IS-PLUR-001',
     fallback: 'AGR-THERE-IS-QUANT-PLURAL-001',
     reason: 'Plural noun-complement expletive agreement owns "There is several reasons".',
+  },
+  {
+    owner: 'TNS-IRREG-OVERREG-001',
+    fallback: 'BC-SPELL-SUGGEST-001',
+    reason: 'Curated irregular morphology owns "bringed" ahead of nearest-word spelling guesses.',
+  },
+  {
+    owner: 'WORD-WHOSE-WHOS-001',
+    fallback: 'WORD-WHOS-WHOSE-001',
+    reason: 'Interrogative contraction and possessive relative determiner own disjoint homophone frames.',
+  },
+  {
+    owner: 'USAGE-IRREGARDLESS-001',
+    fallback: 'SPELL-IRREGARDLESS-001',
+    reason: 'Idiomatic lexical normalization owns "irregardless" without relying on declaration order.',
   },
 ];
 

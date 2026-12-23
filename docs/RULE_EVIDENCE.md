@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **479**
-- Certified rules (`stable` or `candidate`): **433**, with hard failures or missing examples: **0**
-- Uncertified rules (`experimental`): **46**, with hard failures or missing examples: **1**
+- Rules evaluated: **487**
+- Certified rules (`stable` or `candidate`): **442**, with hard failures or missing examples: **0**
+- Uncertified rules (`experimental`): **45**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
-- `verified-with-warnings`: **55**
-- `verified`: **423**
+- `verified-with-warnings`: **54**
+- `verified`: **432**
 - `advisory-only`: **0**
 
 ## All rules
@@ -44,6 +44,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `AGR-EACH-OF-WERE-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-EACH-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-EVERY-ONE-OF-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
+| `AGR-EVERY-ONE-OF-NEEDS-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-HEAD-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-HEAD-EMBED-001` | AGR | experimental | yes | verified | pass×1 | pass×1 |
 | `AGR-HEAD-PLURAL-001` | AGR | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
@@ -66,7 +67,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `AGR-PRON-DO-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-PRON-DONT-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-PRON-SUBJECT-COORD-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
-| `AGR-PRON-SUBJECT-COORD-002` | AGR | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
+| `AGR-PRON-SUBJECT-COORD-002` | AGR | candidate | yes | verified | pass×2 | pass×2 |
 | `AGR-PRON-SUBJECT-COORD-003` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-PRON-SUBJECT-COORD-004` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-PRON-SUBJECT-COORD-005` | AGR | candidate | yes | verified | pass×1 | pass×1 |
@@ -150,7 +151,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `BC-PRON-AGR-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-SPELL-BODYBUILDER-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-SPELL-OPENAI-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
-| `BC-SPELL-SUGGEST-001` | SPELL | experimental | no | verified | pass×1 | pass×1 |
+| `BC-SPELL-SUGGEST-001` | SPELL | experimental | no | verified | pass×1 | pass×3 |
 | `BC-SPELL-TYPO-001` | SPELL | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-SVA-COORD-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `BC-SVA-PLURAL-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
@@ -192,7 +193,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `COND-MIXED-APODOSIS-001` | COND | stable | yes | verified-with-warnings | verified-with-other-edits×1 | changed-by-other-rule×1 |
 | `COND-MIXED-PAST-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
 | `COND-PAST-HYPO-001` | COND | stable | yes | verified | pass×2 | pass×1 |
-| `COND-SUBJ-WERE-001` | COND | stable | yes | verified | pass×2 | pass×1 |
+| `COND-SUBJ-WERE-001` | COND | stable | yes | verified | pass×3 | pass×1 |
 | `COND-UNLESS-DOUBLE-NEG-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
 | `COND-WISH-WERE-001` | COND | stable | yes | verified | pass×1 | pass×1 |
 | `CORREL-REASON-BECAUSE-001` | SYN | stable | yes | verified | pass×1 | pass×1 |
@@ -262,6 +263,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `NUM-SCALE-SINGULAR-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ACCUSTOMED-TO-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ADDICTED-TO-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
+| `PREP-AMONG-THREE-001` | PREP | stable | yes | verified | pass×1 | pass×2 |
 | `PREP-ANGRY-WITH-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ASHAMED-OF-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ASSOCIATED-TO-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
@@ -370,6 +372,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `SUBJ-MAND-VERB-001` | COND | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-AUX-MISSING-NEG-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-AUX-MISSING-PERFECT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-BARELY-WHEN-001` | SYN | stable | yes | verified | pass×1 | pass×2 |
 | `SYN-BE-AGREE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-BECAUSE-OF-CLAUSE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-COMMA-SPLICE-001` | PUN | candidate | yes | verified | pass×1 | pass×3 |
@@ -420,13 +423,17 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `TNS-FUTURE-PERFECT-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-FUTURE-TIME-CLAUSE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-HARMONY-001` | TNS | experimental | no | hard-failure | no-edit×1 | pass×1 |
+| `TNS-HAVING-PARTICIPLE-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
+| `TNS-IRREG-OVERREG-001` | TNS | candidate | yes | verified | pass×2 | pass×2 |
 | `TNS-PARTICIPLE-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
+| `TNS-PAST-BEGAN-001` | TNS | stable | yes | verified | pass×1 | pass×2 |
 | `TNS-PAST-FRAME-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-FRAME-HAVE-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
 | `TNS-PAST-FRAME-PERFECT-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-PERFECT-BY-TIME-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-PERFECT-WHEN-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-SIMPLE-DEFINITE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
+| `TNS-PAST-SIMPLE-SEEN-001` | TNS | stable | yes | verified | pass×1 | pass×2 |
 | `TNS-PRESENT-PERFECT-KNOW-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PRESENT-PERFECT-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PRESENT-PERFECT-PROGRESSIVE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
@@ -496,5 +503,6 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `WORD-WEATHER-WHETHER-001` | WORD | candidate | yes | verified-with-warnings | verified-with-other-edits×1 | pass×1 |
 | `WORD-WEATHER-WHETHER-002` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `WORD-WHOS-WHOSE-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
+| `WORD-WHOSE-WHOS-001` | WORD | candidate | yes | verified | pass×1 | pass×2 |
 | `WORD-YOUR-YOURE-001` | WORD | candidate | yes | verified | pass×1 | pass×1 |
 | `WORD-YOUR-YOURE-002` | WORD | candidate | yes | verified | pass×1 | pass×1 |

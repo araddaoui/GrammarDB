@@ -838,6 +838,49 @@
       }
     },
     {
+      "id": "TNS-PAST-SIMPLE-SEEN-001",
+      "category": "TNS",
+      "tier": "tier1-local",
+      "status": "stable",
+      "riskLevel": "medium",
+      "priority": 94,
+      "description": "Use the simple past \"saw\", not the past participle \"seen\", without an auxiliary.",
+      "match": {
+        "type": "regex",
+        "pattern": "(?<!\\b(?:have|has|had|did|do|does|to|not|never|already|just|also|will|would|could|should|might|must|if|when|whether|because|although|while|that|who|which|is|are|was|were|been|be)\\s+)\\b(she|he|they|we|i|you|it)\\s+seen\\b(?!\\s+(?:as|by)\\b)",
+        "caseInsensitive": true
+      },
+      "replacement": "$1 saw",
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "local_regex"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Bare past simple requires \"saw\"; \"seen\" requires a perfect auxiliary.",
+      "examples": {
+        "positive": [
+          {
+            "input": "When Maya arrived, she seen that the slides were printed.",
+            "expected": "When Maya arrived, she saw that the slides were printed."
+          }
+        ],
+        "negative": [
+          {
+            "input": "When Maya arrived, she had seen the slides.",
+            "expected": "When Maya arrived, she had seen the slides."
+          },
+          {
+            "input": "Have they seen the report?",
+            "expected": "Have they seen the report?"
+          }
+        ]
+      }
+    },
+    {
       "id": "MODAL-PERF-IRREG-TOOK-001",
       "category": "MODAL",
       "tier": "tier1-local",
@@ -1383,7 +1426,7 @@
       "description": "Correct hypothetical/subjunctive 'If I/he/she/it was' to 'If I/he/she/it were' in counterfactual and prospective frames.",
       "match": {
         "type": "regex",
-        "pattern": "\\bIf\\s+(I|he|she|it)\\s+was\\s+(to\\s+[a-z]+|you|possible|feasible|available|better|able)\\b",
+        "pattern": "\\bIf\\s+(I|he|she|it)\\s+was\\s+(to\\s+[a-z]+|you|possible|feasible|available|better|able|in\\s+charge)\\b",
         "caseInsensitive": true
       },
       "replacement": "If $1 were $2",
@@ -1406,6 +1449,10 @@
           {
             "input": "If I was you, I would publish immediately.",
             "expected": "If I were you, I would publish immediately."
+          },
+          {
+            "input": "If I was in charge of the laboratory, I would insist on backups.",
+            "expected": "If I were in charge of the laboratory, I would insist on backups."
           }
         ],
         "negative": [
@@ -2894,6 +2941,173 @@
           {
             "input": "Every one of the trials was documented.",
             "expected": "Every one of the trials was documented."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-EVERY-ONE-OF-NEEDS-001",
+      "category": "AGR",
+      "tier": "tier1-local",
+      "status": "stable",
+      "riskLevel": "medium",
+      "priority": 93,
+      "description": "Correct \"Every one of the [plural] need\" to \"needs\".",
+      "match": {
+        "type": "regex",
+        "pattern": "\\b(Every\\s+one\\s+of\\s+the\\s+[a-z]+s(?:\\s+(?:in|on|at|from|for|by|with|under|over|near)\\s+(?:the\\s+|a\\s+|an\\s+)?[a-z-]+(?:\\s+[a-z-]+)?)?\\s+)need\\b",
+        "caseInsensitive": true
+      },
+      "replacement": "$1needs",
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "local_regex"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Singular quantifier head \"Every one\" governs singular present verb.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Every one of the servers need to be rebooted.",
+            "expected": "Every one of the servers needs to be rebooted."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Every one of the servers needs to be rebooted.",
+            "expected": "Every one of the servers needs to be rebooted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-BARELY-WHEN-001",
+      "category": "SYN",
+      "tier": "tier1-local",
+      "status": "stable",
+      "riskLevel": "medium",
+      "priority": 93,
+      "description": "Use \"when\", not \"than\", after an inverted \"Barely/Hardly/Scarcely had\" clause.",
+      "match": {
+        "type": "regex",
+        "pattern": "\\b(Barely|Hardly|Scarcely)\\s+had\\s+([^.;!?]{1,60}?)\\s+than\\b",
+        "caseInsensitive": true
+      },
+      "replacement": "$1 had $2 when",
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "local_regex"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Correlative \"Barely/Hardly/Scarcely ... when\" frames the simultaneous event.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Barely had the meeting ended than the alarm began ringing.",
+            "expected": "Barely had the meeting ended when the alarm began ringing."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Barely had the meeting ended when the alarm began ringing.",
+            "expected": "Barely had the meeting ended when the alarm began ringing."
+          },
+          {
+            "input": "No sooner had the meeting ended than the alarm began ringing.",
+            "expected": "No sooner had the meeting ended than the alarm began ringing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PAST-BEGAN-001",
+      "category": "TNS",
+      "tier": "tier1-local",
+      "status": "stable",
+      "riskLevel": "medium",
+      "priority": 94,
+      "description": "Use the simple past \"began\" before a progressive verb without a perfect auxiliary.",
+      "match": {
+        "type": "regex",
+        "pattern": "\\b([A-Za-z]+)\\s+(?<!\\b(?:has|have|had|been|having)\\s+)begun\\s+([a-z]+ing)\\b"
+      },
+      "replacement": "$1 began $2",
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "local_regex"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Simple past \"began\" takes a following progressive without a perfect auxiliary.",
+      "examples": {
+        "positive": [
+          {
+            "input": "The alarm begun ringing across the third floor.",
+            "expected": "The alarm began ringing across the third floor."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The alarm began ringing across the third floor.",
+            "expected": "The alarm began ringing across the third floor."
+          },
+          {
+            "input": "The alarm has begun ringing.",
+            "expected": "The alarm has begun ringing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-AMONG-THREE-001",
+      "category": "PREP",
+      "tier": "tier1-local",
+      "status": "stable",
+      "riskLevel": "medium",
+      "priority": 93,
+      "description": "Use \"among\", not \"between\", with three or more counted items.",
+      "match": {
+        "type": "regex",
+        "pattern": "\\bbetween\\s+((?:the\\s+)?)(three|four|five|six|seven|eight|nine|ten|many|several|various|multiple)\\s+([a-z]+s)\\b",
+        "caseInsensitive": true
+      },
+      "replacement": "among $1$2 $3",
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "local_regex"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "\"Between\" governs two items; \"among\" governs three or more.",
+      "examples": {
+        "positive": [
+          {
+            "input": "Between the three departments, the billing office took the longest.",
+            "expected": "Among the three departments, the billing office took the longest."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Among the three departments, the billing office took the longest.",
+            "expected": "Among the three departments, the billing office took the longest."
+          },
+          {
+            "input": "The choice between two options was difficult.",
+            "expected": "The choice between two options was difficult."
           }
         ]
       }
@@ -6912,7 +7126,7 @@
       "tier": "tier1-local",
       "status": "stable",
       "riskLevel": "medium",
-      "priority": 93,
+      "priority": 94,
       "description": "Correct non-standard double-negative adverb \"irregardless\" to \"regardless\".",
       "match": {
         "type": "regex",
@@ -8415,6 +8629,63 @@
           {
             "input": "This is a test.",
             "expected": "This is a test."
+          },
+          {
+            "input": "The team reviewed the deliverables.",
+            "expected": "The team reviewed the deliverables."
+          },
+          {
+            "input": "They don't align.",
+            "expected": "They don't align."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-IRREG-OVERREG-001",
+      "category": "TNS",
+      "tier": "tier1-local",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 95,
+      "description": "Replace overregularized irregular past forms (\"bringed\", \"thinked\", \"teached\") with the true irregular past.",
+      "match": {
+        "type": "token_pattern",
+        "tag": "irregular_overregularized_past"
+      },
+      "replacement": {
+        "type": "lexicon_lookup",
+        "source": "IRREGULAR_VERBS"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "requires": [
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Curated overregularized-irregular-past mapping derived from IRREGULAR_VERBS (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Nobody bringed their laptop.",
+            "expected": "Nobody brought their laptop."
+          },
+          {
+            "input": "He thinked the plan was ready.",
+            "expected": "He thought the plan was ready."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Nobody brought their laptop.",
+            "expected": "Nobody brought their laptop."
+          },
+          {
+            "input": "The prisoner was hanged at dawn.",
+            "expected": "The prisoner was hanged at dawn."
           }
         ]
       }
@@ -9335,7 +9606,7 @@
       "id": "AGR-PRON-SUBJECT-COORD-002",
       "category": "AGR",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 92,
       "description": "Use subject pronouns in coordinated subjects with a name.",
@@ -9359,12 +9630,20 @@
           {
             "input": "Me and Sarah wrote the report.",
             "expected": "Sarah and I wrote the report."
+          },
+          {
+            "input": "Her and David have worked on the draft.",
+            "expected": "She and David have worked on the draft."
           }
         ],
         "negative": [
           {
             "input": "Sarah and I wrote the report.",
             "expected": "Sarah and I wrote the report."
+          },
+          {
+            "input": "I invited her and David to the meeting.",
+            "expected": "I invited her and David to the meeting."
           }
         ]
       }
@@ -19730,6 +20009,98 @@
           {
             "input": "He promised that he would send the documents as soon as he returned.",
             "expected": "He promised that he would send the documents as soon as he returned."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-HAVING-PARTICIPLE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the past participle after \"Having\" (\"Having finish\" -> \"Having finished\").",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "perfect_participle_after_having"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Having finish the review, the team sent the report.",
+            "expected": "Having finished the review, the team sent the report."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Having finished the review, the team sent the report.",
+            "expected": "Having finished the review, the team sent the report."
+          },
+          {
+            "input": "Having trouble with the export, the team asked for help.",
+            "expected": "Having trouble with the export, the team asked for help."
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORD-WHOSE-WHOS-001",
+      "category": "WORD",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 95,
+      "description": "Use the contraction \"who's\" (= who is) before a progressive or perfect verb, not the possessive \"whose\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "whos_whose_interrogative_contraction"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Whose going to tell the chancellor?",
+            "expected": "Who's going to tell the chancellor?"
+          }
+        ],
+        "negative": [
+          {
+            "input": "Whose signature was missing?",
+            "expected": "Whose signature was missing?"
+          },
+          {
+            "input": "The dean, whose report was late, apologised.",
+            "expected": "The dean, whose report was late, apologised."
           }
         ]
       }

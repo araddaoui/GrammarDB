@@ -44,9 +44,38 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     guards: ['ignore_protected_spans'],
     examples: {
       positive: [{ input: 'This is a teh test.', expected: 'This is a the test.' }],
-      negative: [{ input: 'This is a test.', expected: 'This is a test.' }],
+      negative: [
+        { input: 'This is a test.', expected: 'This is a test.' },
+        { input: 'The team reviewed the deliverables.', expected: 'The team reviewed the deliverables.' },
+        { input: "They don't align.", expected: "They don't align." },
+      ],
     },
     provenance: 'Bundled English dictionary + bounded edit-distance search.',
+    enabled: true,
+  },
+  {
+    id: 'TNS-IRREG-OVERREG-001',
+    category: 'TNS',
+    tier: 'tier1-local',
+    description: 'Replace overregularized irregular past forms ("bringed", "thinked", "teached") with the true irregular past.',
+    match: { type: 'token_pattern', tag: 'irregular_overregularized_past' },
+    replacement: { type: 'lexicon_lookup', source: 'IRREGULAR_VERBS' },
+    confidence: 0.99,
+    priority: 95,
+    autoApply: true,
+    requires: ['morphology'],
+    guards: ['ignore_protected_spans'],
+    examples: {
+      positive: [
+        { input: 'Nobody bringed their laptop.', expected: 'Nobody brought their laptop.' },
+        { input: 'He thinked the plan was ready.', expected: 'He thought the plan was ready.' },
+      ],
+      negative: [
+        { input: 'Nobody brought their laptop.', expected: 'Nobody brought their laptop.' },
+        { input: 'The prisoner was hanged at dawn.', expected: 'The prisoner was hanged at dawn.' },
+      ],
+    },
+    provenance: 'Curated overregularized-irregular-past mapping derived from IRREGULAR_VERBS (src/engine/broadCoverage.ts).',
     enabled: true,
   },
   {
@@ -508,8 +537,14 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     guards: [],
     requires: ['pos_tagger'],
     examples: {
-      positive: [{ input: 'Me and Sarah wrote the report.', expected: 'Sarah and I wrote the report.' }],
-      negative: [{ input: 'Sarah and I wrote the report.', expected: 'Sarah and I wrote the report.' }],
+      positive: [
+        { input: 'Me and Sarah wrote the report.', expected: 'Sarah and I wrote the report.' },
+        { input: 'Her and David have worked on the draft.', expected: 'She and David have worked on the draft.' },
+      ],
+      negative: [
+        { input: 'Sarah and I wrote the report.', expected: 'Sarah and I wrote the report.' },
+        { input: 'I invited her and David to the meeting.', expected: 'I invited her and David to the meeting.' },
+      ],
     },
     provenance: 'A coordinated subject takes subject-case pronouns.',
     enabled: true,
@@ -2896,6 +2931,42 @@ function buildCoverageGapRules(): Rule[] {
         'He will send the documents as soon as he returns.',
         'He promised that he would send the documents as soon as he returned.',
         'He promised that he would send the documents as soon as he returned.',
+      ],
+    },
+    {
+      id: 'TNS-HAVING-PARTICIPLE-001',
+      category: 'TNS',
+      description: 'Use the past participle after "Having" ("Having finish" -> "Having finished").',
+      relation: 'perfect_participle_after_having',
+      confidence: 0.99,
+      autoApply: true,
+      positive: [
+        'Having finish the review, the team sent the report.',
+        'Having finished the review, the team sent the report.',
+      ],
+      negative: [
+        'Having finished the review, the team sent the report.',
+        'Having finished the review, the team sent the report.',
+        'Having trouble with the export, the team asked for help.',
+        'Having trouble with the export, the team asked for help.',
+      ],
+    },
+    {
+      id: 'WORD-WHOSE-WHOS-001',
+      category: 'WORD',
+      description: 'Use the contraction "who\'s" (= who is) before a progressive or perfect verb, not the possessive "whose".',
+      relation: 'whos_whose_interrogative_contraction',
+      confidence: 0.99,
+      autoApply: true,
+      positive: [
+        'Whose going to tell the chancellor?',
+        "Who's going to tell the chancellor?",
+      ],
+      negative: [
+        'Whose signature was missing?',
+        'Whose signature was missing?',
+        'The dean, whose report was late, apologised.',
+        'The dean, whose report was late, apologised.',
       ],
     },
   ];
