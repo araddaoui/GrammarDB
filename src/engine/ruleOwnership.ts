@@ -32,6 +32,8 @@ export const OWNERSHIP_PRIORITIES: Readonly<Record<string, number>> = {
   'WORD-WHOSE-WHOS-001': 95,
   // Idiomatic "irregardless" owns the overlap with generic spell correction.
   'USAGE-IRREGARDLESS-001': 94,
+  // Elliptical age concord owns "have/has twenty" ahead of generic singular SVA.
+  'VAL-AGE-ELLIPSIS-001': 96,
 };
 
 export interface OwnershipPair {

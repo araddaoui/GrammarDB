@@ -709,6 +709,7 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
   },
   ...buildPhaseOneRules(),
   ...buildCoverageGapRules(),
+  ...buildL1TransferRules(),
 ];
 
 interface FamilySpec {
@@ -1010,12 +1011,22 @@ function buildPhaseOneRules(): Rule[] {
     {
       id: 'DET-THAN-001',
       category: 'AGR',
-      description: 'Use "than" in comparisons, not the time adverb "then".',
+      description: 'Use "than" in comparisons, not "then" or the complementizer "that".',
       relation: 'comparative_connective',
       confidence: 0.98,
       autoApply: true,
-      positive: ['It is less accurate then it claims.', 'It is less accurate than it claims.'],
-      negative: ['It is less accurate than it claims.', 'It is less accurate than it claims.'],
+      positive: [
+        'It is less accurate then it claims.',
+        'It is less accurate than it claims.',
+        'She is more intelligent that her brother.',
+        'She is more intelligent than her brother.',
+      ],
+      negative: [
+        'It is less accurate than it claims.',
+        'It is less accurate than it claims.',
+        'She is more intelligent than her brother.',
+        'She is more intelligent than her brother.',
+      ],
     },
     {
       id: 'DET-AS-COMPARATIVE-001',
@@ -2971,6 +2982,107 @@ function buildCoverageGapRules(): Rule[] {
     },
   ];
 
+  return mapFamilySpecs(specs);
+}
+
+/**
+ * L1-transfer rule families implemented in `l1TransferCoverage.ts` and
+ * `broadCoverage.ts`. Each entry carries one positive and one restraint example;
+ * the evidence harness runs both through the real engine.
+ */
+function buildL1TransferRules(): Rule[] {
+  const l1 = (
+    id: string,
+    category: string,
+    description: string,
+    positive: [string, string],
+    negative: [string, string],
+    confidence = 0.98
+  ): FamilySpec => ({
+    id,
+    category,
+    description,
+    relation: id.toLowerCase(),
+    confidence,
+    autoApply: true,
+    positive: [positive[0], positive[1]],
+    negative: [negative[0], negative[1]],
+  });
+
+  const specs: FamilySpec[] = [
+    l1('SYN-MISSING-COPULA-001', 'SYN', 'Insert the copula before a predicative adjective phrase.',
+      ['The weather very hot in summer.', 'The weather is very hot in summer.'],
+      ['The weather is very hot in summer.', 'The weather is very hot in summer.']),
+    l1('VAL-AGE-ELLIPSIS-001', 'SYN', 'An elliptical coordinated age clause takes the copula, not "have".',
+      ['I am twenty-five years old, and my sister have twenty.', 'I am twenty-five years old, and my sister is twenty.'],
+      ['I am twenty-five years old, and my sister is twenty.', 'I am twenty-five years old, and my sister is twenty.']),
+    l1('PRON-IT-DAY-001', 'PRON', 'Days of the week take the non-referential subject "it".',
+      ['We are Monday today.', 'It is Monday today.'],
+      ['It is Monday today.', 'It is Monday today.']),
+    l1('ADJ-PRE-MODIFIER-ORDER-001', 'ADV', 'Attributive adjectives precede their head noun.',
+      ['She lives in a house big near a river beautiful.', 'She lives in a big house near a beautiful river.'],
+      ['She lives in a big house near a beautiful river.', 'She lives in a big house near a beautiful river.']),
+    l1('ART-GENERIC-ZERO-001', 'ART', 'Generic abstract mass nouns take no definite article.',
+      ['We need the patience and the education to succeed.', 'We need patience and education to succeed.'],
+      ['We need patience and education to succeed.', 'We need patience and education to succeed.']),
+    l1('PREP-TRANS-ANSWER-001', 'PREP', 'The transitive verb "answer" takes a direct object.',
+      ['She answered to the question.', 'She answered the question.'],
+      ['She answered the question.', 'She answered the question.']),
+    l1('VAL-TELL-OBJECT-001', 'SYN', 'A personal object of "tell" is licensed by a preceding "explained me" frame.',
+      ['He explained me the rule and told that I should practise.', 'He explained to me the rule and told me that I should practise.'],
+      ['He explained to me the rule and told me that I should practise.', 'He explained to me the rule and told me that I should practise.']),
+    l1('SYN-EXISTENTIAL-IT-001', 'SYN', 'Existential clauses take expletive "there are", not "It exists" or a bare "and have".',
+      ['It exists many reasons, and have several solutions.', 'There are many reasons, and there are several solutions.'],
+      ['There are many reasons, and there are several solutions.', 'There are many reasons, and there are several solutions.']),
+    l1('SYN-SURE-INFINITIVE-001', 'SYN', 'Uncertainty about one’s own understanding takes a finite clause.',
+      ['I am not sure to understand all the details.', 'I am not sure I understand all the details.'],
+      ['I am not sure I understand all the details.', 'I am not sure I understand all the details.']),
+    l1('TNS-PAST-DURATION-001', 'TNS', 'A completed past visit with a duration takes the simple past and "for".',
+      ['Yesterday we visited the museum, and we are staying there two hours.', 'Yesterday we visited the museum, and we stayed there for two hours.'],
+      ['Yesterday we visited the museum, and we stayed there for two hours.', 'Yesterday we visited the museum, and we stayed there for two hours.']),
+    l1('VAL-INTERESTED-IN-GERUND-001', 'PREP', '"Interested" takes "in" with a gerund complement.',
+      ['I am interested to learn more.', 'I am interested in learning more.'],
+      ['I am interested in learning more.', 'I am interested in learning more.']),
+    l1('PREP-TIME-IN-MORNING-001', 'PREP', 'Part-of-day nouns take "in the", not "at the".',
+      ['We met in Monday at the morning.', 'We met on Monday in the morning.'],
+      ['We met on Monday in the morning.', 'We met on Monday in the morning.']),
+    l1('SYN-WH-QUESTION-INVERSION-001', 'SYN', 'A direct wh-question inverts the subject and auxiliary.',
+      ['What do you want to study, and where you will live?', 'What do you want to study, and where will you live?'],
+      ['What do you want to study, and where will you live?', 'What do you want to study, and where will you live?']),
+    l1('MODAL-DO-CAN-001', 'MODAL', 'Do-support is ungrammatical before a modal auxiliary.',
+      ["He doesn't can drive.", "He can't drive."],
+      ["He can't drive.", "He can't drive."]),
+    l1('AGR-NEG-NOBODY-001', 'AGR', 'A negative subject already carries clause negation; the verb takes ordinary agreement.',
+      ["He can't drive, and nobody don't know why.", "He can't drive, and nobody knows why."],
+      ["He can't drive, and nobody knows why.", "He can't drive, and nobody knows why."]),
+    l1('NUM-IRREG-PLURAL-CHILDREN-001', 'NUM', 'The irregular plural of "child" is "children", not "childs".',
+      ['The childs play outside.', 'The children play outside.'],
+      ["The children's books were here.", "The children's books were here."], 0.99),
+    l1('PRON-SUBJ-COORD-001', 'PRON', 'A coordinated subject takes the subject-case pronoun.',
+      ['My friend and me are studying together.', 'My friend and I are studying together.'],
+      ['My friend and I are studying together.', 'My friend and I are studying together.']),
+    l1('PREP-DATIVE-GIVE-001', 'PREP', 'Double-object dative constructions do not insert "to" before the recipient.',
+      ['The teacher gave to us many papers.', 'The teacher gave us many papers.'],
+      ['The teacher gave us many papers.', 'The teacher gave us many papers.']),
+    l1('NOUN-MASS-HOMEWORK-001', 'NUM', '"Homework" is uncountable and takes no plural -s.',
+      ['The teacher gave us many homeworks.', 'The teacher gave us a lot of homework.'],
+      ['The teacher gave us a lot of homework.', 'The teacher gave us a lot of homework.']),
+    l1('PRON-HOMEWORK-IT-001', 'PRON', 'Uncountable "homework" takes the singular object pronoun "it".',
+      ['The teacher gave us a lot of homework, and we must do them by Friday.', 'The teacher gave us a lot of homework, and we must do it by Friday.'],
+      ['The teacher gave us many assignments, and we must do them by Friday.', 'The teacher gave us many assignments, and we must do them by Friday.']),
+    l1('PREP-UNTIL-BY-001', 'PREP', 'A completion deadline takes "by", not "until".',
+      ['We must do it until Friday.', 'We must do it by Friday.'],
+      ['We will work until Friday.', 'We will work until Friday.']),
+    l1('ADJ-INTERESTED-001', 'ADV', 'A person who feels interest is "interested in", not "interesting in".',
+      ['It is a very interesting book, and I am very interesting in it.', 'It is a very interesting book, and I am very interested in it.'],
+      ['It is a very interesting book, and I am very interested in it.', 'It is a very interesting book, and I am very interested in it.']),
+    l1('ADJ-SUPERLATIVE-MORE-001', 'ADV', 'A comparison over a group takes the superlative.',
+      ['He is the more tall in the family.', 'He is the tallest in the family.'],
+      ['He is the tallest in the family.', 'He is the tallest in the family.']),
+    l1('VAL-ADVISE-TO-001', 'SYN', '"Advise" takes a to-infinitive complement.',
+      ['He advised me stop drinking.', 'He advised me to stop drinking.'],
+      ['He advised me to stop drinking.', 'He advised me to stop drinking.']),
+  ];
   return mapFamilySpecs(specs);
 }
 

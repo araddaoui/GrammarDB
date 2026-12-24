@@ -1,0 +1,867 @@
+{
+  "corpusId": "idiomoptima.grammar.l1Transfer",
+  "version": "1.0.0",
+  "status": "seed-provisional",
+  "description": "Dev-split gold corpus for the 71-edit L1-transfer passage; must-not-change spans pin the five paragraph breaks.",
+  "createdAt": "2026-12-24T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "idiomoptima.grammar.l1Transfer.case-001",
+      "split": "dev",
+      "stratum": "mixed",
+      "input": "My brother he is student at the university, and his wife she is doctor. The weather very hot in summer, and the students tired after class. I have twenty-five years, and my sister have twenty. We are Monday today, and he is here since three days. The book that I read it was long, and the man whom I met him is my uncle.\n\nShe lives in a house big near a river beautiful. The life is difficult, and we need the patience and the education to succeed. She entered in the room, answered to the question, and listened the teacher. He explained me the rule and told that I should practise. It exists many reasons, and have several solutions.\n\nI am agree with you, but I am not sure to understand all the details. She can to speak three languages, and she want to learn a fourth. Yesterday we have visited the museum, and we are staying there two hours. The informations are useful, and the equipments are old. It depends of the teacher, and I am interested to learn more.\n\nMy cousin is married with an engineer, and she is afraid from flying. He is good in mathematics and angry on his teacher. We met in Monday at the morning, and the exam is at 15 March. What you want to study, and where you will live? He doesn't can drive, and nobody don't know why.\n\nIf he will study hard, he can to succeed, and when he will finish he will travel. The childs play outside, and each teachers watch them. He go to school every day, and she work in a bank. Ali and Sara is friends, and they was happy. I didn't saw him, and she didn't knew the answer.\n\nMy friend and me are studying together, and we help each other. The teacher gave to us many homeworks, and we must to do them until Friday. He asked me where do I live, and I said him that I live in a small village. It is a very interesting book, and I am very interesting in it. She is more intelligent that her brother, and he is the more tall in the family. He advised me stop drinking, and she suggested me to take a rest.",
+      "goldIssues": [
+        {
+          "id": "l1transfer-i01",
+          "start": 0,
+          "end": 24,
+          "original": "My brother he is student",
+          "accepted": [
+            "My brother is a student"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-RESUMPTIVE-SUBJECT-001, ART-MISSING-INDEFINITE-PROFESSION-001"
+        },
+        {
+          "id": "l1transfer-i02",
+          "start": 48,
+          "end": 70,
+          "original": "his wife she is doctor",
+          "accepted": [
+            "his wife is a doctor"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-RESUMPTIVE-SUBJECT-001, ART-MISSING-INDEFINITE-PROFESSION-001"
+        },
+        {
+          "id": "l1transfer-i03",
+          "start": 72,
+          "end": 92,
+          "original": "The weather very hot",
+          "accepted": [
+            "The weather is very hot"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-MISSING-COPULA-001"
+        },
+        {
+          "id": "l1transfer-i04",
+          "start": 108,
+          "end": 126,
+          "original": "the students tired",
+          "accepted": [
+            "the students are tired"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-MISSING-COPULA-001"
+        },
+        {
+          "id": "l1transfer-i05",
+          "start": 142,
+          "end": 164,
+          "original": "have twenty-five years",
+          "accepted": [
+            "am twenty-five years old"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: VAL-AGE-001"
+        },
+        {
+          "id": "l1transfer-i06",
+          "start": 180,
+          "end": 184,
+          "original": "have",
+          "accepted": [
+            "is"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: VAL-AGE-ELLIPSIS-001"
+        },
+        {
+          "id": "l1transfer-i07",
+          "start": 193,
+          "end": 212,
+          "original": "We are Monday today",
+          "accepted": [
+            "It is Monday today"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "attributed rules: PRON-IT-DAY-001"
+        },
+        {
+          "id": "l1transfer-i08",
+          "start": 229,
+          "end": 245,
+          "original": "since three days",
+          "accepted": [
+            "for three days"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-SINCE-DURATION-001"
+        },
+        {
+          "id": "l1transfer-i09",
+          "start": 268,
+          "end": 271,
+          "original": "it ",
+          "accepted": [
+            ""
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-RESUMPTIVE-001"
+        },
+        {
+          "id": "l1transfer-i10",
+          "start": 304,
+          "end": 308,
+          "original": "him ",
+          "accepted": [
+            ""
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-RESUMPTIVE-001"
+        },
+        {
+          "id": "l1transfer-i11",
+          "start": 335,
+          "end": 346,
+          "original": "a house big",
+          "accepted": [
+            "a big house"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rules: ADJ-PRE-MODIFIER-ORDER-001"
+        },
+        {
+          "id": "l1transfer-i12",
+          "start": 352,
+          "end": 369,
+          "original": "a river beautiful",
+          "accepted": [
+            "a beautiful river"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rules: ADJ-PRE-MODIFIER-ORDER-001"
+        },
+        {
+          "id": "l1transfer-i13",
+          "start": 371,
+          "end": 382,
+          "original": "The life is",
+          "accepted": [
+            "Life is"
+          ],
+          "category": "ART",
+          "severity": "major",
+          "note": "attributed rules: ART-ABSTRACT-MASS-001"
+        },
+        {
+          "id": "l1transfer-i14",
+          "start": 406,
+          "end": 418,
+          "original": "the patience",
+          "accepted": [
+            "patience"
+          ],
+          "category": "ART",
+          "severity": "major",
+          "note": "attributed rules: ART-GENERIC-ZERO-001"
+        },
+        {
+          "id": "l1transfer-i15",
+          "start": 423,
+          "end": 436,
+          "original": "the education",
+          "accepted": [
+            "education"
+          ],
+          "category": "ART",
+          "severity": "major",
+          "note": "attributed rules: ART-GENERIC-ZERO-001"
+        },
+        {
+          "id": "l1transfer-i16",
+          "start": 453,
+          "end": 472,
+          "original": "entered in the room",
+          "accepted": [
+            "entered the room"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-TRANS-ENTER-001"
+        },
+        {
+          "id": "l1transfer-i17",
+          "start": 474,
+          "end": 498,
+          "original": "answered to the question",
+          "accepted": [
+            "answered the question"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-TRANS-ANSWER-001"
+        },
+        {
+          "id": "l1transfer-i18",
+          "start": 504,
+          "end": 524,
+          "original": "listened the teacher",
+          "accepted": [
+            "listened to the teacher"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: VAL-LISTEN-TO-001"
+        },
+        {
+          "id": "l1transfer-i19",
+          "start": 529,
+          "end": 541,
+          "original": "explained me",
+          "accepted": [
+            "explained to me"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: BC-PREP-EXPLAIN-TO-001"
+        },
+        {
+          "id": "l1transfer-i20",
+          "start": 555,
+          "end": 564,
+          "original": "told that",
+          "accepted": [
+            "told me that"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: VAL-TELL-OBJECT-001"
+        },
+        {
+          "id": "l1transfer-i21",
+          "start": 584,
+          "end": 606,
+          "original": "It exists many reasons",
+          "accepted": [
+            "There are many reasons"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-EXISTENTIAL-IT-001"
+        },
+        {
+          "id": "l1transfer-i22",
+          "start": 608,
+          "end": 634,
+          "original": "and have several solutions",
+          "accepted": [
+            "and there are several solutions"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-EXISTENTIAL-IT-001"
+        },
+        {
+          "id": "l1transfer-i23",
+          "start": 639,
+          "end": 647,
+          "original": "am agree",
+          "accepted": [
+            "agree"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-BE-AGREE-001"
+        },
+        {
+          "id": "l1transfer-i24",
+          "start": 662,
+          "end": 689,
+          "original": "I am not sure to understand",
+          "accepted": [
+            "I am not sure I understand"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-SURE-INFINITIVE-001"
+        },
+        {
+          "id": "l1transfer-i25",
+          "start": 711,
+          "end": 723,
+          "original": "can to speak",
+          "accepted": [
+            "can speak"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rules: MODAL-BARE-INF-001"
+        },
+        {
+          "id": "l1transfer-i26",
+          "start": 749,
+          "end": 753,
+          "original": "want",
+          "accepted": [
+            "wants"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "l1transfer-i27",
+          "start": 786,
+          "end": 798,
+          "original": "have visited",
+          "accepted": [
+            "visited"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rules: TNS-PRESENT-PERFECT-PAST-001"
+        },
+        {
+          "id": "l1transfer-i28",
+          "start": 818,
+          "end": 845,
+          "original": "are staying there two hours",
+          "accepted": [
+            "stayed there for two hours"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rules: TNS-PAST-DURATION-001"
+        },
+        {
+          "id": "l1transfer-i29",
+          "start": 851,
+          "end": 863,
+          "original": "informations",
+          "accepted": [
+            "information"
+          ],
+          "category": "NUM",
+          "severity": "major",
+          "note": "attributed rules: BC-MASS-PLURAL-001"
+        },
+        {
+          "id": "l1transfer-i30",
+          "start": 864,
+          "end": 867,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "l1transfer-i31",
+          "start": 884,
+          "end": 894,
+          "original": "equipments",
+          "accepted": [
+            "equipment"
+          ],
+          "category": "NUM",
+          "severity": "major",
+          "note": "attributed rules: BC-MASS-PLURAL-001"
+        },
+        {
+          "id": "l1transfer-i32",
+          "start": 895,
+          "end": 898,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "l1transfer-i33",
+          "start": 907,
+          "end": 917,
+          "original": "depends of",
+          "accepted": [
+            "depends on"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-DEPEND-OF-001"
+        },
+        {
+          "id": "l1transfer-i34",
+          "start": 940,
+          "end": 959,
+          "original": "interested to learn",
+          "accepted": [
+            "interested in learning"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: VAL-INTERESTED-IN-GERUND-001"
+        },
+        {
+          "id": "l1transfer-i35",
+          "start": 980,
+          "end": 992,
+          "original": "married with",
+          "accepted": [
+            "married to"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: BC-PREP-MARRIED-TO-001"
+        },
+        {
+          "id": "l1transfer-i36",
+          "start": 1017,
+          "end": 1028,
+          "original": "afraid from",
+          "accepted": [
+            "afraid of"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: BC-PREP-AFRAID-OF-001"
+        },
+        {
+          "id": "l1transfer-i37",
+          "start": 1043,
+          "end": 1062,
+          "original": "good in mathematics",
+          "accepted": [
+            "good at mathematics"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: BC-PREP-GOOD-AT-001"
+        },
+        {
+          "id": "l1transfer-i38",
+          "start": 1067,
+          "end": 1075,
+          "original": "angry on",
+          "accepted": [
+            "angry with"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-ANGRY-WITH-001"
+        },
+        {
+          "id": "l1transfer-i39",
+          "start": 1096,
+          "end": 1105,
+          "original": "in Monday",
+          "accepted": [
+            "on Monday"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-TIME-ON-DAY-001"
+        },
+        {
+          "id": "l1transfer-i40",
+          "start": 1106,
+          "end": 1120,
+          "original": "at the morning",
+          "accepted": [
+            "in the morning"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-TIME-IN-MORNING-001"
+        },
+        {
+          "id": "l1transfer-i41",
+          "start": 1138,
+          "end": 1149,
+          "original": "at 15 March",
+          "accepted": [
+            "on 15 March"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-TIME-MONTH-DAY-001"
+        },
+        {
+          "id": "l1transfer-i42",
+          "start": 1151,
+          "end": 1164,
+          "original": "What you want",
+          "accepted": [
+            "What do you want"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-WH-QUESTION-DO-001"
+        },
+        {
+          "id": "l1transfer-i43",
+          "start": 1179,
+          "end": 1198,
+          "original": "where you will live",
+          "accepted": [
+            "where will you live"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: SYN-WH-QUESTION-INVERSION-001"
+        },
+        {
+          "id": "l1transfer-i44",
+          "start": 1203,
+          "end": 1214,
+          "original": "doesn't can",
+          "accepted": [
+            "can't"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rules: MODAL-DO-CAN-001"
+        },
+        {
+          "id": "l1transfer-i45",
+          "start": 1226,
+          "end": 1243,
+          "original": "nobody don't know",
+          "accepted": [
+            "nobody knows"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: AGR-NEG-NOBODY-001"
+        },
+        {
+          "id": "l1transfer-i46",
+          "start": 1250,
+          "end": 1266,
+          "original": "If he will study",
+          "accepted": [
+            "If he studies"
+          ],
+          "category": "COND",
+          "severity": "major",
+          "note": "attributed rules: COND-IF-WILL-PRESENT-001"
+        },
+        {
+          "id": "l1transfer-i47",
+          "start": 1276,
+          "end": 1290,
+          "original": "can to succeed",
+          "accepted": [
+            "can succeed"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rules: MODAL-BARE-INF-001"
+        },
+        {
+          "id": "l1transfer-i48",
+          "start": 1304,
+          "end": 1315,
+          "original": "will finish",
+          "accepted": [
+            "finishes"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "attributed rules: TNS-FUTURE-TIME-CLAUSE-001"
+        },
+        {
+          "id": "l1transfer-i49",
+          "start": 1336,
+          "end": 1342,
+          "original": "childs",
+          "accepted": [
+            "children"
+          ],
+          "category": "NUM",
+          "severity": "major",
+          "note": "attributed rules: NUM-IRREG-PLURAL-CHILDREN-001"
+        },
+        {
+          "id": "l1transfer-i50",
+          "start": 1361,
+          "end": 1380,
+          "original": "each teachers watch",
+          "accepted": [
+            "each teacher watches"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: DET-EACH-SINGULAR-001"
+        },
+        {
+          "id": "l1transfer-i51",
+          "start": 1390,
+          "end": 1392,
+          "original": "go",
+          "accepted": [
+            "goes"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "l1transfer-i52",
+          "start": 1422,
+          "end": 1426,
+          "original": "work",
+          "accepted": [
+            "works"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: BC-SVA-SINGULAR-001"
+        },
+        {
+          "id": "l1transfer-i53",
+          "start": 1451,
+          "end": 1453,
+          "original": "is",
+          "accepted": [
+            "are"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: BC-SVA-COORD-001"
+        },
+        {
+          "id": "l1transfer-i54",
+          "start": 1472,
+          "end": 1475,
+          "original": "was",
+          "accepted": [
+            "were"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: BC-SVA-PLURAL-001"
+        },
+        {
+          "id": "l1transfer-i55",
+          "start": 1485,
+          "end": 1495,
+          "original": "didn't saw",
+          "accepted": [
+            "didn't see"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rules: MODAL-DID-SAW-001"
+        },
+        {
+          "id": "l1transfer-i56",
+          "start": 1509,
+          "end": 1520,
+          "original": "didn't knew",
+          "accepted": [
+            "didn't know"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rules: AUX-DO-KNOW-001"
+        },
+        {
+          "id": "l1transfer-i57",
+          "start": 1534,
+          "end": 1554,
+          "original": "My friend and me are",
+          "accepted": [
+            "My friend and I are"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "attributed rules: PRON-SUBJ-COORD-001"
+        },
+        {
+          "id": "l1transfer-i58",
+          "start": 1610,
+          "end": 1635,
+          "original": "gave to us many homeworks",
+          "accepted": [
+            "gave us a lot of homework"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-DATIVE-GIVE-001, NOUN-MASS-HOMEWORK-001"
+        },
+        {
+          "id": "l1transfer-i59",
+          "start": 1644,
+          "end": 1654,
+          "original": "must to do",
+          "accepted": [
+            "must do"
+          ],
+          "category": "MODAL",
+          "severity": "major",
+          "note": "attributed rules: MODAL-BARE-INF-001"
+        },
+        {
+          "id": "l1transfer-i60",
+          "start": 1655,
+          "end": 1659,
+          "original": "them",
+          "accepted": [
+            "it"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "attributed rules: PRON-HOMEWORK-IT-001"
+        },
+        {
+          "id": "l1transfer-i61",
+          "start": 1660,
+          "end": 1672,
+          "original": "until Friday",
+          "accepted": [
+            "by Friday"
+          ],
+          "category": "PREP",
+          "severity": "major",
+          "note": "attributed rules: PREP-UNTIL-BY-001"
+        },
+        {
+          "id": "l1transfer-i62",
+          "start": 1686,
+          "end": 1701,
+          "original": "where do I live",
+          "accepted": [
+            "where I live"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: EMBED-QUESTION-REPORTED-001"
+        },
+        {
+          "id": "l1transfer-i63",
+          "start": 1709,
+          "end": 1717,
+          "original": "said him",
+          "accepted": [
+            "told him"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: VAL-SAY-TELL-001"
+        },
+        {
+          "id": "l1transfer-i64",
+          "start": 1785,
+          "end": 1809,
+          "original": "I am very interesting in",
+          "accepted": [
+            "I am very interested in"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rules: ADJ-INTERESTED-001"
+        },
+        {
+          "id": "l1transfer-i65",
+          "start": 1821,
+          "end": 1842,
+          "original": "more intelligent that",
+          "accepted": [
+            "more intelligent than"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "attributed rules: DET-THAN-001"
+        },
+        {
+          "id": "l1transfer-i66",
+          "start": 1866,
+          "end": 1893,
+          "original": "the more tall in the family",
+          "accepted": [
+            "the tallest in the family"
+          ],
+          "category": "ADV",
+          "severity": "major",
+          "note": "attributed rules: ADJ-SUPERLATIVE-MORE-001"
+        },
+        {
+          "id": "l1transfer-i67",
+          "start": 1898,
+          "end": 1913,
+          "original": "advised me stop",
+          "accepted": [
+            "advised me to stop"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: VAL-ADVISE-TO-001"
+        },
+        {
+          "id": "l1transfer-i68",
+          "start": 1932,
+          "end": 1952,
+          "original": "suggested me to take",
+          "accepted": [
+            "suggested that I take"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "attributed rules: VAL-SUGGEST-TO-001"
+        }
+      ],
+      "mustNotChange": [
+        {
+          "start": 320,
+          "end": 322,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 635,
+          "end": 637,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 965,
+          "end": 967,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 1248,
+          "end": 1250,
+          "reason": "paragraph break"
+        },
+        {
+          "start": 1532,
+          "end": 1534,
+          "reason": "paragraph break"
+        }
+      ],
+      "expectedOutput": "My brother is a student at the university, and his wife is a doctor. The weather is very hot in summer, and the students are tired after class. I am twenty-five years old, and my sister is twenty. It is Monday today, and he is here for three days. The book that I read was long, and the man whom I met is my uncle.\n\nShe lives in a big house near a beautiful river. Life is difficult, and we need patience and education to succeed. She entered the room, answered the question, and listened to the teacher. He explained to me the rule and told me that I should practise. There are many reasons, and there are several solutions.\n\nI agree with you, but I am not sure I understand all the details. She can speak three languages, and she wants to learn a fourth. Yesterday we visited the museum, and we stayed there for two hours. The information is useful, and the equipment is old. It depends on the teacher, and I am interested in learning more.\n\nMy cousin is married to an engineer, and she is afraid of flying. He is good at mathematics and angry with his teacher. We met on Monday in the morning, and the exam is on 15 March. What do you want to study, and where will you live? He can't drive, and nobody knows why.\n\nIf he studies hard, he can succeed, and when he finishes he will travel. The children play outside, and each teacher watches them. He goes to school every day, and she works in a bank. Ali and Sara are friends, and they were happy. I didn't see him, and she didn't know the answer.\n\nMy friend and I are studying together, and we help each other. The teacher gave us a lot of homework, and we must do it by Friday. He asked me where I live, and I told him that I live in a small village. It is a very interesting book, and I am very interested in it. She is more intelligent than her brother, and he is the tallest in the family. He advised me to stop drinking, and she suggested that I take a rest.",
+      "source": "seed:user-passage-l1-transfer",
+      "tags": [
+        "mixed",
+        "71-corrections",
+        "paragraph-breaks"
+      ]
+    }
+  ]
+}

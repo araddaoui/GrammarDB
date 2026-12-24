@@ -7104,16 +7104,40 @@
       "TNS-REPORTED-FUTURE-001",
       "TNS-TEMPORAL-WOULD-PAST-001",
       "TNS-HAVING-PARTICIPLE-001",
-      "WORD-WHOSE-WHOS-001"
+      "WORD-WHOSE-WHOS-001",
+      "SYN-MISSING-COPULA-001",
+      "VAL-AGE-ELLIPSIS-001",
+      "PRON-IT-DAY-001",
+      "ADJ-PRE-MODIFIER-ORDER-001",
+      "ART-GENERIC-ZERO-001",
+      "PREP-TRANS-ANSWER-001",
+      "VAL-TELL-OBJECT-001",
+      "SYN-EXISTENTIAL-IT-001",
+      "SYN-SURE-INFINITIVE-001",
+      "TNS-PAST-DURATION-001",
+      "VAL-INTERESTED-IN-GERUND-001",
+      "PREP-TIME-IN-MORNING-001",
+      "SYN-WH-QUESTION-INVERSION-001",
+      "MODAL-DO-CAN-001",
+      "AGR-NEG-NOBODY-001",
+      "NUM-IRREG-PLURAL-CHILDREN-001",
+      "PRON-SUBJ-COORD-001",
+      "PREP-DATIVE-GIVE-001",
+      "NOUN-MASS-HOMEWORK-001",
+      "PRON-HOMEWORK-IT-001",
+      "PREP-UNTIL-BY-001",
+      "ADJ-INTERESTED-001",
+      "ADJ-SUPERLATIVE-MORE-001",
+      "VAL-ADVISE-TO-001"
     ],
     "counts": {
-      "total": 487,
+      "total": 511,
       "exported": 165,
-      "excluded": 322
+      "excluded": 346
     }
   },
   "manifest": {
-    "checksum": "22d9e657",
+    "checksum": "fcd09fb6",
     "algorithm": "fnv1a32"
   }
 }

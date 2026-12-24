@@ -1254,11 +1254,12 @@ function addSpellingCandidates(text: string, sentences: Sentence[]): CorrectionC
       const { base, suffix } = splitPossessive(term.text);
       if (base.length < 3) continue;
       if (isProperNounAllowlisted(base)) continue;
-      // Do not second-guess names: only lowercase words (or a capitalized
-      // sentence-initial word whose lowercase form is a known typo) are checked.
+      // Do not second-guess names: only lowercase words (or any capitalized
+      // word whose lowercase form is a known typo) are checked. Capitalized
+      // sentence-initial proper names ("Ali") are never spelling suggestions.
       const lower = base.toLowerCase();
       const knownTypo = COMMON_TYPOS[lower];
-      if (!knownTypo && /^[A-Z]/.test(base) && i !== 0) continue;
+      if (!knownTypo && /^[A-Z]/.test(base)) continue;
 
       if (knownTypo) {
         candidates.push({
@@ -3337,7 +3338,7 @@ function addPossessiveFamilyCandidates(text: string): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
   let match: RegExpExecArray | null;
 
-  const IRREGULAR_POSSESSIVE = /\b(childrens|mens|womens|childs)\b/gi;
+  const IRREGULAR_POSSESSIVE = /\b(childrens|mens|womens)(?=\s+[a-z])/gi;
   while ((match = IRREGULAR_POSSESSIVE.exec(text)) !== null) {
     const replacement = match[1].replace(/s$/i, "'s");
     candidates.push(
@@ -3350,6 +3351,42 @@ function addPossessiveFamilyCandidates(text: string): CorrectionCandidate[] {
         0.99,
         'WORD',
         `"${match[1]}" needs a possessive apostrophe: "${replacement}".`
+      )
+    );
+  }
+
+  // "childs" is only a possessive when it modifies a following noun; as a
+  // plural subject ("The childs play outside") it is the irregular plural
+  // "children", never "child's".
+  const CHILDS_POSSESSIVE = /\b(childs)\s+(book|books|desk|toy|toys|bag|room|house|car|bicycle|bike|teacher|mother|father|parent|parents|friend|friends|dog|cat|coat|jacket|lunch|homework|paper|report|name|idea|opinion|ball|game|clothes|shoes|story|stories|photo|picture)\b/gi;
+  while ((match = CHILDS_POSSESSIVE.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'WORD-POSS-IRREGULAR-001',
+        match.index,
+        match.index + match[1].length,
+        match[1],
+        "child's",
+        0.99,
+        'WORD',
+        `"${match[1]}" before "${match[2]}" needs a possessive apostrophe: "child's".`
+      )
+    );
+  }
+
+  const CHILDS_PLURAL_PREDICATE =
+    /\bchilds\s+(?:play|plays|are|were|have|has|had|do|does|did|can|could|will|would|should|must|go|goes|went|walk|walked|run|ran|sit|sat|stand|stood|live|lived|need|needed|want|wanted|like|liked|watch|watched|eat|ate|sleep|slept|read|study|studied|learn|learned|speak|spoke|cry|cried|laugh|laughed|stay|stayed)\b/gi;
+  while ((match = CHILDS_PLURAL_PREDICATE.exec(text)) !== null) {
+    candidates.push(
+      makeTextCandidate(
+        'NUM-IRREG-PLURAL-CHILDREN-001',
+        match.index,
+        match.index + match[0].split(/\s/)[0].length,
+        match[0].split(/\s/)[0],
+        /^[A-Z]/.test(match[0]) ? 'Children' : 'children',
+        0.99,
+        'NUM',
+        'The irregular plural of "child" is "children", not "childs".'
       )
     );
   }
@@ -5380,6 +5417,13 @@ function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): Co
             !hasTag(term, 'Adjective') &&
             lastNoun
           ) {
+            // A plural noun after "each/every" is a number error owned by
+            // DET-EACH-SINGULAR-001, which singularizes both noun and verb.
+            // Singularizing only the verb here ("teachers watches") oscillates
+            // with plural-subject agreement rules (EX-LOOP-001).
+            if (isCountPlural(lastNoun.normal) && !SINGULAR_LOOKING_PLURALS.has(lastNoun.normal)) {
+              break;
+            }
             const target = agreeVerb(info.base, 'third-singular', 'third');
             if (target) {
               const start = lastNoun.start;

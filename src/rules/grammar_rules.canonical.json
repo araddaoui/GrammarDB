@@ -6893,7 +6893,7 @@
       "id": "PREP-TRANS-ENTER-001",
       "category": "PREP",
       "tier": "tier2-syntax",
-      "status": "experimental",
+      "status": "candidate",
       "riskLevel": "high",
       "priority": 89,
       "description": "Prune spurious \"into\" after \"enter\" before physical places or markets (preserving idioms like \"enter into an agreement\").",
@@ -10922,7 +10922,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
-      "description": "Use \"than\" in comparisons, not the time adverb \"then\".",
+      "description": "Use \"than\" in comparisons, not \"then\" or the complementizer \"that\".",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "comparative_connective"
@@ -10947,12 +10947,20 @@
           {
             "input": "It is less accurate then it claims.",
             "expected": "It is less accurate than it claims."
+          },
+          {
+            "input": "She is more intelligent that her brother.",
+            "expected": "She is more intelligent than her brother."
           }
         ],
         "negative": [
           {
             "input": "It is less accurate than it claims.",
             "expected": "It is less accurate than it claims."
+          },
+          {
+            "input": "She is more intelligent than her brother.",
+            "expected": "She is more intelligent than her brother."
           }
         ]
       }
@@ -20101,6 +20109,1014 @@
           {
             "input": "The dean, whose report was late, apologised.",
             "expected": "The dean, whose report was late, apologised."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-MISSING-COPULA-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Insert the copula before a predicative adjective phrase.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "syn-missing-copula-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The weather very hot in summer.",
+            "expected": "The weather is very hot in summer."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The weather is very hot in summer.",
+            "expected": "The weather is very hot in summer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-AGE-ELLIPSIS-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "An elliptical coordinated age clause takes the copula, not \"have\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "val-age-ellipsis-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I am twenty-five years old, and my sister have twenty.",
+            "expected": "I am twenty-five years old, and my sister is twenty."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I am twenty-five years old, and my sister is twenty.",
+            "expected": "I am twenty-five years old, and my sister is twenty."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-IT-DAY-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Days of the week take the non-referential subject \"it\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pron-it-day-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We are Monday today.",
+            "expected": "It is Monday today."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It is Monday today.",
+            "expected": "It is Monday today."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADJ-PRE-MODIFIER-ORDER-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Attributive adjectives precede their head noun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adj-pre-modifier-order-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She lives in a house big near a river beautiful.",
+            "expected": "She lives in a big house near a beautiful river."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She lives in a big house near a beautiful river.",
+            "expected": "She lives in a big house near a beautiful river."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ART-GENERIC-ZERO-001",
+      "category": "ART",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Generic abstract mass nouns take no definite article.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "art-generic-zero-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We need the patience and the education to succeed.",
+            "expected": "We need patience and education to succeed."
+          }
+        ],
+        "negative": [
+          {
+            "input": "We need patience and education to succeed.",
+            "expected": "We need patience and education to succeed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-TRANS-ANSWER-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "The transitive verb \"answer\" takes a direct object.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-trans-answer-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She answered to the question.",
+            "expected": "She answered the question."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She answered the question.",
+            "expected": "She answered the question."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-TELL-OBJECT-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A personal object of \"tell\" is licensed by a preceding \"explained me\" frame.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "val-tell-object-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He explained me the rule and told that I should practise.",
+            "expected": "He explained to me the rule and told me that I should practise."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He explained to me the rule and told me that I should practise.",
+            "expected": "He explained to me the rule and told me that I should practise."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-EXISTENTIAL-IT-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Existential clauses take expletive \"there are\", not \"It exists\" or a bare \"and have\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "syn-existential-it-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It exists many reasons, and have several solutions.",
+            "expected": "There are many reasons, and there are several solutions."
+          }
+        ],
+        "negative": [
+          {
+            "input": "There are many reasons, and there are several solutions.",
+            "expected": "There are many reasons, and there are several solutions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-SURE-INFINITIVE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Uncertainty about one’s own understanding takes a finite clause.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "syn-sure-infinitive-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I am not sure to understand all the details.",
+            "expected": "I am not sure I understand all the details."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I am not sure I understand all the details.",
+            "expected": "I am not sure I understand all the details."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-PAST-DURATION-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A completed past visit with a duration takes the simple past and \"for\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-past-duration-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Yesterday we visited the museum, and we are staying there two hours.",
+            "expected": "Yesterday we visited the museum, and we stayed there for two hours."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Yesterday we visited the museum, and we stayed there for two hours.",
+            "expected": "Yesterday we visited the museum, and we stayed there for two hours."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-INTERESTED-IN-GERUND-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "\"Interested\" takes \"in\" with a gerund complement.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "val-interested-in-gerund-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I am interested to learn more.",
+            "expected": "I am interested in learning more."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I am interested in learning more.",
+            "expected": "I am interested in learning more."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-TIME-IN-MORNING-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Part-of-day nouns take \"in the\", not \"at the\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-time-in-morning-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We met in Monday at the morning.",
+            "expected": "We met on Monday in the morning."
+          }
+        ],
+        "negative": [
+          {
+            "input": "We met on Monday in the morning.",
+            "expected": "We met on Monday in the morning."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-WH-QUESTION-INVERSION-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A direct wh-question inverts the subject and auxiliary.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "syn-wh-question-inversion-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "What do you want to study, and where you will live?",
+            "expected": "What do you want to study, and where will you live?"
+          }
+        ],
+        "negative": [
+          {
+            "input": "What do you want to study, and where will you live?",
+            "expected": "What do you want to study, and where will you live?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MODAL-DO-CAN-001",
+      "category": "MODAL",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Do-support is ungrammatical before a modal auxiliary.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "modal-do-can-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He doesn't can drive.",
+            "expected": "He can't drive."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He can't drive.",
+            "expected": "He can't drive."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-NEG-NOBODY-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A negative subject already carries clause negation; the verb takes ordinary agreement.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-neg-nobody-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He can't drive, and nobody don't know why.",
+            "expected": "He can't drive, and nobody knows why."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He can't drive, and nobody knows why.",
+            "expected": "He can't drive, and nobody knows why."
+          }
+        ]
+      }
+    },
+    {
+      "id": "NUM-IRREG-PLURAL-CHILDREN-001",
+      "category": "NUM",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "The irregular plural of \"child\" is \"children\", not \"childs\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "num-irreg-plural-children-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The childs play outside.",
+            "expected": "The children play outside."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The children's books were here.",
+            "expected": "The children's books were here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-SUBJ-COORD-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A coordinated subject takes the subject-case pronoun.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pron-subj-coord-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "My friend and me are studying together.",
+            "expected": "My friend and I are studying together."
+          }
+        ],
+        "negative": [
+          {
+            "input": "My friend and I are studying together.",
+            "expected": "My friend and I are studying together."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-DATIVE-GIVE-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Double-object dative constructions do not insert \"to\" before the recipient.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-dative-give-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The teacher gave to us many papers.",
+            "expected": "The teacher gave us many papers."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The teacher gave us many papers.",
+            "expected": "The teacher gave us many papers."
+          }
+        ]
+      }
+    },
+    {
+      "id": "NOUN-MASS-HOMEWORK-001",
+      "category": "NUM",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "\"Homework\" is uncountable and takes no plural -s.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "noun-mass-homework-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The teacher gave us many homeworks.",
+            "expected": "The teacher gave us a lot of homework."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The teacher gave us a lot of homework.",
+            "expected": "The teacher gave us a lot of homework."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-HOMEWORK-IT-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Uncountable \"homework\" takes the singular object pronoun \"it\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pron-homework-it-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The teacher gave us a lot of homework, and we must do them by Friday.",
+            "expected": "The teacher gave us a lot of homework, and we must do it by Friday."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The teacher gave us many assignments, and we must do them by Friday.",
+            "expected": "The teacher gave us many assignments, and we must do them by Friday."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-UNTIL-BY-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A completion deadline takes \"by\", not \"until\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "prep-until-by-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "We must do it until Friday.",
+            "expected": "We must do it by Friday."
+          }
+        ],
+        "negative": [
+          {
+            "input": "We will work until Friday.",
+            "expected": "We will work until Friday."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADJ-INTERESTED-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A person who feels interest is \"interested in\", not \"interesting in\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adj-interested-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "It is a very interesting book, and I am very interesting in it.",
+            "expected": "It is a very interesting book, and I am very interested in it."
+          }
+        ],
+        "negative": [
+          {
+            "input": "It is a very interesting book, and I am very interested in it.",
+            "expected": "It is a very interesting book, and I am very interested in it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADJ-SUPERLATIVE-MORE-001",
+      "category": "ADV",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A comparison over a group takes the superlative.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "adj-superlative-more-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is the more tall in the family.",
+            "expected": "He is the tallest in the family."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is the tallest in the family.",
+            "expected": "He is the tallest in the family."
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAL-ADVISE-TO-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "\"Advise\" takes a to-infinitive complement.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "val-advise-to-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He advised me stop drinking.",
+            "expected": "He advised me to stop drinking."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He advised me to stop drinking.",
+            "expected": "He advised me to stop drinking."
           }
         ]
       }

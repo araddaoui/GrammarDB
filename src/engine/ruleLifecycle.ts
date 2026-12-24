@@ -82,6 +82,36 @@ function regression(
   };
 }
 
+const L1_TRANSFER_CASE = 'L1 transfer: every applied edit is attributed to its intended rule';
+
+const L1_TRANSFER_RULE_IDS: string[] = [
+  'SYN-MISSING-COPULA-001',
+  'VAL-AGE-ELLIPSIS-001',
+  'PRON-IT-DAY-001',
+  'ADJ-PRE-MODIFIER-ORDER-001',
+  'ART-GENERIC-ZERO-001',
+  'PREP-TRANS-ENTER-001',
+  'PREP-TRANS-ANSWER-001',
+  'VAL-TELL-OBJECT-001',
+  'SYN-EXISTENTIAL-IT-001',
+  'SYN-SURE-INFINITIVE-001',
+  'TNS-PAST-DURATION-001',
+  'VAL-INTERESTED-IN-GERUND-001',
+  'PREP-TIME-IN-MORNING-001',
+  'SYN-WH-QUESTION-INVERSION-001',
+  'MODAL-DO-CAN-001',
+  'AGR-NEG-NOBODY-001',
+  'NUM-IRREG-PLURAL-CHILDREN-001',
+  'PRON-SUBJ-COORD-001',
+  'PREP-DATIVE-GIVE-001',
+  'NOUN-MASS-HOMEWORK-001',
+  'PRON-HOMEWORK-IT-001',
+  'PREP-UNTIL-BY-001',
+  'ADJ-INTERESTED-001',
+  'ADJ-SUPERLATIVE-MORE-001',
+  'VAL-ADVISE-TO-001',
+];
+
 const COVERAGE_GAP_RULE_IDS: string[] = [
   'PRON-REFLEXIVE-THEIRSELVES-001',
   'PRON-REFLEXIVE-HIMSELF-001',
@@ -429,6 +459,16 @@ const PROMOTION_LIST: RulePromotion[] = [
   regression('DET-THAN-001', 'laboratoryOutage.test.ts', 'laboratory outage: all inventory errors corrected with zero false positives', 'Comparative "than" after a long noun phrase.'),
   regression('TNS-PRESENT-PERFECT-PAST-001', 'cleanControl.test.ts', 'clean control passage receives zero applied edits', 'Present perfect is not rewritten by a past-time marker in a subordinate clause.'),
   regression('AGR-REL-INTERVENING-001', 'cleanControl.test.ts', 'clean control passage receives zero applied edits', 'Local plural head "records" owns "none of the archived records were".'),
+
+  // --- L1-transfer passage hardening ----------------------------------------
+  ...L1_TRANSFER_RULE_IDS.map((ruleId) =>
+    regression(
+      ruleId,
+      'l1TransferPassage.test.ts',
+      L1_TRANSFER_CASE,
+      'Exercised end-to-end by the L1-transfer passage regression suite.'
+    )
+  ),
 ];
 
 export const RULE_PROMOTIONS: Readonly<Record<string, RulePromotion>> = Object.fromEntries(

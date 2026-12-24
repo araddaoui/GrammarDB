@@ -7,12 +7,15 @@
  * independently; protected spans are filtered by the caller.
  */
 import { CorrectionCandidate } from './types';
+import { analyzeL1TransferCandidates } from './l1TransferCoverage';
 import {
+  agreeVerb,
   baseFromGerund,
   baseFromIrregular,
   baseFromPresent,
   IRREGULAR_VERBS,
   isCountPlural,
+  presentVerbInfo,
   thirdPersonSingular,
   gerund as toGerund,
 } from './morphology';
@@ -1990,26 +1993,49 @@ function addMeasureAndQuantifierCandidates(
     );
   }
 
-  // "each students received" -> "each student received".
-  const eachPlural =
-    /\beach\s+([a-z]+s)\s+(received|has|have|had|is|are|was|were|does|do|did|gets|got|makes|made|takes|took|needs|needed|wants|wanted|shows|showed|suggests|suggested|gives|gave|requires|required|works|worked|studies|studied|comes|came|goes|went|sees|saw|knows|knew|thinks|thought|says|said|uses|used|finds|found|keeps|kept|leaves|left|feels|felt|becomes|became|remains|remained|appears|appeared|looks|looked)\b/gi;
+  // "each students received" -> "each student received";
+  // "each teachers watch" -> "each teacher watches".
+  const eachPlural = /\beach\s+([a-z]+s)\s+([a-z]+)\b/gi;
   while ((match = eachPlural.exec(text)) !== null) {
-    const noun = match[1];
-    if (!isCountPlural(noun) || SINGULAR_LOOKING_PLURALS.has(noun.toLowerCase())) continue;
-    const singular = matchCase(noun, singularizeNoun(noun));
-    const eachWord = matchCase(match[0].split(/\s/)[0], 'each');
-    const replacement = `${eachWord} ${singular} ${match[2]}`;
-    emit(
-      out,
-      text,
-      'DET-EACH-SINGULAR-001',
-      match.index,
-      match.index + match[0].length,
-      replacement,
-      0.98,
-      'AGR',
-      `Distributive "each" takes a singular noun: "${eachWord} ${singular}".`
-    );
+    const noun = match[1].toLowerCase();
+    if (!isCountPlural(noun) || SINGULAR_LOOKING_PLURALS.has(noun)) continue;
+    const singularBase = singularizeNoun(noun);
+    if (singularBase === noun) continue;
+    const verb = match[2].toLowerCase();
+    const info = presentVerbInfo(verb);
+    if (info && info.agreement === 'non-third-singular' && isKnownWord(verb)) {
+      // Present base after a singular distributive subject takes -s.
+      const agreed = matchCase(match[2], agreeVerb(info.base, 'third-singular', 'third'));
+      const replacement = `${matchCase(match[0].split(/\s/)[0], 'each')} ${matchCase(noun, singularBase)} ${agreed}`;
+      emit(
+        out,
+        text,
+        'DET-EACH-SINGULAR-001',
+        match.index,
+        match.index + match[0].length,
+        replacement,
+        0.98,
+        'AGR',
+        `Distributive "each" takes a singular noun and singular verb: "${replacement}".`
+      );
+      continue;
+    }
+    const FINITE_NON_PRESENT =
+      /\b(?:received|had|did|went|saw|wrote|read|made|gave|took|found|kept|left|felt|became|remained|appeared|looked|worked|studied|came|knew|thought|said|used|showed|suggested|required|needed|wanted|checked|completed|finished|started|began|ended|closed|opened|called|asked|answered|helped|played|watched|walked|cleaned|prepared|submitted|sent|brought|bought|paid|built|held|told|met|paid|led|grew|lost|won|spent|stood|sat|slept|spoke|wore|drove)\b/i;
+    if (info?.agreement === 'third-singular' || baseFromIrregular(verb) || FINITE_NON_PRESENT.test(verb)) {
+      const replacement = `${matchCase(match[0].split(/\s/)[0], 'each')} ${matchCase(noun, singularBase)} ${match[2]}`;
+      emit(
+        out,
+        text,
+        'DET-EACH-SINGULAR-001',
+        match.index,
+        match.index + match[0].length,
+        replacement,
+        0.98,
+        'AGR',
+        `Distributive "each" takes a singular noun: "${replacement}".`
+      );
+    }
   }
 
   // "every students must" -> "every student must"; "every days he" -> "every day he".
@@ -3008,6 +3034,26 @@ function addClauseStructureCandidates(
     const noun = match[3].toLowerCase();
     const article = indefiniteArticle(noun);
     const nounText = matchCase(match[3], noun);
+    const before = text.slice(Math.max(0, match.index - 48), match.index);
+    // When a resumptive subject pronoun precedes the copula ("My brother he is
+    // student"), SYN-RESUMPTIVE-SUBJECT-001 owns the "he is" span. Emit only
+    // the noun insertion so both compatible edits compose without conflict.
+    const afterResumptive =
+      /\b(?:my|his|her|our|their|your)\s+[a-z]+\s+$/i.test(before);
+    if (afterResumptive) {
+      emit(
+        out,
+        text,
+        'ART-MISSING-INDEFINITE-PROFESSION-001',
+        match.index + match[0].length - match[3].length,
+        match.index + match[0].length,
+        `${article} ${nounText}`,
+        0.98,
+        'ART',
+        `A singular countable profession noun after a copula takes the indefinite article "${article}".`
+      );
+      continue;
+    }
     const replacement = `${pronoun} ${match[2]} ${article} ${nounText}`;
     emit(
       out,
@@ -3371,6 +3417,7 @@ export function analyzeCoverageGaps(
   const candidates: CorrectionCandidate[] = [];
   if (!text.trim()) return candidates;
 
+  candidates.push(...analyzeL1TransferCandidates(text));
   addWordFormCandidates(text, candidates);
   addWaveOneCandidates(text, candidates);
   addPronounCaseCandidates(text, candidates);
