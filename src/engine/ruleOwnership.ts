@@ -34,6 +34,17 @@ export const OWNERSHIP_PRIORITIES: Readonly<Record<string, number>> = {
   'USAGE-IRREGARDLESS-001': 94,
   // Elliptical age concord owns "have/has twenty" ahead of generic singular SVA.
   'VAL-AGE-ELLIPSIS-001': 96,
+  // Complex subject-verb agreement owns relative and partitive frames ahead of
+  // generic BC-SVA-* rules whose narrower span would otherwise win the overlap.
+  'AGR-ONE-OF-REL-PLURAL-001': 96,
+  'AGR-ONLY-ONE-OF-REL-SING-001': 96,
+  'AGR-PARTITIVE-NUMBER-001': 96,
+  'AGR-PARTITIVE-MASS-001': 96,
+  // Embedded question order and irregular lie-perfect own their spans cleanly.
+  'EMBED-QUESTION-MODAL-ORDER-001': 96,
+  'EMBED-QUESTION-DO-DROP-001': 96,
+  'TNS-LIE-LAIN-001': 96,
+  'SYN-PARALLEL-TO-INF-001': 96,
 };
 
 export interface OwnershipPair {

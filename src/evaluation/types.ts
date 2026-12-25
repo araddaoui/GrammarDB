@@ -143,6 +143,8 @@ export interface ScoredGrammarCase {
 
 export interface GrammarCaseOutcome extends ScoredGrammarCase {
   engine: EngineDiagnostics;
+  /** True when re-processing the engine output applies no further edits. */
+  fixedPoint?: boolean;
 }
 
 export interface GrammarEvaluationMetrics {

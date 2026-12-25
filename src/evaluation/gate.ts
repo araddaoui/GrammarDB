@@ -9,6 +9,10 @@ import { GrammarEvaluationReport } from './types';
 export interface RuleGateOptions {
   /** Minimum acceptable precision for a certified rule with opportunities. */
   minRulePrecision?: number;
+  /** Minimum acceptable corpus-level deterministic resolution (e.g. 0.95). */
+  minResolution?: number;
+  /** Require every evaluated case to be a fixed point under re-application. */
+  requireFixedPoint?: boolean;
 }
 
 export type RuleGateViolationKind =
@@ -16,7 +20,9 @@ export type RuleGateViolationKind =
   | 'introduced-rule-edit'
   | 'low-rule-precision'
   | 'must-not-change-violation'
-  | 'clean-control-change';
+  | 'clean-control-change'
+  | 'low-corpus-resolution'
+  | 'non-fixed-point';
 
 export interface RuleGateViolation {
   kind: RuleGateViolationKind;
@@ -79,6 +85,34 @@ export function evaluateRuleGate(
         (report.metrics.cleanControlChangeRate ?? 0) * 100
       ).toFixed(1)}% of clean controls changed`,
     });
+  }
+
+  if (
+    options.minResolution !== undefined &&
+    report.metrics.grossDeterministicResolution !== null &&
+    report.metrics.grossDeterministicResolution < options.minResolution
+  ) {
+    violations.push({
+      kind: 'low-corpus-resolution',
+      detail: `deterministic resolution ${(report.metrics.grossDeterministicResolution * 100).toFixed(1)}% < ${(options.minResolution * 100).toFixed(1)}%`,
+    });
+  }
+  if (options.minResolution !== undefined && report.metrics.grossDeterministicResolution === null) {
+    violations.push({
+      kind: 'low-corpus-resolution',
+      detail: 'deterministic resolution is n/a for a corpus with no target issues',
+    });
+  }
+
+  if (options.requireFixedPoint) {
+    for (const outcome of report.outcomes) {
+      if (outcome.fixedPoint === false) {
+        violations.push({
+          kind: 'non-fixed-point',
+          detail: `${outcome.caseId} changed again on re-application`,
+        });
+      }
+    }
   }
 
   return { ok: violations.length === 0, violations };

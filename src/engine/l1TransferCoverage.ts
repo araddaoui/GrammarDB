@@ -666,7 +666,15 @@ export function analyzeL1TransferCandidates(text: string): CorrectionCandidate[]
   const comparativeThat =
     /\b(more|less|fewer|better|worse|older|younger|taller|shorter|bigger|smaller|faster|slower|stronger|weaker|richer|poorer|higher|lower|longer|closer|further|farther|greater|earlier|later)\s+([a-z]+)\s+that\b/gi;
   while ((match = comparativeThat.exec(text)) !== null) {
-    if (!isKnownWord(match[2].toLowerCase())) continue;
+    const adjective = match[2].toLowerCase();
+    if (
+      !isKnownWord(adjective) ||
+      ['than', 'as', 'that', 'and', 'or', 'but', 'to', 'of', 'in', 'on', 'at', 'for', 'with', 'by', 'from', 'is', 'are', 'was', 'were', 'be'].includes(
+        adjective
+      )
+    ) {
+      continue;
+    }
     emit(
       out,
       text,

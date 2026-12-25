@@ -1,0 +1,2698 @@
+{
+  "corpusId": "idiomoptima.grammar.holdout95",
+  "version": "1.0.0",
+  "status": "seed-provisional",
+  "description": "Held-out 100-sentence adversarial suite across twelve error families, with fifteen clean restraint controls.",
+  "createdAt": "2026-12-25T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "idiomoptima.grammar.holdout95.case-001",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She is one of the engineers who was consulted last week.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i001-1",
+          "start": 33,
+          "end": 35,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She is one of the engineers who were consulted last week.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-002",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He is one of the reviewers who has objected to the draft.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i002-1",
+          "start": 33,
+          "end": 34,
+          "original": "s",
+          "accepted": [
+            "ve"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He is one of the reviewers who have objected to the draft.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-003",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "They are one of the teams that was invited to present.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i003-1",
+          "start": 32,
+          "end": 34,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "They are one of the teams that were invited to present.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-004",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "I am one of the students who was affected by the closure.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i004-1",
+          "start": 30,
+          "end": 32,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "I am one of the students who were affected by the closure.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-005",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She is the only one of the interns who have finished the module.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i005-1",
+          "start": 41,
+          "end": 43,
+          "original": "ve",
+          "accepted": [
+            "s"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She is the only one of the interns who has finished the module.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-006",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He is the only one of us who are certified to operate the press.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i006-1",
+          "start": 29,
+          "end": 32,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He is the only one of us who is certified to operate the press.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-007",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She is the only one of the authors who were present at the signing.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i007-1",
+          "start": 40,
+          "end": 43,
+          "original": "ere",
+          "accepted": [
+            "as"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She is the only one of the authors who was present at the signing.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-008",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "This is the only one of the samples that have passed inspection.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i008-1",
+          "start": 43,
+          "end": 45,
+          "original": "ve",
+          "accepted": [
+            "s"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "This is the only one of the samples that has passed inspection.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-009",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Two-thirds of the datasets was corrupted during the transfer.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i009-1",
+          "start": 28,
+          "end": 30,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Two-thirds of the datasets were corrupted during the transfer.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-010",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Half of the interviews was recorded without consent.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i010-1",
+          "start": 24,
+          "end": 26,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Half of the interviews were recorded without consent.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-011",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Most of the findings was published in a single issue.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i011-1",
+          "start": 22,
+          "end": 24,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Most of the findings were published in a single issue.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-012",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "One-third of the servers was offline on Monday morning.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i012-1",
+          "start": 26,
+          "end": 28,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "One-third of the servers were offline on Monday morning.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-013",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Some of the information are no longer accurate.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i013-1",
+          "start": 24,
+          "end": 27,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Some of the information is no longer accurate.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-014",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "A lot of the equipment are stored in the basement.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i014-1",
+          "start": 23,
+          "end": 26,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "A lot of the equipment is stored in the basement.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-015",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Most of the research are funded by the same grant.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i015-1",
+          "start": 21,
+          "end": 24,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Most of the research is funded by the same grant.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-016",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Part of the furniture are damaged beyond repair.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i016-1",
+          "start": 22,
+          "end": 25,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "AGR",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Part of the furniture is damaged beyond repair.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "AGR"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-017",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He asked if could I review the contract before Friday.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i017-1",
+          "start": 12,
+          "end": 19,
+          "original": "could I",
+          "accepted": [
+            "I could"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He asked if I could review the contract before Friday.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-018",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She wondered whether would they accept the revised schedule.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i018-1",
+          "start": 21,
+          "end": 31,
+          "original": "would they",
+          "accepted": [
+            "they would"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She wondered whether they would accept the revised schedule.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-019",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The chair asked if should we postpone the vote.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i019-1",
+          "start": 19,
+          "end": 28,
+          "original": "should we",
+          "accepted": [
+            "we should"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The chair asked if we should postpone the vote.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-020",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Nobody knew whether could the team finish on time.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i020-1",
+          "start": 20,
+          "end": 34,
+          "original": "could the team",
+          "accepted": [
+            "the team could"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Nobody knew whether the team could finish on time.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-021",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "They wondered whether did the auditors approve the accounts.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i021-1",
+          "start": 21,
+          "end": 25,
+          "original": " did",
+          "accepted": [
+            ""
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        },
+        {
+          "id": "holdout95-i021-2",
+          "start": 46,
+          "end": 50,
+          "original": " the",
+          "accepted": [
+            "d the"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "They wondered whether the auditors approved the accounts.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-022",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He asked whether did the train leave from platform three.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i022-1",
+          "start": 16,
+          "end": 20,
+          "original": " did",
+          "accepted": [
+            ""
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        },
+        {
+          "id": "holdout95-i022-2",
+          "start": 33,
+          "end": 36,
+          "original": "ave",
+          "accepted": [
+            "ft"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He asked whether the train left from platform three.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-023",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She wondered if does the committee meet in private.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i023-1",
+          "start": 15,
+          "end": 20,
+          "original": " does",
+          "accepted": [
+            ""
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        },
+        {
+          "id": "holdout95-i023-2",
+          "start": 39,
+          "end": 42,
+          "original": " in",
+          "accepted": [
+            "s in"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She wondered if the committee meets in private.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-024",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "We asked whether do the samples meet the standard.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i024-1",
+          "start": 16,
+          "end": 19,
+          "original": " do",
+          "accepted": [
+            ""
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "We asked whether the samples meet the standard.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-025",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "If she had of checked the figures, the error would have been caught.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i025-1",
+          "start": 10,
+          "end": 13,
+          "original": " of",
+          "accepted": [
+            ""
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "If she had checked the figures, the error would have been caught.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-026",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "They would have of left earlier had the road been open.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i026-1",
+          "start": 15,
+          "end": 18,
+          "original": " of",
+          "accepted": [
+            ""
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "They would have left earlier had the road been open.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-027",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The survey was been conducted across three regions.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i027-1",
+          "start": 14,
+          "end": 19,
+          "original": " been",
+          "accepted": [
+            ""
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The survey was conducted across three regions.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-028",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The minutes were been approved without discussion.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i028-1",
+          "start": 16,
+          "end": 21,
+          "original": " been",
+          "accepted": [
+            ""
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The minutes were approved without discussion.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-029",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The findings are consisted of four separate tables.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i029-1",
+          "start": 13,
+          "end": 26,
+          "original": "are consisted",
+          "accepted": [
+            "consist"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The findings consist of four separate tables.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-030",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The committee is consisted of five elected members.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i030-1",
+          "start": 14,
+          "end": 26,
+          "original": "is consisted",
+          "accepted": [
+            "consists"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The committee consists of five elected members.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-031",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He laid down on the bench after the shift.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i031-1",
+          "start": 5,
+          "end": 7,
+          "original": "id",
+          "accepted": [
+            "y"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He lay down on the bench after the shift.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-032",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The folders have laid on the shelf since Tuesday.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i032-1",
+          "start": 20,
+          "end": 21,
+          "original": "d",
+          "accepted": [
+            "n"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The folders have lain on the shelf since Tuesday.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-033",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She laid down for an hour before the meeting.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i033-1",
+          "start": 6,
+          "end": 8,
+          "original": "id",
+          "accepted": [
+            "y"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She lay down for an hour before the meeting.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-034",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The cables have laid there since the renovation began.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i034-1",
+          "start": 19,
+          "end": 20,
+          "original": "d",
+          "accepted": [
+            "n"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The cables have lain there since the renovation began.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-035",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She turned off it before leaving the laboratory.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i035-1",
+          "start": 11,
+          "end": 17,
+          "original": "off it",
+          "accepted": [
+            "it off"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She turned it off before leaving the laboratory.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-036",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He picked up it from the floor and filed it.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i036-1",
+          "start": 10,
+          "end": 15,
+          "original": "up it",
+          "accepted": [
+            "it up"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He picked it up from the floor and filed it.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-037",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "They called off it at the last minute.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i037-1",
+          "start": 12,
+          "end": 18,
+          "original": "off it",
+          "accepted": [
+            "it off"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "They called it off at the last minute.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-038",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The technician switched on it at seven o’clock.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i038-1",
+          "start": 24,
+          "end": 29,
+          "original": "on it",
+          "accepted": [
+            "it on"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The technician switched it on at seven o’clock.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-039",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She handed in it after the deadline.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i039-1",
+          "start": 12,
+          "end": 16,
+          "original": "n it",
+          "accepted": [
+            "t in"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She handed it in after the deadline.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-040",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He put down it carefully on the desk.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i040-1",
+          "start": 7,
+          "end": 14,
+          "original": "down it",
+          "accepted": [
+            "it down"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He put it down carefully on the desk.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-041",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The climate of Tunisia is hotter than Wyoming.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i041-1",
+          "start": 37,
+          "end": 45,
+          "original": " Wyoming",
+          "accepted": [
+            " that of Wyoming"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The climate of Tunisia is hotter than that of Wyoming.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-042",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The grammar of Arabic is harder than English.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i042-1",
+          "start": 36,
+          "end": 44,
+          "original": " English",
+          "accepted": [
+            " that of English"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The grammar of Arabic is harder than that of English.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-043",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The cost of housing is higher than Geneva.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i043-1",
+          "start": 34,
+          "end": 41,
+          "original": " Geneva",
+          "accepted": [
+            " that of Geneva"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The cost of housing is higher than that of Geneva.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-044",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The population of the city is larger than the county.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i044-1",
+          "start": 41,
+          "end": 45,
+          "original": " the",
+          "accepted": [
+            " that of the"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The population of the city is larger than that of the county.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-045",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The history of the museum is older than the college.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i045-1",
+          "start": 39,
+          "end": 43,
+          "original": " the",
+          "accepted": [
+            " that of the"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The history of the museum is older than that of the college.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-046",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The size of the archive is smaller than the library.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i046-1",
+          "start": 39,
+          "end": 43,
+          "original": " the",
+          "accepted": [
+            " that of the"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The size of the archive is smaller than that of the library.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-047",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The study aims to identify the causes, analysing the patterns, and to propose fixes.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i047-1",
+          "start": 39,
+          "end": 48,
+          "original": "analysing",
+          "accepted": [
+            "to analyse"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The study aims to identify the causes, to analyse the patterns, and to propose fixes.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-048",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She is patient, hard-working, and has a lot of courage.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i048-1",
+          "start": 34,
+          "end": 54,
+          "original": "has a lot of courage",
+          "accepted": [
+            "courageous"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She is patient, hard-working, and courageous.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-049",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He is careful, methodical, and has a lot of honesty.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i049-1",
+          "start": 32,
+          "end": 51,
+          "original": "as a lot of honesty",
+          "accepted": [
+            "onest"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He is careful, methodical, and honest.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-050",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The results were clear, however the sample was small.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i050-1",
+          "start": 22,
+          "end": 23,
+          "original": ",",
+          "accepted": [
+            ";"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        },
+        {
+          "id": "holdout95-i050-2",
+          "start": 31,
+          "end": 35,
+          "original": " the",
+          "accepted": [
+            ", the"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The results were clear; however, the sample was small.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-051",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The funding was approved, therefore the work resumed.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i051-1",
+          "start": 24,
+          "end": 25,
+          "original": ",",
+          "accepted": [
+            ";"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        },
+        {
+          "id": "holdout95-i051-2",
+          "start": 35,
+          "end": 39,
+          "original": " the",
+          "accepted": [
+            ", the"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The funding was approved; therefore, the work resumed.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-052",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The draft was incomplete, moreover the data was missing.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i052-1",
+          "start": 24,
+          "end": 25,
+          "original": ",",
+          "accepted": [
+            ";"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        },
+        {
+          "id": "holdout95-i052-2",
+          "start": 34,
+          "end": 38,
+          "original": " the",
+          "accepted": [
+            ", the"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The draft was incomplete; moreover, the data was missing.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-053",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Being that the deadline was moved, the lecture was cancelled.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i053-1",
+          "start": 2,
+          "end": 10,
+          "original": "ing that",
+          "accepted": [
+            "cause"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Because the deadline was moved, the lecture was cancelled.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-054",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Being that the files were corrupted, the launch was delayed.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i054-1",
+          "start": 2,
+          "end": 10,
+          "original": "ing that",
+          "accepted": [
+            "cause"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Because the files were corrupted, the launch was delayed.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-055",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "When I will arrive, I will call you immediately.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i055-1",
+          "start": 6,
+          "end": 11,
+          "original": " will",
+          "accepted": [
+            ""
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "When I arrive, I will call you immediately.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-056",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "When the team will finish, the report will be released.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i056-1",
+          "start": 14,
+          "end": 25,
+          "original": "will finish",
+          "accepted": [
+            "finishes"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "When the team finishes, the report will be released.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-057",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "If it will rain tonight, we will move the event indoors.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i057-1",
+          "start": 6,
+          "end": 15,
+          "original": "will rain",
+          "accepted": [
+            "rains"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "If it rains tonight, we will move the event indoors.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-058",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "As soon as she will return, we will begin the audit.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i058-1",
+          "start": 15,
+          "end": 26,
+          "original": "will return",
+          "accepted": [
+            "returns"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "As soon as she returns, we will begin the audit.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-059",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Until the board will decide, no funds can be released.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i059-1",
+          "start": 16,
+          "end": 27,
+          "original": "will decide",
+          "accepted": [
+            "decides"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Until the board decides, no funds can be released.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-060",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "After the inspector will leave, the doors will be sealed.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i060-1",
+          "start": 20,
+          "end": 30,
+          "original": "will leave",
+          "accepted": [
+            "leaves"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "After the inspector leaves, the doors will be sealed.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-061",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "I am knowing the answer to the last question.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i061-1",
+          "start": 2,
+          "end": 12,
+          "original": "am knowing",
+          "accepted": [
+            "know"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "I know the answer to the last question.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-062",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She is believing the rumour about the merger.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i062-1",
+          "start": 4,
+          "end": 16,
+          "original": "is believing",
+          "accepted": [
+            "believes"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She believes the rumour about the merger.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-063",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "We are understanding the new policy now.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i063-1",
+          "start": 3,
+          "end": 20,
+          "original": "are understanding",
+          "accepted": [
+            "understand"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "We understand the new policy now.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-064",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He is owning a small workshop near the station.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i064-1",
+          "start": 3,
+          "end": 12,
+          "original": "is owning",
+          "accepted": [
+            "owns"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He owns a small workshop near the station.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-065",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She is having a flat in the old quarter.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i065-1",
+          "start": 4,
+          "end": 13,
+          "original": "is having",
+          "accepted": [
+            "has"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She has a flat in the old quarter.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-066",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "They are having a car that can seat six passengers.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i066-1",
+          "start": 5,
+          "end": 15,
+          "original": "are having",
+          "accepted": [
+            "have"
+          ],
+          "category": "TNS",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "They have a car that can seat six passengers.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "TNS"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-067",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Whomever wants a copy should register online.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i067-1",
+          "start": 3,
+          "end": 4,
+          "original": "m",
+          "accepted": [
+            ""
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Whoever wants a copy should register online.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-068",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Whomever needs assistance may contact the office.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i068-1",
+          "start": 3,
+          "end": 4,
+          "original": "m",
+          "accepted": [
+            ""
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Whoever needs assistance may contact the office.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-069",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Whomever applied for the grant must submit a report.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i069-1",
+          "start": 3,
+          "end": 4,
+          "original": "m",
+          "accepted": [
+            ""
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Whoever applied for the grant must submit a report.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-070",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "I will send the file to whoever need it today.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i070-1",
+          "start": 36,
+          "end": 39,
+          "original": " it",
+          "accepted": [
+            "s it"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "I will send the file to whoever needs it today.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-071",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "Please give the badge to whoever want to enter.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i071-1",
+          "start": 37,
+          "end": 40,
+          "original": " to",
+          "accepted": [
+            "s to"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Please give the badge to whoever wants to enter.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-072",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The prize goes to whoever have completed the course.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i072-1",
+          "start": 28,
+          "end": 30,
+          "original": "ve",
+          "accepted": [
+            "s"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The prize goes to whoever has completed the course.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-073",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "She is the colleague which I mentioned yesterday.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i073-1",
+          "start": 23,
+          "end": 26,
+          "original": "ich",
+          "accepted": [
+            "o"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She is the colleague who I mentioned yesterday.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-074",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "He is the technician which repaired the pump.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i074-1",
+          "start": 23,
+          "end": 26,
+          "original": "ich",
+          "accepted": [
+            "o"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "He is the technician who repaired the pump.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-075",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "This is the article whose I recommended to the class.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i075-1",
+          "start": 22,
+          "end": 25,
+          "original": "ose",
+          "accepted": [
+            "ich"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "This is the article which I recommended to the class.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-076",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "That is the report whose the manager approved.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i076-1",
+          "start": 21,
+          "end": 24,
+          "original": "ose",
+          "accepted": [
+            "ich"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "That is the report which the manager approved.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-077",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The prize was shared between Sara and I.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i077-1",
+          "start": 38,
+          "end": 39,
+          "original": "I",
+          "accepted": [
+            "me"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The prize was shared between Sara and me.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-078",
+      "split": "holdout",
+      "stratum": "grammar",
+      "input": "The committee thanked she and her assistant.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i078-1",
+          "start": 22,
+          "end": 25,
+          "original": "she",
+          "accepted": [
+            "her"
+          ],
+          "category": "PRON",
+          "severity": "major",
+          "note": "held-out family: grammar"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The committee thanked her and her assistant.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "grammar",
+        "PRON"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-079",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The proportion of applicants who qualify are small this year.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i079-1",
+          "start": 41,
+          "end": 44,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: mixed"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The proportion of applicants who qualify is small this year.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "mixed",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-080",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The effectiveness of the new method depend on consistent training.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i080-1",
+          "start": 42,
+          "end": 45,
+          "original": " on",
+          "accepted": [
+            "s on"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: mixed"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The effectiveness of the new method depends on consistent training.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "mixed",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-081",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Either the editors or the reviewer are responsible for the delay.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i081-1",
+          "start": 35,
+          "end": 38,
+          "original": "are",
+          "accepted": [
+            "is"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: mixed"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Either the editors or the reviewer is responsible for the delay.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "mixed",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-082",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "Neither the method nor the samples was documented properly.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i082-1",
+          "start": 36,
+          "end": 38,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: mixed"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "Neither the method nor the samples were documented properly.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "mixed",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-083",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "By the time we arrived, they had went home.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i083-1",
+          "start": 33,
+          "end": 37,
+          "original": "went",
+          "accepted": [
+            "gone"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: mixed"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "By the time we arrived, they had gone home.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "mixed",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-084",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "She has broke the record for the third time.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i084-1",
+          "start": 13,
+          "end": 17,
+          "original": " the",
+          "accepted": [
+            "n the"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: mixed"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "She has broken the record for the third time.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "mixed",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-085",
+      "split": "holdout",
+      "stratum": "mixed",
+      "input": "The findings, which was unexpected, has been confirmed.",
+      "goldIssues": [
+        {
+          "id": "holdout95-i085-1",
+          "start": 21,
+          "end": 23,
+          "original": "as",
+          "accepted": [
+            "ere"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: mixed"
+        },
+        {
+          "id": "holdout95-i085-2",
+          "start": 38,
+          "end": 39,
+          "original": "s",
+          "accepted": [
+            "ve"
+          ],
+          "category": "SYN",
+          "severity": "major",
+          "note": "held-out family: mixed"
+        }
+      ],
+      "mustNotChange": [],
+      "expectedOutput": "The findings, which were unexpected, have been confirmed.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "mixed",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-086",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "The proportion of students who struggle with grammar is higher than expected.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "The proportion of students who struggle with grammar is higher than expected.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-087",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "She is one of the researchers who were cited most often.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "She is one of the researchers who were cited most often.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-088",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "He is the only one of them who has published widely.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "He is the only one of them who has published widely.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-089",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "Two-thirds of the participants were women.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "Two-thirds of the participants were women.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-090",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "Some of the information is outdated, and a lot of the equipment is broken.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "Some of the information is outdated, and a lot of the equipment is broken.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-091",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "He asked if I could help, and she wondered whether they agreed.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "He asked if I could help, and she wondered whether they agreed.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-092",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "If I had known, I would have stayed.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "If I had known, I would have stayed.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-093",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "He lay down on the sofa yesterday, and the papers have lain there since.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "He lay down on the sofa yesterday, and the papers have lain there since.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-094",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "She carried it out carefully, and he picked it up from the floor.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "She carried it out carefully, and he picked it up from the floor.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-095",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "The climate of Tunisia is hotter than that of Wyoming.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "The climate of Tunisia is hotter than that of Wyoming.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-096",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "The test was difficult; however, it was fair, and the results were clear; therefore, we proceeded.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "The test was difficult; however, it was fair, and the results were clear; therefore, we proceeded.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-097",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "When I arrive, I will call you, and if it rains we will stay.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "When I arrive, I will call you, and if it rains we will stay.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-098",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "I know the answer, and she has a car.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "I know the answer, and she has a car.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-099",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "Whoever wants the report should email me, and I will send it to whoever needs it.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "Whoever wants the report should email me, and I will send it to whoever needs it.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    },
+    {
+      "id": "idiomoptima.grammar.holdout95.case-100",
+      "split": "holdout",
+      "stratum": "clean",
+      "input": "The teacher, along with her students, was late.",
+      "goldIssues": [],
+      "mustNotChange": [],
+      "expectedOutput": "The teacher, along with her students, was late.",
+      "source": "seed:held-out-adversarial-suite",
+      "tags": [
+        "held-out",
+        "clean",
+        "SYN"
+      ]
+    }
+  ]
+}

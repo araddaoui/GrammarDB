@@ -70,3 +70,28 @@ test('gate fails clean-control changes and must-not-change violations', () => {
   assert.equal(protectedSpan.ok, false);
   assert.equal(protectedSpan.violations[0].kind, 'must-not-change-violation');
 });
+
+test('gate enforces the 95% resolution threshold when configured', () => {
+  const clean = report([entry({})], { grossDeterministicResolution: 0.95 });
+  assert.equal(evaluateRuleGate(clean, { minResolution: 0.95 }).ok, true);
+
+  const below = report([entry({})], { grossDeterministicResolution: 0.94 });
+  const result = evaluateRuleGate(below, { minResolution: 0.95 });
+  assert.equal(result.ok, false);
+  assert.equal(result.violations[0].kind, 'low-corpus-resolution');
+
+  const missing = report([entry({})], { grossDeterministicResolution: null });
+  assert.equal(evaluateRuleGate(missing, { minResolution: 0.95 }).ok, false);
+});
+
+test('gate enforces fixed point when configured', () => {
+  const stable = report([entry({})]);
+  stable.outcomes = [{ caseId: 'case-1', fixedPoint: true }] as typeof stable.outcomes;
+  assert.equal(evaluateRuleGate(stable, { requireFixedPoint: true }).ok, true);
+
+  const oscillating = report([entry({})]);
+  oscillating.outcomes = [{ caseId: 'case-2', fixedPoint: false }] as typeof oscillating.outcomes;
+  const result = evaluateRuleGate(oscillating, { requireFixedPoint: true });
+  assert.equal(result.ok, false);
+  assert.equal(result.violations[0].kind, 'non-fixed-point');
+});

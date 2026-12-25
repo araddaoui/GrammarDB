@@ -52,7 +52,7 @@ import {
   type AgreementClass,
   type GrammaticalPerson,
 } from './morphology';
-import { baseToPastParticiple, baseToPastTense } from './danglingModifiers';
+import { baseToPastParticiple, baseToPastTense, isPastParticipleToken } from './danglingModifiers';
 import { analyzeCoverageGaps } from './coverageGaps';
 
 interface Term {
@@ -1647,6 +1647,22 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
         target = takesWas ? 'was' : 'were';
       }
       if (!target) continue;
+      // A fraction/partitive over a plural count noun ("Two-thirds of the
+      // participants were women") takes plural agreement; generic singular SVA
+      // must not revert it (EX-LOOP-001).
+      const subjectPrefix = sentence.text.slice(0, term.start - sentence.start);
+      if (
+        /\b(?:two-thirds|one-third|three-quarters|one-quarter|half|most|some|all|none)\s+of\s+(?:the\s+)?[a-z]+s\s+$/i.test(
+          subjectPrefix
+        )
+      ) {
+        continue;
+      }
+      // "the only one of the <plural> who/that" is owned by
+      // AGR-ONLY-ONE-OF-REL-SING-001; generic SVA must not revert it.
+      if (/\bthe only one of\s+(?:the\s+[a-z]+s|them|us)\s+(?:who|that)\b/i.test(subjectPrefix)) {
+        continue;
+      }
       const replacement = matchCase(term.text, target);
       if (replacement === term.text) continue;
 
@@ -4171,6 +4187,15 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     const subject = OBJECT_SUBJECT[match[1].toLowerCase()];
     if (!subject) continue;
     if (looksLikeVerbForm(match[3])) continue;
+    // Only rewrite a subject-position coordination ("Me and my friend went"),
+    // never a postverbal object ("thanked her and her assistant").
+    const beforeCoord = text.slice(Math.max(0, match.index - 24), match.index);
+    if (
+      match.index > 0 &&
+      !/(?:^|[.!?;]\s+|,\s+|\band\s+|\bbut\s+|\bthat\s+)$/i.test(beforeCoord)
+    ) {
+      continue;
+    }
     const possessive = matchCase(match[1], match[2]);
     const noun = matchCase(match[3], match[3]);
     const replacement = `${possessive.charAt(0).toUpperCase()}${possessive.slice(1)} ${noun} and ${subject}`;
@@ -4857,6 +4882,18 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
       if (timeOffset < clause.start || timeOffset >= clause.end) continue;
       const participle = match[3].toLowerCase();
       if (participle === 'been' || participle === 'being') continue;
+      // "have laid there since" is the perfect of intransitive "lie" ("have
+      // lain"), and a "since" duration is not closed by a past-time marker in
+      // a coordinated clause ("He laid down yesterday, and ... since").
+      if (
+        participle === 'laid' &&
+        /^\s+(?:there|here|down|on\s|in\s|at\s)/i.test(
+          sentence.text.slice(match.index + match[0].length)
+        )
+      ) {
+        continue;
+      }
+      if (/\bsince\b/i.test(sentence.text.slice(match.index + match[0].length))) continue;
       if (!isParticipleLike(participle)) continue;
       const past = PARTICIPLE_TO_PAST[participle] ?? (participle.endsWith('ed') ? participle : baseToPastTense(participle));
       if (!past) continue;
@@ -4932,9 +4969,19 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
   for (const sentence of sentences) {
     const terms = sentence.terms;
     for (let i = 0; i < terms.length; i++) {
-      if (!TIME_SUBORDINATORS.has(terms[i].normal)) continue;
-      let j = i + 1;
-      while (j < terms.length && hasTag(terms[j], 'Adverb')) j++;
+      const asSoonAs =
+        terms[i].normal === 'as' &&
+        terms[i + 1]?.normal === 'soon' &&
+        terms[i + 2]?.normal === 'as';
+      const subEnd = asSoonAs ? i + 2 : i;
+      if (!asSoonAs && !TIME_SUBORDINATORS.has(terms[i].normal)) continue;
+      let j = subEnd + 1;
+      while (
+        j < terms.length &&
+        (hasTag(terms[j], 'Adverb') || hasTag(terms[j], 'Determiner'))
+      ) {
+        j++;
+      }
       const subject = terms[j];
       if (!subject || !(hasTag(subject, 'Noun') || hasTag(subject, 'Pronoun'))) continue;
       let k = j + 1;
@@ -4947,7 +4994,7 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
       const subjectInfo = findSubject(terms, k);
       if (!subjectInfo || subjectInfo.agreement === 'unknown') continue;
       const target = agreeVerb(info.base, subjectInfo.agreement, subjectInfo.person);
-      if (!target || target === verb.normal) continue;
+      if (!target) continue;
       const start = terms[k].start;
       const end = verb.end;
       const original = text.slice(start, end);
@@ -5788,6 +5835,16 @@ function addArticleAndWordFormCandidates(text: string, sentences: Sentence[]): C
       }
       const firstAdjective = terms[j];
       if (!firstAdjective || !hasTag(firstAdjective, 'Adjective')) continue;
+      // A predicative past-participle adjective followed by a preposition
+      // ("is damaged beyond repair") is not a missing indefinite article.
+      if (
+        isPastParticipleToken(firstAdjective.normal) &&
+        /^\s+(?:beyond|by|with|for|to|at|in|on|from|under|over|after|before|during|without)\b/i.test(
+          sentence.text.slice(firstAdjective.end - sentence.start)
+        )
+      ) {
+        continue;
+      }
       const gapBeforeAdjective = sentence.text.slice(
         copula.end - sentence.start,
         firstAdjective.start - sentence.start
@@ -5808,6 +5865,8 @@ function addArticleAndWordFormCandidates(text: string, sentences: Sentence[]): C
       }
       const noun = terms[k];
       if (!noun || !hasTag(noun, 'Noun') || hasTag(noun, 'Pronoun')) continue;
+      // Past-participle adjectives ("is damaged beyond repair") are not nouns.
+      if (isPastParticipleToken(noun.normal)) continue;
       if (hasTag(noun, 'Plural') || hasTag(noun, 'ProperNoun') || hasTag(noun, 'Gerund')) continue;
       if (isMassNoun(noun.normal) || isCountPlural(noun.normal)) continue;
       if (UNCOUNTABLE_PREDICATE_NOUNS.has(noun.normal)) continue;
@@ -6012,7 +6071,7 @@ function addPunctuationAndListCandidates(text: string, sentences: Sentence[]): C
 
   // Comma splice with a conjunctive adverb:
   // "..., however the sample was small" -> "...; however, the sample was small".
-  const CONJUNCTIVE_ADVERB = /,\s*however\s+(?!,)/gi;
+  const CONJUNCTIVE_ADVERB = /,\s*(however|therefore|moreover|nevertheless|consequently|thus|hence)\s+(?!,)/gi;
   while ((match = CONJUNCTIVE_ADVERB.exec(text)) !== null) {
     const before = text.slice(0, match.index);
     const after = text.slice(match.index + match[0].length);
@@ -6032,10 +6091,10 @@ function addPunctuationAndListCandidates(text: string, sentences: Sentence[]): C
         match.index,
         match.index + match[0].length,
         match[0],
-        '; however, ',
+        `; ${match[1].toLowerCase()}, `,
         0.98,
         'PUN',
-        'A conjunctive adverb joining two independent clauses takes a semicolon before and a comma after: "; however, ...".'
+        `A conjunctive adverb joining two independent clauses takes a semicolon before and a comma after: "; ${match[1].toLowerCase()}, ...".`
       )
     );
   }

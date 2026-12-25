@@ -7,6 +7,7 @@
  * independently; protected spans are filtered by the caller.
  */
 import { CorrectionCandidate } from './types';
+import { analyzeComplexAgreementCandidates } from './complexAgreementCoverage';
 import { analyzeL1TransferCandidates } from './l1TransferCoverage';
 import {
   agreeVerb,
@@ -1561,6 +1562,7 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
   while ((match = missingPluralApostrophe.exec(text)) !== null) {
     const owner = match[2].toLowerCase();
     const owned = match[3].toLowerCase();
+    if (['who', 'whom', 'whose', 'which', 'that', 'where', 'when', 'what'].includes(owned)) continue;
     if (!isPluralNoun(owner) || SINGULAR_LOOKING_PLURALS.has(owner) || isMassNoun(owner)) continue;
     if (
       !isSingularCountCandidate(owned) &&
@@ -3417,6 +3419,7 @@ export function analyzeCoverageGaps(
   const candidates: CorrectionCandidate[] = [];
   if (!text.trim()) return candidates;
 
+  candidates.push(...analyzeComplexAgreementCandidates(text));
   candidates.push(...analyzeL1TransferCandidates(text));
   addWordFormCandidates(text, candidates);
   addWaveOneCandidates(text, candidates);

@@ -25,6 +25,8 @@ interface CliOptions {
   minAutoApplyConfidence?: number;
   jsonPath?: string;
   gate: boolean;
+  minResolution?: number;
+  checkFixedPoint: boolean;
 }
 
 function usage(): void {
@@ -41,6 +43,8 @@ function usage(): void {
       '  --gate                   Exit non-zero on any per-rule incorrect/introduced edit,',
       '                           low certified-rule precision, clean-control change, or',
       '                           must-not-change violation',
+      '  --min-resolution <0..1>  Also fail the gate below this deterministic resolution',
+      '  --check-fixed-point      Also fail the gate if any case changes on re-application',
       '  --help                   Show this help',
     ].join('\n')
   );
@@ -52,6 +56,7 @@ function parseCli(argv: string[]): CliOptions {
     split: 'all',
     mode: 'autoApply',
     gate: false,
+    checkFixedPoint: false,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -88,6 +93,14 @@ function parseCli(argv: string[]): CliOptions {
       options.jsonPath = path.resolve(process.cwd(), next());
     } else if (arg === '--gate') {
       options.gate = true;
+    } else if (arg === '--min-resolution') {
+      const value = Number(next());
+      if (!Number.isFinite(value) || value < 0 || value > 1) {
+        throw new Error('--min-resolution must be a number between 0 and 1');
+      }
+      options.minResolution = value;
+    } else if (arg === '--check-fixed-point') {
+      options.checkFixedPoint = true;
     } else {
       throw new Error(`Unknown option "${arg}"`);
     }
@@ -316,7 +329,10 @@ function main(): void {
   console.log(`Report written: ${path.relative(root, reportPath)}`);
 
   if (cli.gate) {
-    const gate = evaluateRuleGate(report);
+    const gate = evaluateRuleGate(report, {
+      minResolution: cli.minResolution,
+      requireFixedPoint: cli.checkFixedPoint,
+    });
     if (!gate.ok) {
       console.error('');
       console.error('Grammar gate failed:');

@@ -62,9 +62,17 @@ export function runGrammarEvaluation(
       maxPasses: config.maxPasses,
     });
     const scored = scoreGrammarOutput(c, result.outputText);
+    const replay = engine.process(result.outputText, {
+      mode: config.mode,
+      minAutoApplyConfidence: config.minAutoApplyConfidence,
+      enableL1Support: config.enableL1Support,
+      protectQuotes: config.protectQuotes,
+      maxPasses: config.maxPasses,
+    });
 
     return {
       ...scored,
+      fixedPoint: !replay.hasChanged,
       engine: {
         appliedCandidateCount: result.appliedCandidates.length,
         suggestedCandidateCount: result.suggestedCandidates.length,

@@ -25,6 +25,9 @@ for (const v of IRREGULAR_VERBS) {
 
 // Additional common irregular forms not in or differing by variant
 const EXTRA_IRREGULAR_PAST: Record<string, { v2: string; v3: string; ing: string }> = {
+  read: { v2: 'read', v3: 'read', ing: 'reading' },
+  lead: { v2: 'led', v3: 'led', ing: 'leading' },
+  feed: { v2: 'fed', v3: 'fed', ing: 'feeding' },
   analyze: { v2: 'analyzed', v3: 'analyzed', ing: 'analyzing' },
   analyse: { v2: 'analysed', v3: 'analysed', ing: 'analysing' },
   study: { v2: 'studied', v3: 'studied', ing: 'studying' },

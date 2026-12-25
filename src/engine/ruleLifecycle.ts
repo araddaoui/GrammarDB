@@ -82,6 +82,32 @@ function regression(
   };
 }
 
+const COMPLEX_AGREEMENT_CASE =
+  'complex agreement: every applied edit is attributed to its intended rule';
+
+const COMPLEX_AGREEMENT_RULE_IDS: string[] = [
+  'AGR-ONE-OF-REL-PLURAL-001',
+  'AGR-ONLY-ONE-OF-REL-SING-001',
+  'AGR-PARTITIVE-NUMBER-001',
+  'AGR-PARTITIVE-MASS-001',
+  'EMBED-QUESTION-MODAL-ORDER-001',
+  'EMBED-QUESTION-DO-DROP-001',
+  'TNS-AUX-OF-001',
+  'TNS-LIE-LAY-001',
+  'TNS-LIE-LAIN-001',
+  'TNS-AUX-DOUBLE-BE-001',
+  'SYN-CONSIST-ACTIVE-001',
+  'TNS-STATIVE-HAVE-001',
+  'PRON-PHRASAL-OBJECT-001',
+  'DET-COMPARE-OF-001',
+  'SYN-PARALLEL-TO-INF-001',
+  'SYN-PARALLEL-PRED-ADJ-001',
+  'SUBJ-BEING-THAT-001',
+  'PRON-WHOEVER-SUBJECT-001',
+  'AGR-WHOEVER-001',
+  'REL-WHOSE-OBJECT-001',
+];
+
 const L1_TRANSFER_CASE = 'L1 transfer: every applied edit is attributed to its intended rule';
 
 const L1_TRANSFER_RULE_IDS: string[] = [
@@ -467,6 +493,16 @@ const PROMOTION_LIST: RulePromotion[] = [
       'l1TransferPassage.test.ts',
       L1_TRANSFER_CASE,
       'Exercised end-to-end by the L1-transfer passage regression suite.'
+    )
+  ),
+
+  // --- Complex agreement passage hardening ----------------------------------
+  ...COMPLEX_AGREEMENT_RULE_IDS.map((ruleId) =>
+    regression(
+      ruleId,
+      'complexAgreementPassage.test.ts',
+      COMPLEX_AGREEMENT_CASE,
+      'Exercised end-to-end by the complex agreement passage regression suite.'
     )
   ),
 ];

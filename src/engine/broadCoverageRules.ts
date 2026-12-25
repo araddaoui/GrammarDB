@@ -710,6 +710,7 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
   ...buildPhaseOneRules(),
   ...buildCoverageGapRules(),
   ...buildL1TransferRules(),
+  ...buildComplexAgreementRules(),
 ];
 
 interface FamilySpec {
@@ -3082,6 +3083,94 @@ function buildL1TransferRules(): Rule[] {
     l1('VAL-ADVISE-TO-001', 'SYN', '"Advise" takes a to-infinitive complement.',
       ['He advised me stop drinking.', 'He advised me to stop drinking.'],
       ['He advised me to stop drinking.', 'He advised me to stop drinking.']),
+  ];
+  return mapFamilySpecs(specs);
+}
+
+/**
+ * Complex agreement, embedded inversion, and morphology families implemented
+ * in `complexAgreementCoverage.ts`. Each entry carries one positive and one
+ * restraint example; the evidence harness runs both through the real engine.
+ */
+function buildComplexAgreementRules(): Rule[] {
+  const ca = (
+    id: string,
+    category: string,
+    description: string,
+    positive: [string, string],
+    negative: [string, string]
+  ): FamilySpec => ({
+    id,
+    category,
+    description,
+    relation: id.toLowerCase(),
+    confidence: 0.98,
+    autoApply: true,
+    positive: [positive[0], positive[1]],
+    negative: [negative[0], negative[1]],
+  });
+
+  const specs: FamilySpec[] = [
+    ca('AGR-ONE-OF-REL-PLURAL-001', 'AGR', 'Relative clause after "one of the <plural>" takes a plural verb.',
+      ['She is one of the researchers who was cited often.', 'She is one of the researchers who were cited often.'],
+      ['She is one of the researchers who were cited often.', 'She is one of the researchers who were cited often.']),
+    ca('AGR-ONLY-ONE-OF-REL-SING-001', 'AGR', 'Relative clause after "the only one of them" takes a singular verb.',
+      ['He is the only one of them who have published widely.', 'He is the only one of them who has published widely.'],
+      ['He is the only one of them who has published widely.', 'He is the only one of them who has published widely.']),
+    ca('AGR-PARTITIVE-NUMBER-001', 'AGR', 'A fraction of plural count nouns takes a plural verb.',
+      ['Two-thirds of the participants was women.', 'Two-thirds of the participants were women.'],
+      ['Two-thirds of the participants were women.', 'Two-thirds of the participants were women.']),
+    ca('AGR-PARTITIVE-MASS-001', 'AGR', 'Partitive expressions over uncountable nouns take a singular verb.',
+      ['Some of the information are outdated.', 'Some of the information is outdated.'],
+      ['Some of the information is outdated.', 'Some of the information is outdated.']),
+    ca('EMBED-QUESTION-MODAL-ORDER-001', 'SYN', 'An embedded question uses declarative subject-before-auxiliary order.',
+      ['He asked if could I help.', 'He asked if I could help.'],
+      ['He asked if I could help.', 'He asked if I could help.']),
+    ca('EMBED-QUESTION-DO-DROP-001', 'SYN', 'An embedded question does not invert with do-support.',
+      ['She wondered whether did they agree.', 'She wondered whether they agreed.'],
+      ['She wondered whether they agreed.', 'She wondered whether they agreed.']),
+    ca('TNS-AUX-OF-001', 'TNS', 'The perfect auxiliary takes the participle directly, never "of".',
+      ['If I had of known, I would have stayed.', 'If I had known, I would have stayed.'],
+      ['If I had known, I would have stayed.', 'If I had known, I would have stayed.']),
+    ca('TNS-LIE-LAY-001', 'TNS', 'The past tense of intransitive "lie" is "lay".',
+      ['He laid down on the sofa yesterday.', 'He lay down on the sofa yesterday.'],
+      ['He laid the book on the sofa yesterday.', 'He laid the book on the sofa yesterday.']),
+    ca('TNS-LIE-LAIN-001', 'TNS', 'The past participle of intransitive "lie" is "lain".',
+      ['The papers have laid there since.', 'The papers have lain there since.'],
+      ['The papers have lain there since.', 'The papers have lain there since.']),
+    ca('TNS-AUX-DOUBLE-BE-001', 'TNS', 'A simple passive takes a single form of "be".',
+      ['The experiment was been conducted in 2020.', 'The experiment was conducted in 2020.'],
+      ['The experiment has been conducted in 2020.', 'The experiment has been conducted in 2020.']),
+    ca('SYN-CONSIST-ACTIVE-001', 'SYN', '"Consist of" is intransitive and never takes "be".',
+      ['The results are consisted of three parts.', 'The results consist of three parts.'],
+      ['The results consist of three parts.', 'The results consist of three parts.']),
+    ca('TNS-STATIVE-HAVE-001', 'TNS', 'Possessive "have" takes the simple present, not the progressive.',
+      ['She is having a car.', 'She has a car.'],
+      ['She is having lunch with the team.', 'She is having lunch with the team.']),
+    ca('PRON-PHRASAL-OBJECT-001', 'SYN', 'A pronoun object of a separable phrasal verb goes between verb and particle.',
+      ['She carried out it carefully.', 'She carried it out carefully.'],
+      ['She carried it out carefully.', 'She carried it out carefully.']),
+    ca('DET-COMPARE-OF-001', 'SYN', 'Compare like with like using "that of" for an elliptical noun phrase.',
+      ['The climate of Tunisia is hotter than Wyoming.', 'The climate of Tunisia is hotter than that of Wyoming.'],
+      ['Tunisia is hotter than Wyoming.', 'Tunisia is hotter than Wyoming.']),
+    ca('SYN-PARALLEL-TO-INF-001', 'SYN', 'Coordinated complements of "aim to" take parallel to-infinitives.',
+      ['The study aims to describe the errors, analysing their causes, and to suggest remedies.', 'The study aims to describe the errors, to analyse their causes, and to suggest remedies.'],
+      ['The study aims to describe the errors, to analyse their causes, and to suggest remedies.', 'The study aims to describe the errors, to analyse their causes, and to suggest remedies.']),
+    ca('SYN-PARALLEL-PRED-ADJ-001', 'SYN', 'A coordinated predicate after a copula takes parallel adjectives.',
+      ['She is intelligent, hard-working, and has a lot of ambition.', 'She is intelligent, hard-working, and ambitious.'],
+      ['She is intelligent, hard-working, and ambitious.', 'She is intelligent, hard-working, and ambitious.']),
+    ca('SUBJ-BEING-THAT-001', 'SYN', 'Use "because" or "since" instead of the nonstandard "being that".',
+      ['Being that the data was incomplete, the study was postponed.', 'Because the data was incomplete, the study was postponed.'],
+      ['Because the data was incomplete, the study was postponed.', 'Because the data was incomplete, the study was postponed.']),
+    ca('PRON-WHOEVER-SUBJECT-001', 'PRON', 'The subject of a finite verb takes "whoever", not "whomever".',
+      ['Whomever wants the report should email me.', 'Whoever wants the report should email me.'],
+      ['I will send it to whomever you recommend.', 'I will send it to whomever you recommend.']),
+    ca('AGR-WHOEVER-001', 'AGR', 'The free relative "whoever" takes third-person singular agreement.',
+      ['I will send it to whoever need it.', 'I will send it to whoever needs it.'],
+      ['I will send it to whoever needs it.', 'I will send it to whoever needs it.']),
+    ca('REL-WHOSE-OBJECT-001', 'PRON', 'An inanimate object of a relative clause takes "which"/"that", not "whose".',
+      ['This is the book whose I recommended.', 'This is the book which I recommended.'],
+      ['This is the book which I recommended.', 'This is the book which I recommended.']),
   ];
   return mapFamilySpecs(specs);
 }

@@ -7128,16 +7128,36 @@
       "PREP-UNTIL-BY-001",
       "ADJ-INTERESTED-001",
       "ADJ-SUPERLATIVE-MORE-001",
-      "VAL-ADVISE-TO-001"
+      "VAL-ADVISE-TO-001",
+      "AGR-ONE-OF-REL-PLURAL-001",
+      "AGR-ONLY-ONE-OF-REL-SING-001",
+      "AGR-PARTITIVE-NUMBER-001",
+      "AGR-PARTITIVE-MASS-001",
+      "EMBED-QUESTION-MODAL-ORDER-001",
+      "EMBED-QUESTION-DO-DROP-001",
+      "TNS-AUX-OF-001",
+      "TNS-LIE-LAY-001",
+      "TNS-LIE-LAIN-001",
+      "TNS-AUX-DOUBLE-BE-001",
+      "SYN-CONSIST-ACTIVE-001",
+      "TNS-STATIVE-HAVE-001",
+      "PRON-PHRASAL-OBJECT-001",
+      "DET-COMPARE-OF-001",
+      "SYN-PARALLEL-TO-INF-001",
+      "SYN-PARALLEL-PRED-ADJ-001",
+      "SUBJ-BEING-THAT-001",
+      "PRON-WHOEVER-SUBJECT-001",
+      "AGR-WHOEVER-001",
+      "REL-WHOSE-OBJECT-001"
     ],
     "counts": {
-      "total": 511,
+      "total": 531,
       "exported": 165,
-      "excluded": 346
+      "excluded": 366
     }
   },
   "manifest": {
-    "checksum": "fcd09fb6",
+    "checksum": "e82066d6",
     "algorithm": "fnv1a32"
   }
 }

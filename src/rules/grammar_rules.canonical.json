@@ -21120,6 +21120,846 @@
           }
         ]
       }
+    },
+    {
+      "id": "AGR-ONE-OF-REL-PLURAL-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "Relative clause after \"one of the <plural>\" takes a plural verb.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-one-of-rel-plural-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is one of the researchers who was cited often.",
+            "expected": "She is one of the researchers who were cited often."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is one of the researchers who were cited often.",
+            "expected": "She is one of the researchers who were cited often."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-ONLY-ONE-OF-REL-SING-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "Relative clause after \"the only one of them\" takes a singular verb.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-only-one-of-rel-sing-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He is the only one of them who have published widely.",
+            "expected": "He is the only one of them who has published widely."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He is the only one of them who has published widely.",
+            "expected": "He is the only one of them who has published widely."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-PARTITIVE-NUMBER-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "A fraction of plural count nouns takes a plural verb.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-partitive-number-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Two-thirds of the participants was women.",
+            "expected": "Two-thirds of the participants were women."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Two-thirds of the participants were women.",
+            "expected": "Two-thirds of the participants were women."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-PARTITIVE-MASS-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "Partitive expressions over uncountable nouns take a singular verb.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-partitive-mass-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Some of the information are outdated.",
+            "expected": "Some of the information is outdated."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Some of the information is outdated.",
+            "expected": "Some of the information is outdated."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMBED-QUESTION-MODAL-ORDER-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "An embedded question uses declarative subject-before-auxiliary order.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "embed-question-modal-order-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He asked if could I help.",
+            "expected": "He asked if I could help."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He asked if I could help.",
+            "expected": "He asked if I could help."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMBED-QUESTION-DO-DROP-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "An embedded question does not invert with do-support.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "embed-question-do-drop-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She wondered whether did they agree.",
+            "expected": "She wondered whether they agreed."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She wondered whether they agreed.",
+            "expected": "She wondered whether they agreed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-AUX-OF-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "The perfect auxiliary takes the participle directly, never \"of\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-aux-of-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "If I had of known, I would have stayed.",
+            "expected": "If I had known, I would have stayed."
+          }
+        ],
+        "negative": [
+          {
+            "input": "If I had known, I would have stayed.",
+            "expected": "If I had known, I would have stayed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-LIE-LAY-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "The past tense of intransitive \"lie\" is \"lay\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-lie-lay-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "He laid down on the sofa yesterday.",
+            "expected": "He lay down on the sofa yesterday."
+          }
+        ],
+        "negative": [
+          {
+            "input": "He laid the book on the sofa yesterday.",
+            "expected": "He laid the book on the sofa yesterday."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-LIE-LAIN-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "The past participle of intransitive \"lie\" is \"lain\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-lie-lain-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The papers have laid there since.",
+            "expected": "The papers have lain there since."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The papers have lain there since.",
+            "expected": "The papers have lain there since."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-AUX-DOUBLE-BE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A simple passive takes a single form of \"be\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-aux-double-be-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The experiment was been conducted in 2020.",
+            "expected": "The experiment was conducted in 2020."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The experiment has been conducted in 2020.",
+            "expected": "The experiment has been conducted in 2020."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-CONSIST-ACTIVE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "\"Consist of\" is intransitive and never takes \"be\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "syn-consist-active-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The results are consisted of three parts.",
+            "expected": "The results consist of three parts."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The results consist of three parts.",
+            "expected": "The results consist of three parts."
+          }
+        ]
+      }
+    },
+    {
+      "id": "TNS-STATIVE-HAVE-001",
+      "category": "TNS",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Possessive \"have\" takes the simple present, not the progressive.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "tns-stative-have-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is having a car.",
+            "expected": "She has a car."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is having lunch with the team.",
+            "expected": "She is having lunch with the team."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-PHRASAL-OBJECT-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A pronoun object of a separable phrasal verb goes between verb and particle.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pron-phrasal-object-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She carried out it carefully.",
+            "expected": "She carried it out carefully."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She carried it out carefully.",
+            "expected": "She carried it out carefully."
+          }
+        ]
+      }
+    },
+    {
+      "id": "DET-COMPARE-OF-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Compare like with like using \"that of\" for an elliptical noun phrase.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "det-compare-of-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The climate of Tunisia is hotter than Wyoming.",
+            "expected": "The climate of Tunisia is hotter than that of Wyoming."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Tunisia is hotter than Wyoming.",
+            "expected": "Tunisia is hotter than Wyoming."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-PARALLEL-TO-INF-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 96,
+      "description": "Coordinated complements of \"aim to\" take parallel to-infinitives.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "syn-parallel-to-inf-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "The study aims to describe the errors, analysing their causes, and to suggest remedies.",
+            "expected": "The study aims to describe the errors, to analyse their causes, and to suggest remedies."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The study aims to describe the errors, to analyse their causes, and to suggest remedies.",
+            "expected": "The study aims to describe the errors, to analyse their causes, and to suggest remedies."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SYN-PARALLEL-PRED-ADJ-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "A coordinated predicate after a copula takes parallel adjectives.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "syn-parallel-pred-adj-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "She is intelligent, hard-working, and has a lot of ambition.",
+            "expected": "She is intelligent, hard-working, and ambitious."
+          }
+        ],
+        "negative": [
+          {
+            "input": "She is intelligent, hard-working, and ambitious.",
+            "expected": "She is intelligent, hard-working, and ambitious."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SUBJ-BEING-THAT-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"because\" or \"since\" instead of the nonstandard \"being that\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "subj-being-that-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Being that the data was incomplete, the study was postponed.",
+            "expected": "Because the data was incomplete, the study was postponed."
+          }
+        ],
+        "negative": [
+          {
+            "input": "Because the data was incomplete, the study was postponed.",
+            "expected": "Because the data was incomplete, the study was postponed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PRON-WHOEVER-SUBJECT-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "The subject of a finite verb takes \"whoever\", not \"whomever\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "pron-whoever-subject-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "Whomever wants the report should email me.",
+            "expected": "Whoever wants the report should email me."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I will send it to whomever you recommend.",
+            "expected": "I will send it to whomever you recommend."
+          }
+        ]
+      }
+    },
+    {
+      "id": "AGR-WHOEVER-001",
+      "category": "AGR",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "The free relative \"whoever\" takes third-person singular agreement.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "agr-whoever-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I will send it to whoever need it.",
+            "expected": "I will send it to whoever needs it."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I will send it to whoever needs it.",
+            "expected": "I will send it to whoever needs it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "REL-WHOSE-OBJECT-001",
+      "category": "PRON",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "An inanimate object of a relative clause takes \"which\"/\"that\", not \"whose\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "rel-whose-object-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "This is the book whose I recommended.",
+            "expected": "This is the book which I recommended."
+          }
+        ],
+        "negative": [
+          {
+            "input": "This is the book which I recommended.",
+            "expected": "This is the book which I recommended."
+          }
+        ]
+      }
     }
   ]
 }
