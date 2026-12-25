@@ -2,6 +2,7 @@ import { CorrectionCandidate, Rule } from './types';
 import { COMPREHENSIVE_RULES } from './rules';
 import { segmentSentences } from './segmenter';
 import { IRREGULAR_VERBS } from '../data/irregularVerbs';
+import { presentVerbInfo } from './morphology';
 
 // Map of irregular verbs for accurate third conditional participle synthesis
 const IRREGULAR_V3_MAP = new Map<string, string>();
@@ -353,6 +354,43 @@ export function analyzeConditionals(fullText: string): CorrectionCandidate[] {
             category: 'COND',
             rationale:
               "Second conditional: Hypothetical condition requires conditional modal 'could' in the apodosis.",
+            provenance: 'Layer 1 Systematic Conditional Harmonizer: Second Conditional Matrix',
+          });
+        }
+      }
+    }
+
+    // "If I had more time, I write more" -> "I would write more": a
+    // hypothetical protasis needs a conditional modal in its apodosis.
+    if (
+      hasHypotheticalPresentProtasis &&
+      /^\s*["'“‘«(\[]*(?:if|unless|provided\s+that|even\s+if|had|were)\b/i.test(protasisText) &&
+      !/\b(?:would|could|should|might|may|must|can|will|shall)\b/i.test(apodosisText)
+    ) {
+      const bareApodosis =
+        /^\s*["'“‘«(\[]?(I|you|he|she|we|they|it|the\s+[a-z]+|[A-Z][a-z]+)\s+([a-z]{3,})\b/;
+      const bareMatch = bareApodosis.exec(apodosisText);
+      if (bareMatch) {
+        const verb = bareMatch[2];
+        const lower = verb.toLowerCase();
+        const NON_MODAL_AUX = new Set([
+          'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+          'has', 'have', 'had', 'do', 'does', 'did',
+        ]);
+        const info = presentVerbInfo(verb);
+        if (!NON_MODAL_AUX.has(lower) && info?.agreement === 'non-third-singular') {
+          const verbIndex = bareMatch.index + bareMatch[0].lastIndexOf(verb);
+          const absStart = apodosisOffset + verbIndex;
+          candidates.push({
+            ruleId: 'COND-2ND-APODOSIS-001',
+            start: absStart,
+            end: absStart + verb.length,
+            original: verb,
+            replacement: `would ${verb}`,
+            confidence: 0.985,
+            category: 'COND',
+            rationale:
+              "Second conditional: A hypothetical condition requires 'would' in the apodosis.",
             provenance: 'Layer 1 Systematic Conditional Harmonizer: Second Conditional Matrix',
           });
         }

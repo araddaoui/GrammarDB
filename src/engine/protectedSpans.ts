@@ -58,6 +58,26 @@ export function findProtectedSpans(text: string, protectQuotes = true): Protecte
     }
   }
 
+  // Whole directive/report paragraphs addressed to the engine ("For OpenCode,
+  // ...", "Your last engine run ...", "Output: ...") are not grammar-test
+  // prose. Protecting them preserves quoted examples and instruction text.
+  let paragraphStart = 0;
+  const directiveOpen = /^(?:For OpenCode\b|Your last engine\b|Output:)/i;
+  for (let i = 0; i <= text.length; i++) {
+    const boundary = i === text.length || text.slice(i, i + 2) === '\n\n';
+    if (!boundary) continue;
+    const paragraph = text.slice(paragraphStart, i);
+    if (directiveOpen.test(paragraph.trimStart())) {
+      spans.push({
+        start: paragraphStart,
+        end: i,
+        kind: 'directive',
+        matchedText: paragraph,
+      });
+    }
+    paragraphStart = i + 2;
+  }
+
   // Sort by start index
   return spans.sort((a, b) => a.start - b.start);
 }

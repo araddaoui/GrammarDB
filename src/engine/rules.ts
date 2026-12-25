@@ -3773,8 +3773,9 @@ export const COMPREHENSIVE_RULES: Rule[] = [
       type: 'regex',
       // "Neither/either/one of the [plural]" takes a singular verb even though
       // the closest noun is plural; let the distributor rules handle it.
+      // "the number of [plural] has" is singular ("A number of ... has" is not).
       pattern:
-        '(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:' +
+        '(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)(?<!\\bthe\\s+number\\s+of\\s+)\\b((?:the\\s+)?(?:' +
         AGR_PLURAL_NOUNS +
         '))\\s+has\\b',
       caseInsensitive: true,

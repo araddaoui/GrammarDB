@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **531**
-- Certified rules (`stable` or `candidate`): **487**, with hard failures or missing examples: **0**
+- Rules evaluated: **532**
+- Certified rules (`stable` or `candidate`): **488**, with hard failures or missing examples: **0**
 - Uncertified rules (`experimental`): **44**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
 - `verified-with-warnings`: **53**
-- `verified`: **477**
+- `verified`: **478**
 - `advisory-only`: **0**
 
 ## All rules
@@ -268,6 +268,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `NOUN-MASS-HOMEWORK-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
 | `NOUN-MASS-INFO-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `NUM-CARDINAL-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
+| `NUM-COMPOUND-MODIFIER-SING-001` | NUM | candidate | yes | verified | pass×1 | pass×2 |
 | `NUM-COMPOUND-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
 | `NUM-COUNT-POSSESSIVE-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
 | `NUM-COUNT-POSSESSIVE-002` | NUM | candidate | yes | verified | pass×1 | pass×1 |

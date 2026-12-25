@@ -984,6 +984,42 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
       rationale: 'A numeral takes the singular scale word: "two hundred people", "two dozen eggs".',
     },
     {
+      id: 'NUM-COMPOUND-MODIFIER-SING-001',
+      pattern:
+        /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)-(years|months|weeks|days|hours|minutes|seconds|miles|meters|kilometres|kilometers)-old\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          years: 'year', months: 'month', weeks: 'week', days: 'day',
+          hours: 'hour', minutes: 'minute', seconds: 'second',
+          miles: 'mile', meters: 'meter', kilometres: 'kilometre', kilometers: 'kilometer',
+        };
+        const singular = map[m[2].toLowerCase()];
+        return singular ? `${m[1]}-${singular}-old` : null;
+      },
+      category: 'NUM',
+      rationale: 'Hyphenated age compounds take the singular unit: "a ten-year-old boy".',
+    },
+    {
+      id: 'NUM-COMPOUND-MODIFIER-SING-001',
+      pattern:
+        /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)-(years|months|weeks|days|hours|minutes|seconds|miles|meters|kilometres|kilometers)\s+([a-z][a-z-]*(?:\s+[a-z]+)?)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          years: 'year', months: 'month', weeks: 'week', days: 'day',
+          hours: 'hour', minutes: 'minute', seconds: 'second',
+          miles: 'mile', meters: 'meter', kilometres: 'kilometre', kilometers: 'kilometer',
+        };
+        const singular = map[m[2].toLowerCase()];
+        const following = m[3].toLowerCase();
+        if (!singular || /^(?:ago|later|earlier|before|after|from|old)$/.test(following)) {
+          return null;
+        }
+        return `${m[1]}-${singular} ${m[3]}`;
+      },
+      category: 'NUM',
+      rationale: 'A hyphenated numeral-unit compound modifying a noun takes the singular unit: "a five-year plan".',
+    },
+    {
       id: 'PREP-DEPEND-ON-001',
       pattern: /\b(depend|depends|depended|depending)\s+in\b/gi,
       replace: (m) => `${m[1]} on`,
@@ -2465,6 +2501,26 @@ function addVerbPatternCandidates(
     );
   }
 
+  // "made him rewriting" / "helped her to finishing" -> bare infinitive.
+  const causativeGerund =
+    /\b(let|lets|made|make|makes|help|helps|helped)\s+(me|him|her|us|them|you|it|(?:the\s+)?(?:students?|workers?|employees?|children|people|participants?|researchers?|authors?|members?|team|staff))\s+(?:to\s+)?([a-z]+ing)\b/gi;
+  while ((match = causativeGerund.exec(text)) !== null) {
+    const base = baseFromGerund(match[3]);
+    if (!base || !BASE_VERBS.has(base)) continue;
+    const replacement = `${match[1]} ${match[2]} ${base}`;
+    emit(
+      out,
+      text,
+      'VAL-CAUSATIVE-BARE-001',
+      match.index,
+      match.index + match[0].length,
+      replacement,
+      0.98,
+      'SYN',
+      `"${match[1]} ${match[2]}" takes a bare infinitive, not "${match[3]}".`
+    );
+  }
+
   // "worth to mention" -> "worth mentioning".
   const worthTo = /\bworth\s+to\s+([a-z]+)\b/gi;
   while ((match = worthTo.exec(text)) !== null) {
@@ -2549,7 +2605,7 @@ function addVerbPatternCandidates(
   // human subjects and a following adjunct/end so passive "is used to carry
   // out" (an instrument or person employed for a task) is left alone.
   const beUsedTo =
-    /\b(i|you|we|they|he|she)\s+(am|is|are)\s+used\s+to\s+([a-z]+)\b(?=\s*(?:[.,;:!?]|$|\b(?:at|in|on|during|every|after|before|when|while|here|there|alone|together|up|down|out|off|over|around|away|back|early|late)\b))/gi;
+    /\b((?:i|you|we|they|he|she|(?:my|his|her|our|their|the|a|an)\s+[a-z]+|[A-Z][a-z]+))\s+(am|is|are)\s+used\s+to\s+([a-z]+)\b(?=\s*(?:[.,;:!?]|$|\b(?:at|in|on|during|every|after|before|when|while|here|there|alone|together|up|down|out|off|over|around|away|back|early|late)\b))/gi;
   while ((match = beUsedTo.exec(text)) !== null) {
     const verb = match[3].toLowerCase();
     if (!BASE_VERBS.has(verb)) continue;

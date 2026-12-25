@@ -29,6 +29,7 @@ import {
   COMMON_TYPOS,
   FLAT_ADVERBS,
   IRREGULAR_PLURALS,
+  LESS_MASS_PLURALS,
   MANDATIVE_ADJECTIVES,
   MANDATIVE_VERBS,
   MASS_NOUN_PLURALS,
@@ -381,6 +382,13 @@ const ZERO_PAST_VERBS = new Set([
   'thrust', 'upset', 'wed', 'wet',
 ]);
 
+/** Noun/verb homographs frequent as the head of compound nouns ("engine run"). */
+const COMPOUND_NOUN_VERB_HOMOGRAPHS = new Set([
+  'run', 'test', 'check', 'plan', 'report', 'record', 'study', 'survey',
+  'review', 'change', 'impact', 'result', 'control', 'design', 'track',
+  'increase', 'decrease', 'output', 'input', 'update',
+]);
+
 /** Count quantifiers that need a partitive with a mass noun ("two pieces of advice"). */
 const COUNT_QUANTIFIERS: ReadonlySet<string> = new Set([
   'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
@@ -494,14 +502,28 @@ function clauseBoundsForAnchor(
   let start = sentenceStart;
   for (const term of terms) {
     if (term.start >= anchor) break;
-    if (/^[,;:]$/.test(term.text) || PAST_FRAME_SUBORDINATORS.has(term.normal)) {
+    // Compromise attaches trailing punctuation to the preceding term ("file,").
+    if (
+      PAST_FRAME_SUBORDINATORS.has(term.normal) ||
+      /[,;:]$/.test(term.text) ||
+      /[,;:]/.test(term.post ?? '')
+    ) {
       start = term.end;
     }
   }
   let end = sentenceEnd;
   for (const term of terms) {
     if (term.start < anchor) continue;
-    if (/^[,;:]$/.test(term.text) || PAST_FRAME_SUBORDINATORS.has(term.normal)) {
+    if (PAST_FRAME_SUBORDINATORS.has(term.normal)) {
+      end = term.start;
+      break;
+    }
+    const commaIndex = term.text.search(/[,;:]/);
+    if (commaIndex >= 0) {
+      end = term.start + commaIndex;
+      break;
+    }
+    if (/[,;:]/.test(term.pre ?? '')) {
       end = term.start;
       break;
     }
@@ -1386,7 +1408,17 @@ function hasPastTimeFrame(sentence: Sentence, anchor?: number): boolean {
   if (anchor !== undefined) {
     const clause = clauseBoundsForAnchor(sentence.terms, sentence.start, sentence.end, anchor);
     const clauseText = sentence.text.slice(clause.start - sentence.start, clause.end - sentence.start);
-    return PAST_TIME_ADVERBIAL.test(clauseText) || hasPastInitialSubordinateClause(sentence);
+    // An introductory adverbial ("Last week, the team conduct ...") is cut off
+    // by clauseBoundsForAnchor's comma split but still sets the past frame.
+    const introductoryPastAdverbial = new RegExp(
+      `^\\s*${PAST_TIME_ADVERBIAL.source.replace(/^\^|\$$/g, '')}\\s*[,;]`,
+      'i'
+    ).test(sentence.text);
+    return (
+      PAST_TIME_ADVERBIAL.test(clauseText) ||
+      introductoryPastAdverbial ||
+      hasPastInitialSubordinateClause(sentence)
+    );
   }
   return PAST_TIME_ADVERBIAL.test(sentence.text) || hasPastInitialSubordinateClause(sentence);
 }
@@ -1661,6 +1693,17 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       // "the only one of the <plural> who/that" is owned by
       // AGR-ONLY-ONE-OF-REL-SING-001; generic SVA must not revert it.
       if (/\bthe only one of\s+(?:the\s+[a-z]+s|them|us)\s+(?:who|that)\b/i.test(subjectPrefix)) {
+        continue;
+      }
+      // "Your last engine run (the master test) scored ..." has a compound
+      // noun head ("engine run"), not a singular subject + bare verb "run".
+      if (
+        COMPOUND_NOUN_VERB_HOMOGRAPHS.has(term.normal) &&
+        /\b[a-z]+\s+$/i.test(subjectPrefix) &&
+        /\b(?:scored|took|was|were|is|are|had|has|made|gave|showed|began|ended|lasted|failed|passed|ran|started|finished|happened)\b/i.test(
+          sentence.text.slice(term.end - sentence.start)
+        )
+      ) {
         continue;
       }
       const replacement = matchCase(term.text, target);
@@ -2365,6 +2408,67 @@ function addPassiveParticipleCandidates(text: string): CorrectionCandidate[] {
 }
 
 /**
+ * "She has send three reminders" -> "She has sent three reminders". Perfect
+ * auxiliaries take the past participle even when an irregular verb appears in
+ * its present stem; only irregulars whose V3 differs from V1 are touched.
+ */
+function addPerfectBaseParticipleCandidates(
+  text: string,
+  sentences: Sentence[]
+): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const IRREGULAR_V1_TO_V3 = new Map<string, string>();
+  for (const [base, forms] of Object.entries(IRREGULAR_VERBS)) {
+    const v1 = base.toLowerCase();
+    const v3 = forms.participle.toLowerCase();
+    if (v3 !== v1) IRREGULAR_V1_TO_V3.set(v1, v3);
+  }
+  const PERFECT_AUX = new Set(['has', 'have', 'had']);
+  const AUX_OR_MODAL = new Set([
+    'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'do', 'does', 'did', 'has', 'have', 'had',
+    'can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must',
+  ]);
+  for (const sentence of sentences) {
+    const terms = sentence.terms;
+    for (let i = 0; i < terms.length; i++) {
+      if (!PERFECT_AUX.has(terms[i].normal)) continue;
+      let j = i + 1;
+      while (
+        j < terms.length &&
+        ['not', 'never', 'also', 'still', 'just', 'already', 'ever'].includes(terms[j].normal)
+      ) {
+        j++;
+      }
+      const verb = terms[j];
+      if (!verb) continue;
+      if (
+        hasTag(verb, 'PastTense') ||
+        hasTag(verb, 'Participle') ||
+        hasTag(verb, 'Passive') ||
+        hasTag(verb, 'Gerund')
+      ) {
+        continue;
+      }
+      if (AUX_OR_MODAL.has(verb.normal)) continue;
+      const participle = IRREGULAR_V1_TO_V3.get(verb.normal);
+      if (!participle) continue;
+      candidates.push(
+        makeCandidate(
+          'TNS-AUX-PARTICIPLE-001',
+          verb,
+          matchCase(verb.text, participle),
+          0.99,
+          'TNS',
+          `The perfect auxiliary "${terms[i].text}" takes the past participle "${participle}", not "${verb.text}".`
+        )
+      );
+    }
+  }
+  return candidates;
+}
+
+/**
  * Common base verbs that are also frequent predicate nominals or predicate
  * adjectives. "The issue is use." is a noun predicate and "You are always
  * welcome." is an adjective predicate, not a broken passive, so these are not
@@ -2964,8 +3068,27 @@ function addDeterminerCandidates(text: string, sentences: Sentence[]): Correctio
   // reading is only ever offered as a low-confidence suggestion.
   const LITTLE_PLURAL = /\b(little|less)\s+([a-z]+)\b/gi;
   while ((match = LITTLE_PLURAL.exec(text)) !== null) {
-    if (!isCountPlural(match[2])) continue;
+    const noun = match[2].toLowerCase();
     const isLittle = match[1].toLowerCase() === 'little';
+    // "less noises" -> "less noise": uncountable use of a noun whose plural
+    // normally looks countable. Keeps "less errors" -> "fewer errors".
+    if (!isLittle && LESS_MASS_PLURALS[noun]) {
+      const mass = LESS_MASS_PLURALS[noun];
+      candidates.push(
+        makeTextCandidate(
+          'DET-FEW-LITTLE-001',
+          match.index,
+          match.index + match[0].length,
+          match[0],
+          `${match[1]} ${mass}`,
+          0.98,
+          'AGR',
+          `"${match[1]}" with the uncountable noun "${mass}" takes the singular form.`
+        )
+      );
+      continue;
+    }
+    if (!isCountPlural(match[2])) continue;
     if (isLittle) {
       if (LITTLE_SIZE_NOUNS.has(match[2].toLowerCase())) continue;
       // Require a quantity context; "little children played" is not a count.
@@ -3009,12 +3132,18 @@ function addDeterminerCandidates(text: string, sentences: Sentence[]): Correctio
   }
 
   // "There is several kinds" / "There was little errors" -> are / were.
-  const THERE_EXPLETIVE = /\bThere\s+(is|was)\s+(?:a\s+|an\s+|little\s+|less\s+|fewer\s+|few\s+|much\s+)?([a-z]+)\b/gi;
+  const THERE_EXPLETIVE =
+    /\bThere\s+(is|was)\s+(?:a\s+|an\s+|(little|less|fewer|few|much)\s+)?([a-z]+)\b/gi;
   const PLURAL_QUANTIFIERS = new Set([
     'several', 'many', 'few', 'numerous', 'multiple', 'various', 'both',
   ]);
   while ((match = THERE_EXPLETIVE.exec(text)) !== null) {
-    if (!PLURAL_QUANTIFIERS.has(match[2].toLowerCase()) && !isCountPlural(match[2])) continue;
+    const quantifier = match[2]?.toLowerCase();
+    const noun = match[3].toLowerCase();
+    // "there was less noises" -> "there was less noise": the quantifier fix
+    // singularizes the mass noun, so the copula stays singular.
+    if (quantifier === 'less' && LESS_MASS_PLURALS[noun]) continue;
+    if (!PLURAL_QUANTIFIERS.has(noun) && !isCountPlural(noun)) continue;
     // "There is a few water": "water" is a mass noun, so the quantifier fix
     // turns "few water" into "little water" and the copula must stay singular.
     if (/\ba\s+few\b/i.test(match[0])) {
@@ -3038,7 +3167,7 @@ function addDeterminerCandidates(text: string, sentences: Sentence[]): Correctio
         replacement,
         0.98,
         'AGR',
-        `The expletive "there" agrees with the plural complement "${match[2]}".`
+        `The expletive "there" agrees with the plural complement "${noun}".`
       )
     );
   }
@@ -3524,7 +3653,10 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     const first = words[0]?.toLowerCase() ?? '';
     if (SUBORDINATE_OPENERS.has(first)) return true;
     if (COORDINATORS.has(first) && words.length > 1) {
-      return SUBORDINATE_OPENERS.has(words[1].toLowerCase());
+      const second = words[1].toLowerCase();
+      // "... , and were it not for the rain, we would have gone" is a
+      // coordinated inverted conditional, not a comma splice.
+      return SUBORDINATE_OPENERS.has(second) || INVERTED_CONDITIONAL_OPENERS.has(second);
     }
     return false;
   };
@@ -3593,6 +3725,14 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
       const afterComma = tail.slice(nextComma + 1).trimStart();
       const firstWord = afterComma.match(/^([A-Za-z]+)/)?.[1]?.toLowerCase();
       if (!['and', 'but', 'so', 'yet', 'or', 'nor'].includes(firstWord ?? '')) continue;
+      // "Mathematics is difficult, the news is bad, and ten dollars is too
+      // much." is an asyndetic list of parallel clauses, not a splice.
+      if (
+        /\b(is|are|was|were|has|have|had)\b/i.test(segment) &&
+        /^(?:[A-Z][a-z]+|[A-Za-z]+)\s+/.test(segment)
+      ) {
+        continue;
+      }
     }
     candidates.push(
       makeTextCandidate(
@@ -4809,7 +4949,7 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
         continue;
       }
       let governed = false;
-      for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+      for (let j = i - 1; j >= Math.max(0, i - 4); j--) {
         const previous = terms[j];
         if (
           ['not', 'never', 'also', 'always', 'often', 'usually', 'really', 'still', 'just'].includes(
@@ -4818,10 +4958,24 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
         ) {
           continue;
         }
+        // Skip the object between a causative/perception verb and its bare
+        // infinitive: "yesterday she let him leave at noon".
+        if (
+          ['me', 'him', 'her', 'us', 'them', 'you', 'it'].includes(previous.normal) ||
+          hasTag(previous, 'Determiner') ||
+          hasTag(previous, 'Possessive')
+        ) {
+          continue;
+        }
         if (
           previous.normal === 'to' ||
           MODALS.has(previous.normal) ||
           ['do', 'does', 'did', 'has', 'have', 'had', 'is', 'are', 'was', 'were', 'be', 'been', 'being'].includes(
+            previous.normal
+          ) ||
+          // Bare-infinitive complements after causatives/perception verbs stay
+          // in the base form even in a past-time frame.
+          ['let', 'lets', 'make', 'makes', 'made', 'help', 'helps', 'helped', 'see', 'saw', 'hear', 'heard', 'watch', 'watched'].includes(
             previous.normal
           )
         ) {
@@ -4864,9 +5018,13 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
   const MODAL_PERFECT_BEFORE =
     /\b(?:would|could|should|may|might|must|can|will|shall)\b(?:\s+(?:not|never|also|already|just|still|only|even|perhaps|probably|certainly|definitely|likely|maybe|simply|actually|really|always|often|sometimes|usually))?\s*$/i;
   for (const sentence of sentences) {
-    const timeMatch = DEFINITE_PAST_TIME.exec(sentence.text);
-    if (!timeMatch) continue;
-    const timeOffset = sentence.start + timeMatch.index;
+    const timeOffsets: number[] = [];
+    const timeRegex = new RegExp(DEFINITE_PAST_TIME.source, 'gi');
+    let timeMatch: RegExpExecArray | null;
+    while ((timeMatch = timeRegex.exec(sentence.text)) !== null) {
+      timeOffsets.push(sentence.start + timeMatch.index);
+    }
+    if (timeOffsets.length === 0) continue;
     const HAS_HAVE = /\b(has|have)\s+(not\s+)?([a-z]+)\b/gi;
     while ((match = HAS_HAVE.exec(sentence.text)) !== null) {
       if (match[2]) continue;
@@ -4879,7 +5037,9 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
         sentence.end,
         sentence.start + match.index
       );
-      if (timeOffset < clause.start || timeOffset >= clause.end) continue;
+      if (!timeOffsets.some((offset) => offset >= clause.start && offset < clause.end)) {
+        continue;
+      }
       const participle = match[3].toLowerCase();
       if (participle === 'been' || participle === 'being') continue;
       // "have laid there since" is the perfect of intransitive "lie" ("have
@@ -6173,6 +6333,7 @@ export function analyzeBroadCoverage(
     ...addPrepositionalToCandidates(text),
     ...addAuxiliaryBaseCandidates(text),
     ...addPassiveParticipleCandidates(text),
+    ...addPerfectBaseParticipleCandidates(text, sentences),
     ...addPassiveBaseCandidates(text, sentences),
     ...addResumptiveCandidates(text, sentences),
     ...addConditionalCandidates(text),

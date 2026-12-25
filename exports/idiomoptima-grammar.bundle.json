@@ -6228,7 +6228,7 @@
         "description": "Correct auxiliary agreement \"plural noun + has\" to \"have\".",
         "match": {
           "type": "regex",
-          "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+has\\b",
+          "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)(?<!\\bthe\\s+number\\s+of\\s+)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+has\\b",
           "caseInsensitive": true
         },
         "replacement": "$1 have",
@@ -6942,6 +6942,7 @@
       "DET-FEWER-LESS-001",
       "NUM-IRREGULAR-PLURAL-002",
       "NUM-SCALE-SINGULAR-001",
+      "NUM-COMPOUND-MODIFIER-SING-001",
       "PREP-DEPEND-ON-001",
       "PREP-FOND-OF-001",
       "PREP-KEEN-ON-001",
@@ -7151,13 +7152,13 @@
       "REL-WHOSE-OBJECT-001"
     ],
     "counts": {
-      "total": 531,
+      "total": 532,
       "exported": 165,
-      "excluded": 366
+      "excluded": 367
     }
   },
   "manifest": {
-    "checksum": "e82066d6",
+    "checksum": "e5a1e2ee",
     "algorithm": "fnv1a32"
   }
 }

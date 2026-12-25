@@ -112,6 +112,14 @@ export const MASS_NOUNS: ReadonlySet<string> = new Set([
   'weather',
 ]);
 
+/**
+ * Plural count forms that also have a mass singular reading after "less":
+ * "there was less noise" is uncountable, unlike "there were fewer errors".
+ */
+export const LESS_MASS_PLURALS: Readonly<Record<string, string>> = Object.freeze({
+  noises: 'noise',
+});
+
 /** Explicit plural -> mass singular map, including spelling variants. */
 export const MASS_NOUN_PLURALS: Readonly<Record<string, string>> = Object.freeze({
   advices: 'advice',

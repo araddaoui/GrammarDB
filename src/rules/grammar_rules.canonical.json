@@ -8248,7 +8248,7 @@
       "description": "Correct auxiliary agreement \"plural noun + has\" to \"have\".",
       "match": {
         "type": "regex",
-        "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+has\\b",
+        "pattern": "(?<!\\b(?:neither|either|one)\\s+of\\s+(?:the\\s+)?)(?<!\\bthe\\s+number\\s+of\\s+)\\b((?:the\\s+)?(?:findings|results|factors|studies|analyses|policies|approaches|strategies|mechanisms|processes|outcomes|implications|developments|challenges|opportunities|measures|changes|issues|matters|effects|aspects|features|dimensions|laws|rules|models|theories))\\s+has\\b",
         "caseInsensitive": true
       },
       "replacement": "$1 have",
@@ -13151,6 +13151,52 @@
           {
             "input": "Two hundred people came.",
             "expected": "Two hundred people came."
+          }
+        ]
+      }
+    },
+    {
+      "id": "NUM-COMPOUND-MODIFIER-SING-001",
+      "category": "NUM",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the singular unit inside a hyphenated numeral compound modifier.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "num-compound-modifier-sing-001"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "They announced a five-years plan.",
+            "expected": "They announced a five-year plan."
+          }
+        ],
+        "negative": [
+          {
+            "input": "They announced a five-year plan.",
+            "expected": "They announced a five-year plan."
+          },
+          {
+            "input": "The launch happened three years ago.",
+            "expected": "The launch happened three years ago."
           }
         ]
       }

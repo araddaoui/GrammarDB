@@ -505,6 +505,14 @@ const PROMOTION_LIST: RulePromotion[] = [
       'Exercised end-to-end by the complex agreement passage regression suite.'
     )
   ),
+
+  // --- Test 3 mixed-tier adversarial hardening -------------------------------
+  regression(
+    'NUM-COMPOUND-MODIFIER-SING-001',
+    'test3Passage.test.ts',
+    'test 3: all 21 local errors corrected with zero harmful edits',
+    'Hyphenated numeral-unit compounds take the singular unit ("five-year plan", "ten-year-old boy").'
+  ),
 ];
 
 export const RULE_PROMOTIONS: Readonly<Record<string, RulePromotion>> = Object.fromEntries(
