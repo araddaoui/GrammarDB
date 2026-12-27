@@ -3665,7 +3665,11 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     if (commaOffset < 0) continue;
     const prefix = text.slice(0, match.index);
     const segment = (prefix.split(/[,.;:!?]/).pop() ?? '').trim();
-    const words = segment ? segment.split(/\s+/).filter(Boolean) : [];
+    // A leading quote or bracket is not part of the clause ("“Between you and
+    // me, the revised schedule is worse ..."): strip it so opener detection
+    // sees the real first word and a prepositional phrase is not a splice.
+    const cleaned = segment.replace(/^[^A-Za-z0-9]+/, '');
+    const words = cleaned ? cleaned.split(/\s+/).filter(Boolean) : [];
     if (words.length < 3) continue;
     if (/ing$/i.test(words[0])) continue;
     // Inverted conditionals ("Had I known, I would have come") and a comma
@@ -3709,7 +3713,11 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
   while ((match = COMMA_SPLICE_NP.exec(text)) !== null) {
     const prefix = text.slice(0, match.index);
     const segment = (prefix.split(/[,.;:!?]/).pop() ?? '').trim();
-    const words = segment ? segment.split(/\s+/).filter(Boolean) : [];
+    // A leading quote or bracket is not part of the clause ("“Between you and
+    // me, the revised schedule is worse ..."): strip it so opener detection
+    // sees the real first word and a prepositional phrase is not a splice.
+    const cleaned = segment.replace(/^[^A-Za-z0-9]+/, '');
+    const words = cleaned ? cleaned.split(/\s+/).filter(Boolean) : [];
     if (words.length < 3) continue;
     if (/ing$/i.test(words[0])) continue;
     // Inverted conditionals ("Had I known, I would have come") and a comma
