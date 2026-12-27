@@ -535,3 +535,28 @@ test('comma splices are not declared for introductory phrases or parentheticals'
     [',->;']
   );
 });
+
+test('British-English stress pass: modal, participle and irregular-past guards', () => {
+  // "ought" is a modal: it never takes third-person -s and is never past-framed.
+  assert.deepEqual(replacements('He ought to arrives soon.', 'BC-SVA-SINGULAR-001'), []);
+  assert.deepEqual(replacements('He ought to arrives soon.', 'TNS-PAST-FRAME-001'), []);
+  // A progressive "-ing" complement is never a base-form passive error.
+  assert.deepEqual(
+    replacements('She is going to work by bus every day.', 'SYN-PASSIVE-BASE-001'),
+    []
+  );
+  // Doubled-consonant overregularizations map to the irregular past.
+  assert.deepEqual(replacements('They runned.', 'TNS-IRREG-OVERREG-001'), ['runned->ran']);
+  assert.deepEqual(replacements('They swimmed.', 'TNS-IRREG-OVERREG-001'), ['swimmed->swam']);
+  // A noun the tagger misreads as a verb is never past-framed into a non-word.
+  assert.deepEqual(
+    replacements('She taught us grammar last year.', 'TNS-PAST-FRAME-001'),
+    []
+  );
+  // Legitimate past-frame corrections still fire.
+  assert.deepEqual(
+    replacements('Last week, the team conduct a survey.', 'TNS-PAST-FRAME-001'),
+    ['conduct->conducted']
+  );
+  assert.deepEqual(replacements('Yesterday I go to the library.', 'TNS-PAST-FRAME-001'), ['go->went']);
+});

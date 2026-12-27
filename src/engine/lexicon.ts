@@ -529,6 +529,7 @@ export const MODALS: ReadonlySet<string> = new Set([
   'may',
   'might',
   'must',
+  'ought',
   'shall',
   'should',
   'will',

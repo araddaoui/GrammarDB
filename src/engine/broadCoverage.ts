@@ -566,13 +566,32 @@ const AMBIGUOUS_OVERREGULARIZED_BASES = new Set([
   'wake', 'win',
 ]);
 
+/**
+ * Short "consonant-vowel-consonant" irregular verbs are overregularized with a
+ * doubled final consonant as well as a plain "-ed": "runned", "swimmed",
+ * "sitted". Because an irregular simple past is never a "-ed" form, both the
+ * plain and doubled spellings are always errors, so both map to the true past.
+ */
 const OVERREGULARIZED_PAST: Readonly<Record<string, string>> = Object.freeze(
-  Object.fromEntries(
-    Object.entries(IRREGULAR_VERBS)
-      .filter(([base]) => !AMBIGUOUS_OVERREGULARIZED_BASES.has(base))
-      .map(([base, forms]) => [base.endsWith('e') ? `${base}d` : `${base}ed`, forms.past])
-      .filter(([over, past]) => over !== past)
-  )
+  (() => {
+    const entries: Array<[string, string]> = [];
+    for (const [base, forms] of Object.entries(IRREGULAR_VERBS)) {
+      if (AMBIGUOUS_OVERREGULARIZED_BASES.has(base)) continue;
+      const plain = base.endsWith('e') ? `${base}d` : `${base}ed`;
+      if (plain !== forms.past) entries.push([plain, forms.past]);
+      // Doubled final consonant for short monosyllabic CVC bases. The final
+      // consonant is never w/x/y, so "play"/"stay" never double.
+      if (
+        base.length >= 3 &&
+        base.length <= 5 &&
+        /^[bcdfghjklmnpqrstvw][aeiou][bcdfghjklmnpqrstvz]$/.test(base.slice(-3))
+      ) {
+        const doubled = `${base}${base.slice(-1)}ed`;
+        if (doubled !== forms.past) entries.push([doubled, forms.past]);
+      }
+    }
+    return Object.fromEntries(entries);
+  })()
 );
 
 /** Regular inflections of known dictionary words must not trigger spell suggestions. */
@@ -2506,6 +2525,9 @@ function addPassiveBaseCandidates(text: string, sentences: Sentence[]): Correcti
       const verb = terms[j];
       if (!verb) continue;
       if (hasTag(verb, 'PastTense') || hasTag(verb, 'Gerund') || hasTag(verb, 'Adjective')) continue;
+      // A present-participle/gerund complement is never a base-form passive
+      // error: "is going to work" is a correct progressive, not "is goinged".
+      if (/ing$/.test(verb.normal)) continue;
       if (AUXILIARY_WORDS.has(verb.normal) || PASSIVE_BASE_NOUN_GUARD.has(verb.normal)) continue;
       const hasVerbTag = hasTag(verb, 'Verb');
       // A noun-only tag is accepted only in the infinitival passive frame
@@ -5006,6 +5028,10 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
       if (!info) continue;
       const past = baseToPastTense(info.base);
       if (!past || past === lower) continue;
+      // A regular "-ed" inflection that is not a real word means the "verb" is
+      // a noun the tagger misread ("taught us grammar last year" -> *grammared).
+      // Irregular pasts ("went", "taught") are words and are never blocked.
+      if (/ed$/.test(past) && !isKnownWord(past)) continue;
       const replacement = matchCase(term.text, past);
       if (replacement === term.text) continue;
       candidates.push(
