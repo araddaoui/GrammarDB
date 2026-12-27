@@ -560,3 +560,24 @@ test('British-English stress pass: modal, participle and irregular-past guards',
   );
   assert.deepEqual(replacements('Yesterday I go to the library.', 'TNS-PAST-FRAME-001'), ['go->went']);
 });
+
+test('Cambridge irregular-verb completion: new verbs correct, ambiguous bases restrained', () => {
+  // Newly integrated irregulars are overregularized correctly.
+  assert.deepEqual(replacements('He creeped into the room.', 'TNS-IRREG-OVERREG-001'), ['creeped->crept']);
+  assert.deepEqual(replacements('She shrinked away.', 'TNS-IRREG-OVERREG-001'), ['shrinked->shrank']);
+  assert.deepEqual(replacements('He swinged the ball.', 'TNS-IRREG-OVERREG-001'), ['swinged->swung']);
+  assert.deepEqual(replacements('She weeped loudly.', 'TNS-IRREG-OVERREG-001'), ['weeped->wept']);
+  // Perfect auxiliaries take the new irregular participles.
+  assert.deepEqual(
+    replacements('He has shrank away.', 'TNS-AUX-PARTICIPLE-001'),
+    ['has shrank->has shrunk']
+  );
+  // Bases whose "-ed" form is itself a real word are never past-framed or
+  // overregularized: broadcast/kneel/light keep their attested -ed forms.
+  assert.deepEqual(replacements('He broadcasted the news.', 'TNS-IRREG-OVERREG-001'), []);
+  assert.deepEqual(replacements('She kneeled down.', 'TNS-IRREG-OVERREG-001'), []);
+  assert.deepEqual(replacements('He lighted the candle.', 'TNS-IRREG-OVERREG-001'), []);
+  // "sew" is deliberately omitted (sewed/sewn are both valid), so neither is
+  // forced onto the other.
+  assert.deepEqual(replacements('She has sewed it.', 'TNS-AUX-PARTICIPLE-001'), []);
+});

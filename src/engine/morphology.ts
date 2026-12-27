@@ -187,6 +187,25 @@ export const IRREGULAR_VERBS: Readonly<
   wear: { past: 'wore', participle: 'worn' },
   win: { past: 'won', participle: 'won' },
   write: { past: 'wrote', participle: 'written' },
+  // --- Cambridge In Use irregular-verb completion --------------------------
+  // Added so the overregularization and participle families see the full list
+  // with zero new rules. Bases whose regularised "-ed" form is itself a real
+  // word (broadcast, kneel, light) are excluded from past-tense
+  // overregularization via AMBIGUOUS_OVERREGULARIZED_BASES in broadCoverage.
+  broadcast: { past: 'broadcast', participle: 'broadcast' },
+  creep: { past: 'crept', participle: 'crept' },
+  flee: { past: 'fled', participle: 'fled' },
+  forbid: { past: 'forbade', participle: 'forbidden' },
+  kneel: { past: 'knelt', participle: 'knelt' },
+  light: { past: 'lit', participle: 'lit' },
+  // "sew" is intentionally omitted: Cambridge lists both "sewed" and "sewn"
+  // as valid, so correcting either would enforce one dialect over the other.
+  shrink: { past: 'shrank', participle: 'shrunk' },
+  slide: { past: 'slid', participle: 'slid' },
+  spit: { past: 'spat', participle: 'spat' },
+  stink: { past: 'stank', participle: 'stunk' },
+  swing: { past: 'swung', participle: 'swung' },
+  weep: { past: 'wept', participle: 'wept' },
 });
 
 const PARTICIPLE_TO_BASE = new Map<string, string>();

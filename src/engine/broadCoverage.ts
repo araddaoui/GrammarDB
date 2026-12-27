@@ -560,10 +560,10 @@ function editDistance(a: string, b: string): number {
  * overregularization map so they are never rewritten.
  */
 const AMBIGUOUS_OVERREGULARIZED_BASES = new Set([
-  'arise', 'awake', 'be', 'bear', 'beat', 'bend', 'bet', 'burst', 'cost',
-  'cut', 'hang', 'hit', 'hurt', 'lay', 'lie', 'pay', 'put', 'read', 'ring',
-  'rise', 'set', 'shine', 'shut', 'sing', 'spring', 'spread', 'sting',
-  'wake', 'win',
+  'arise', 'awake', 'be', 'bear', 'beat', 'bend', 'bet', 'broadcast', 'burst',
+  'cost', 'cut', 'hang', 'hit', 'hurt', 'kneel', 'lay', 'lie', 'light', 'pay',
+  'put', 'read', 'ring', 'rise', 'set', 'shine', 'shut', 'sing', 'spring',
+  'spread', 'sting', 'wake', 'win',
 ]);
 
 /**
