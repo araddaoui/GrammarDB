@@ -228,10 +228,18 @@ export function analyzeL1TransferCandidates(text: string): CorrectionCandidate[]
   ]);
   const postposedAdjective =
     /\b(a|an)\s+([a-z]+)\s+(big|small|large|beautiful|ugly|old|new|expensive|cheap|important|interesting|difficult|easy|clean|dirty|red|blue|green|black|white|good|bad|nice|tall|wide|narrow|modern|ancient|famous|useful)\b/gi;
+  // A predeterminer before the article ("a such good idea") is a "such a"
+  // ordering issue, never a postposed adjective to reorder.
+  const PREDETERMINER_NOUNS = new Set(['such', 'what', 'quite', 'rather']);
   while ((match = postposedAdjective.exec(text)) !== null) {
     const noun = match[2].toLowerCase();
     const adjective = match[3].toLowerCase();
-    if (PREMODIFIER_ADJECTIVES.has(noun) || !isKnownWord(noun) || !isKnownWord(adjective)) continue;
+    if (
+      PREDETERMINER_NOUNS.has(noun) ||
+      PREMODIFIER_ADJECTIVES.has(noun) ||
+      !isKnownWord(noun) ||
+      !isKnownWord(adjective)
+    ) continue;
     if (noun === adjective) continue;
     // Skip established noun phrases where the second word is a postmodifier.
     if (['good', 'bad', 'nice', 'old', 'new'].includes(adjective) && /^\s+(?:at|for|of|to|with)\b/i.test(text.slice(match.index + match[0].length))) {

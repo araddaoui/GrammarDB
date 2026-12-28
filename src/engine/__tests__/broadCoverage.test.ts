@@ -581,3 +581,18 @@ test('Cambridge irregular-verb completion: new verbs correct, ambiguous bases re
   // forced onto the other.
   assert.deepEqual(replacements('She has sewed it.', 'TNS-AUX-PARTICIPLE-001'), []);
 });
+
+test('irregular overregularized plurals are corrected and correct forms stay', () => {
+  assert.deepEqual(replacements('The womans sat down.', 'NUM-OVERREG-PLURAL-001'), ['womans->women']);
+  assert.deepEqual(replacements('The sheeps ate the grass.', 'NUM-OVERREG-PLURAL-001'), ['sheeps->sheep']);
+  assert.deepEqual(replacements('Both wifes left early.', 'NUM-OVERREG-PLURAL-001'), ['wifes->wives']);
+  assert.deepEqual(replacements('Their lifes were saved.', 'NUM-OVERREG-PLURAL-001'), ['lifes->lives']);
+  assert.deepEqual(
+    replacements('Three passer-bys watched.', 'NUM-OVERREG-PLURAL-001'),
+    ['passer-bys->passers-by']
+  );
+  // Correct irregular plurals are never touched.
+  assert.deepEqual(replacements('The women sat down.', 'NUM-OVERREG-PLURAL-001'), []);
+  assert.deepEqual(replacements('The sheep were eating.', 'NUM-OVERREG-PLURAL-001'), []);
+  assert.deepEqual(replacements('His wives left early.', 'NUM-OVERREG-PLURAL-001'), []);
+});

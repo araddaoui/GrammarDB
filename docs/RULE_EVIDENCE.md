@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **532**
-- Certified rules (`stable` or `candidate`): **488**, with hard failures or missing examples: **0**
+- Rules evaluated: **533**
+- Certified rules (`stable` or `candidate`): **489**, with hard failures or missing examples: **0**
 - Uncertified rules (`experimental`): **44**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
 - `verified-with-warnings`: **53**
-- `verified`: **478**
+- `verified`: **479**
 - `advisory-only`: **0**
 
 ## All rules
@@ -277,6 +277,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `NUM-IRREGULAR-PLURAL-002` | NUM | candidate | yes | verified | pass×1 | pass×1 |
 | `NUM-MEASURE-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
 | `NUM-ONE-OF-PLURAL-001` | NUM | candidate | yes | verified | pass×2 | pass×1 |
+| `NUM-OVERREG-PLURAL-001` | NUM | candidate | yes | verified | pass×1 | pass×3 |
 | `NUM-SCALE-SINGULAR-001` | NUM | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ACCUSTOMED-TO-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ADDICTED-TO-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |

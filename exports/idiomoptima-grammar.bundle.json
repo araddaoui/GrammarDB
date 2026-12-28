@@ -6941,6 +6941,7 @@
       "DET-FEW-LITTLE-COUNT-001",
       "DET-FEWER-LESS-001",
       "NUM-IRREGULAR-PLURAL-002",
+      "NUM-OVERREG-PLURAL-001",
       "NUM-SCALE-SINGULAR-001",
       "NUM-COMPOUND-MODIFIER-SING-001",
       "PREP-DEPEND-ON-001",
@@ -7152,13 +7153,13 @@
       "REL-WHOSE-OBJECT-001"
     ],
     "counts": {
-      "total": 532,
+      "total": 533,
       "exported": 165,
-      "excluded": 367
+      "excluded": 368
     }
   },
   "manifest": {
-    "checksum": "e5a1e2ee",
+    "checksum": "4e41fef6",
     "algorithm": "fnv1a32"
   }
 }

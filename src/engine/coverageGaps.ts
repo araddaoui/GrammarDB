@@ -945,11 +945,12 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
     {
       id: 'NUM-IRREGULAR-PLURAL-002',
       pattern:
-        /\b(criterias|phenomenons|bacterias|analysises|crisises|thesises|hypothesises|datas|medias)\b/gi,
+        /\b(criterias|phenomenons|phenomenas|bacterias|analysises|crisises|thesises|hypothesises|datas|medias)\b/gi,
       replace: (m) => {
         const map: Record<string, string> = {
           criterias: 'criteria',
           phenomenons: 'phenomena',
+          phenomenas: 'phenomena',
           bacterias: 'bacteria',
           analysises: 'analyses',
           crisises: 'crises',
@@ -963,6 +964,25 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
       },
       category: 'NUM',
       rationale: 'The plural of this Greek/Latin noun is irregular: "criteria", "bacteria", "analyses".',
+    },
+    {
+      id: 'NUM-OVERREG-PLURAL-001',
+      pattern: /\b(womans|sheeps|lifes|wifes|teeths|passer-bys)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          womans: 'women',
+          sheeps: 'sheep',
+          lifes: 'lives',
+          wifes: 'wives',
+          teeths: 'teeth',
+          'passer-bys': 'passers-by',
+        };
+        const target = map[m[1].toLowerCase()];
+        return target ? matchCase(m[1], target) : null;
+      },
+      category: 'NUM',
+      rationale:
+        'These nouns take irregular plurals: "women", "sheep", "lives", "wives", "teeth", "passers-by".',
     },
     {
       id: 'NUM-SCALE-SINGULAR-001',
