@@ -97,6 +97,7 @@ export const MASS_NOUNS: ReadonlySet<string> = new Set([
   'firmware',
   'furniture',
   'hardware',
+  'homework',
   'information',
   'knowledge',
   'luggage',

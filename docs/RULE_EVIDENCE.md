@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **533**
-- Certified rules (`stable` or `candidate`): **489**, with hard failures or missing examples: **0**
+- Rules evaluated: **536**
+- Certified rules (`stable` or `candidate`): **492**, with hard failures or missing examples: **0**
 - Uncertified rules (`experimental`): **44**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
 - `verified-with-warnings`: **53**
-- `verified`: **479**
+- `verified`: **482**
 - `advisory-only`: **0**
 
 ## All rules
@@ -353,12 +353,15 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `PREP-WORRIED-ABOUT-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-WORRIED-ABOUT-002` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-CASE-LET-001` | PRON | stable | yes | verified | pass×1 | pass×1 |
+| `PRON-CASE-LET-002` | PRON | candidate | yes | verified | pass×1 | pass×1 |
+| `PRON-DOUBLE-POSS-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-HOMEWORK-IT-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-IT-DAY-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-OBJ-CASE-001` | PRON | candidate | yes | verified | pass×2 | pass×2 |
 | `PRON-PHRASAL-OBJECT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-POSS-APOSTROPHE-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-POSS-PRONOUN-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
+| `PRON-RECIPROCAL-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-REFLEXIVE-AGR-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-REFLEXIVE-HIMSELF-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |
 | `PRON-REFLEXIVE-OURSELF-001` | PRON | candidate | yes | verified | pass×1 | pass×1 |

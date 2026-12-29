@@ -6968,6 +6968,9 @@
       "WORD-ECONOMIC-NOUN-001",
       "WORD-COMPOUND-ADJ-001",
       "PRON-POSS-APOSTROPHE-001",
+      "PRON-DOUBLE-POSS-001",
+      "PRON-RECIPROCAL-001",
+      "PRON-CASE-LET-002",
       "BC-POSSESSIVE-ITS-001",
       "PRON-REFLEXIVE-OURSELF-001",
       "WORD-ORDER-FREQ-BE-001",
@@ -7153,13 +7156,13 @@
       "REL-WHOSE-OBJECT-001"
     ],
     "counts": {
-      "total": 533,
+      "total": 536,
       "exported": 165,
-      "excluded": 368
+      "excluded": 371
     }
   },
   "manifest": {
-    "checksum": "4e41fef6",
+    "checksum": "c3f952a9",
     "algorithm": "fnv1a32"
   }
 }

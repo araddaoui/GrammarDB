@@ -86,6 +86,17 @@ const CASES: Array<[string, string]> = [
   ['I have been knowing him for years.', 'I have known him for years.'],
   ['He has been to Paris last year.', 'He went to Paris last year.'],
   ['However I disagree.', 'However, I disagree.'],
+  ['A friend of me called.', 'A friend of mine called.'],
+  ['A colleague of her sent it.', 'A colleague of hers sent it.'],
+  ['They respect each others.', 'They respect each other.'],
+  ["They read each others' books.", "They read each other's books."],
+  ['They read each others books.', "They read each other's books."],
+  ['Let she decide.', 'Let her decide.'],
+  ['Let they decide.', 'Let them decide.'],
+  ["Let's to go home.", "Let's go home."],
+  ['Myself and John finished the report.', 'John and I finished the report.'],
+  ['Myself and my colleague completed the report.', 'My colleague and I completed the report.'],
+  ['The teacher gave us many homeworks.', 'The teacher gave us a lot of homework.'],
 ];
 
 const UNCHANGED: string[] = [
@@ -168,6 +179,25 @@ const UNCHANGED: string[] = [
   'The students are reading their books.',
   'I have two brothers.',
   'He speaks English very well.',
+  'A friend of mine called.',
+  'A photo of me is on the wall.',
+  'A cousin of hers arrived.',
+  'They respect each other.',
+  "They borrowed each other's books.",
+  'They read each other\'s books.',
+  'They helped each other often.',
+  'Let her decide.',
+  'Let him choose.',
+  'Let the student decide.',
+  'I saw her decide.',
+  'She helped the student write.',
+  "Let's go home.",
+  'She lets him leave.',
+  'John and I finished the report.',
+  'We must do our homework.',
+  'This is the same book like you described.',
+  'She likes him.',
+  'He has the same car like me.',
 ];
 
 test('Wave 1 high-frequency coverage families correct held-out errors', () => {

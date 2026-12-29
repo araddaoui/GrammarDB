@@ -1192,6 +1192,63 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
   return { number, agreement, person, head, start, end, coordinated };
 }
 
+// Verbs that take an object followed by a bare infinitive ("let her decide",
+// "made the child clean", "saw him leave"). That infinitive is not a finite
+// agreement verb, and an object pronoun after the governor is not a possessive
+// determiner.
+const BARE_INFINITIVE_GOVERNORS: ReadonlySet<string> = new Set([
+  'let', 'lets', 'make', 'makes', 'made', 'help', 'helps', 'helped',
+  'have', 'has', 'had', 'see', 'sees', 'saw', 'hear', 'hears', 'heard',
+  'watch', 'watches', 'watched', 'feel', 'feels', 'felt',
+  'notice', 'notices', 'noticed',
+]);
+
+const BARE_INFINITIVE_BLOCKERS: ReadonlySet<string> = new Set([
+  'who', 'whom', 'whose', 'which', 'and', 'but', 'or', 'so', 'yet',
+  'because', 'although', 'though', 'while', 'when', 'where', 'if',
+  'unless', 'until', 'since', 'as', 'than',
+]);
+
+/** True when the verb at `verbIndex` is the bare infinitive complement of a causative or perception verb. */
+function isBareInfinitiveComplement(terms: Term[], verbIndex: number): boolean {
+  let sawObject = false;
+  let sawNominalHead = false;
+  for (let j = verbIndex - 1; j >= Math.max(0, verbIndex - 5); j--) {
+    const term = terms[j];
+    if (/[,;:.!?]/.test(term.text) || /[,;:.!?]/.test(term.post ?? '')) return false;
+    if (BARE_INFINITIVE_GOVERNORS.has(term.normal)) return sawObject && sawNominalHead;
+    if (BARE_INFINITIVE_BLOCKERS.has(term.normal)) return false;
+    if (term.normal === 'that') {
+      const next = terms[j + 1];
+      if (next && (hasTag(next, 'Noun') || hasTag(next, 'Adjective'))) {
+        sawObject = true;
+        if (hasTag(next, 'Noun')) sawNominalHead = true;
+        continue;
+      }
+      return false;
+    }
+    if (hasTag(term, 'Adverb') || ['not', 'never', 'also', 'always', 'just', 'still'].includes(term.normal)) {
+      continue;
+    }
+    const isNominal =
+      hasTag(term, 'Noun') ||
+      hasTag(term, 'Pronoun') ||
+      ['me', 'him', 'her', 'us', 'them', 'you', 'it', 'she', 'he', 'they', 'we'].includes(term.normal);
+    if (
+      isNominal ||
+      hasTag(term, 'Determiner') ||
+      hasTag(term, 'Adjective') ||
+      hasTag(term, 'Number')
+    ) {
+      sawObject = true;
+      if (isNominal) sawNominalHead = true;
+      continue;
+    }
+    return false;
+  }
+  return false;
+}
+
 function isMandativeContext(terms: Term[], verbIndex: number): boolean {
   const window = terms.slice(Math.max(0, verbIndex - 8), verbIndex).map((term) => term.normal);
   const thatIndex = window.lastIndexOf('that');
@@ -1493,6 +1550,9 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       if (!isLikelyFiniteVerb(term, sentence.terms, i)) continue;
       if (isMandativeContext(sentence.terms, i)) continue;
       if (isSubjunctiveContext(sentence.terms, i)) continue;
+      // "let her decide", "made the child clean", "saw him leave": the bare
+      // infinitive after a causative/perception object does not agree with it.
+      if (isBareInfinitiveComplement(sentence.terms, i)) continue;
 
       // "did the team fail" / "can the team fail": the auxiliary already
       // carries agreement and the main verb is a bare infinitive.
@@ -1605,6 +1665,18 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       if (
         HUMAN_COLLECTIVES.has(subject.head.normal) &&
         ['are', 'were', 'have', 'do'].includes(term.normal)
+      ) {
+        continue;
+      }
+
+      // "like" as a preposition in a "the same/such + noun" comparison is not a
+      // finite verb: "the same book like you" must not become "the same book
+      // likes you". ("She likes him" is unaffected: there the verb is inflected.)
+      if (
+        term.normal === 'like' &&
+        /\b(?:the\s+(?:very\s+)?same|such)\s+[a-z]+\s+$/i.test(
+          sentence.text.slice(0, term.start - sentence.start)
+        )
       ) {
         continue;
       }
@@ -4335,6 +4407,7 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
   // "His friend and he". Object pronouns in subject coordination.
   const OBJECT_SUBJECT: Record<string, string> = {
     me: 'I',
+    myself: 'I',
     him: 'he',
     her: 'she',
     us: 'we',
@@ -4352,7 +4425,7 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     return /(?:ed|ing)$/.test(lower) || IRREGULAR_VERB_FORMS.has(lower);
   };
   const OBJECT_AND_POSSESSIVE =
-    /\b(Me|Him|Her|Us|Them)\s+and\s+(my|his|her|our|their)\s+([a-z]+)\b/gi;
+    /\b(Me|Him|Her|Us|Them|Myself)\s+and\s+(my|his|her|our|their)\s+([a-z]+)\b/gi;
   while ((match = OBJECT_AND_POSSESSIVE.exec(text)) !== null) {
     const subject = OBJECT_SUBJECT[match[1].toLowerCase()];
     if (!subject) continue;
@@ -4382,7 +4455,7 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
       )
     );
   }
-  const OBJECT_AND_NAME = /\b(Me|Him|Her|Us|Them)\s+and\s+([A-Z][a-z]+)\b/g;
+  const OBJECT_AND_NAME = /\b(Me|Him|Her|Us|Them|Myself)\s+and\s+([A-Z][a-z]+)\b/g;
   while ((match = OBJECT_AND_NAME.exec(text)) !== null) {
     const subject = OBJECT_SUBJECT[match[1].toLowerCase()];
     if (!subject) continue;
@@ -4400,7 +4473,7 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     if (!isSubjectPosition) continue;
     // Traditional courtesy order keeps "Me and Sarah" -> "Sarah and I";
     // other object pronouns in subject coordination take natural order.
-    const isMe = match[1].toLowerCase() === 'me';
+    const isMe = match[1].toLowerCase() === 'me' || match[1].toLowerCase() === 'myself';
     const subjectName = `${subject.charAt(0).toUpperCase()}${subject.slice(1)}`;
     const replacement = isMe
       ? `${match[2]} and ${subject}`
@@ -6146,6 +6219,10 @@ function addArticleAndWordFormCandidates(text: string, sentences: Sentence[]): C
       if (j < 0) continue;
       const determiner = terms[j];
       if (!isDeterminerTerm(determiner)) continue;
+      // "let her decide", "I saw her leave": "her" is the object of the
+      // causative/perception verb, not a possessive determiner, and the bare
+      // infinitive must not become a noun ("her decision").
+      if (isBareInfinitiveComplement(terms, i)) continue;
       const between = sentence.text.slice(
         determiner.end - sentence.start,
         term.start - sentence.start

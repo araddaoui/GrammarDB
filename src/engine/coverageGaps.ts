@@ -235,6 +235,88 @@ function matchCase(sample: string, target: string): string {
   return target;
 }
 
+// Words that can follow a pluralized reciprocal ("each others", "one anothers")
+// when it is a plain object rather than a possessive: "They help each others
+// often", "Each others were late". Any other word is read as the possessed
+// noun: "each others books" -> "each other's books".
+const RECIPROCAL_NON_POSSESSIVE_NEXT: ReadonlySet<string> = new Set([
+  // Auxiliaries and modals.
+  'is', 'am', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had',
+  'do', 'does', 'did', 'can', 'could', 'will', 'would', 'shall', 'should', 'may',
+  'might', 'must', "don't", "doesn't", "didn't", "isn't", "aren't", "wasn't",
+  "weren't", "can't", "couldn't", "won't", "wouldn't", "shouldn't", "mustn't",
+  // Lexical verbs that commonly follow a reciprocal object.
+  'go', 'goes', 'went', 'come', 'comes', 'came', 'get', 'gets', 'got', 'make',
+  'makes', 'made', 'take', 'takes', 'took', 'give', 'gives', 'gave', 'know',
+  'knows', 'knew', 'think', 'thinks', 'thought', 'see', 'sees', 'saw', 'look',
+  'looks', 'looked', 'feel', 'feels', 'felt', 'seem', 'seems', 'seemed',
+  'become', 'becomes', 'became', 'remain', 'remains', 'remained', 'stay',
+  'stays', 'stayed', 'live', 'lived', 'work', 'worked', 'play', 'plays',
+  'played', 'talk', 'talks', 'talked', 'speak', 'speaks', 'spoke', 'argue',
+  'argues', 'argued', 'fight', 'fights', 'fought', 'agree', 'agrees', 'agreed',
+  'disagree', 'disagrees', 'disagreed', 'help', 'helps', 'helped', 'support',
+  'supports', 'supported', 'trust', 'trusts', 'trusted', 'respect', 'respects',
+  'respected', 'love', 'loves', 'loved', 'like', 'likes', 'liked', 'hate',
+  'hates', 'hated', 'meet', 'meets', 'met', 'share', 'shares', 'shared',
+  'compete', 'competes', 'competed', 'learn', 'learns', 'learned', 'learnt',
+  'teach', 'teaches', 'taught', 'keep', 'keeps', 'kept', 'let', 'lets', 'call',
+  'calls', 'called', 'text', 'texts', 'texted', 'email', 'emails', 'emailed',
+  'contact', 'contacts', 'contacted', 'greet', 'greets', 'greeted', 'hug',
+  'hugs', 'hugged', 'kiss', 'kisses', 'kissed', 'marry', 'marries', 'married',
+  'date', 'dates', 'dated', 'blame', 'blames', 'blamed', 'thank', 'thanks',
+  'thanked', 'forgive', 'forgives', 'forgave', 'understand', 'understands',
+  'understood', 'annoy', 'annoys', 'annoyed', 'bother', 'bothers', 'bothered',
+  'hurt', 'hurts', 'tease', 'teases', 'teased', 'encourage', 'encourages',
+  'encouraged', 'inspire', 'inspires', 'inspired', 'motivate', 'motivates',
+  'motivated', 'challenge', 'challenges', 'challenged', 'push', 'pushes',
+  'pushed', 'pull', 'pulls', 'pulled', 'chase', 'chases', 'chased', 'find',
+  'finds', 'found', 'lose', 'loses', 'lost', 'leave', 'leaves', 'left',
+  'follow', 'follows', 'followed', 'lead', 'leads', 'led', 'join', 'joins',
+  'joined', 'visit', 'visits', 'visited', 'invite', 'invites', 'invited',
+  'send', 'sends', 'sent', 'write', 'writes', 'wrote', 'read', 'reads', 'buy',
+  'buys', 'bought', 'sell', 'sells', 'sold', 'pay', 'pays', 'paid', 'owe',
+  'owes', 'owed', 'borrow', 'borrows', 'borrowed', 'lend', 'lends', 'lent',
+  'show', 'shows', 'showed', 'tell', 'tells', 'told', 'ask', 'asks', 'asked',
+  'answer', 'answers', 'answered', 'surprise', 'surprises', 'surprised',
+  'kill', 'kills', 'killed', 'hit', 'hits', 'bite', 'bites', 'bit', 'begin',
+  'begins', 'began', 'start', 'starts', 'started', 'stop', 'stops', 'stopped',
+  'continue', 'continues', 'continued', 'try', 'tries', 'tried', 'want',
+  'wants', 'wanted', 'wish', 'wishes', 'wished', 'hope', 'hopes', 'hoped',
+  'choose', 'chooses', 'chose', 'decide', 'decides', 'decided', 'plan', 'plans',
+  'planned', 'prepare', 'prepares', 'prepared', 'wait', 'waits', 'waited',
+  'listen', 'listens', 'listened', 'watch', 'watches', 'watched', 'hear',
+  'hears', 'heard', 'smile', 'smiles', 'smiled', 'laugh', 'laughs', 'laughed',
+  'cry', 'cries', 'cried', 'shout', 'shouts', 'shouted', 'whisper', 'whispers',
+  'whispered', 'nod', 'nods', 'nodded', 'wave', 'waves', 'waved', 'shrug',
+  'shrugs', 'shrugged', 'dance', 'dances', 'danced', 'sing', 'sings', 'sang',
+  'cook', 'cooks', 'cooked', 'eat', 'eats', 'ate', 'drink', 'drinks', 'drank',
+  'sleep', 'sleeps', 'slept', 'sit', 'sits', 'sat', 'stand', 'stands', 'stood',
+  'walk', 'walks', 'walked', 'run', 'runs', 'ran', 'drive', 'drives', 'drove',
+  'travel', 'travels', 'travelled', 'traveled',
+  // Adverbs, conjunctions, prepositions, determiners and pronouns.
+  'not', 'no', 'often', 'always', 'never', 'sometimes', 'usually', 'rarely',
+  'seldom', 'already', 'still', 'just', 'also', 'too', 'only', 'even', 'really',
+  'truly', 'deeply', 'greatly', 'well', 'badly', 'together', 'again', 'once',
+  'twice', 'soon', 'later', 'now', 'then', 'here', 'there', 'back', 'away',
+  'apart', 'constantly', 'regularly', 'frequently', 'occasionally', 'politely',
+  'openly', 'mutually', 'fully', 'completely', 'totally', 'either', 'neither',
+  'otherwise', 'instead', 'much', 'very', 'quite', 'rather', 'almost', 'nearly',
+  'ever', 'the', 'a', 'an', 'this', 'that', 'these', 'those', 'my', 'your',
+  'his', 'her', 'our', 'their', 'its', 'in', 'at', 'on', 'with', 'to', 'for',
+  'from', 'by', 'about', 'of', 'into', 'onto', 'over', 'under', 'between',
+  'among', 'through', 'during', 'before', 'after', 'and', 'or', 'but', 'nor',
+  'yet', 'than', 'as', 'if', 'when', 'while', 'because', 'although', 'though',
+  'whether', 'who', 'whom', 'whose', 'which', 'what', 'some', 'any', 'many',
+  'few', 'several', 'both', 'each', 'all', 'every',
+]);
+
+function reciprocalPossessiveFollows(apostrophe: string | undefined, nextWord: string | undefined): boolean {
+  if (apostrophe) return true;
+  if (!nextWord) return false;
+  if (/ly$/i.test(nextWord)) return false;
+  return !RECIPROCAL_NON_POSSESSIVE_NEXT.has(nextWord.toLowerCase());
+}
+
 function isSentenceStart(text: string, index: number): boolean {
   let i = index - 1;
   while (i >= 0 && /\s/.test(text[i])) i--;
@@ -1277,6 +1359,62 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
       rationale: 'A possessive pronoun does not take an apostrophe-s.',
     },
     {
+      id: 'PRON-DOUBLE-POSS-001',
+      pattern:
+        /\b((?:a|an|another|any|some|each|every|no|that|this|these|those|\d+)\s+(?:[a-z]+\s+)?(?:friend|friends|cousin|cousins|colleague|colleagues|brother|brothers|sister|sisters|relative|relatives|neighbour|neighbours|neighbor|neighbors|classmate|classmates|roommate|roommates|coworker|coworkers|acquaintance|acquaintances|partner|partners|student|students|client|clients))\s+of\s+(me|him|her|us|them|you)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          me: 'mine',
+          him: 'his',
+          her: 'hers',
+          us: 'ours',
+          them: 'theirs',
+          you: 'yours',
+        };
+        const target = map[m[2].toLowerCase()];
+        return target ? `${m[1]} of ${matchCase(m[2], target)}` : null;
+      },
+      category: 'PRON',
+      rationale:
+        'A double possessive requires the possessive pronoun: "a friend of mine", "a cousin of hers".',
+    },
+    {
+      id: 'PRON-RECIPROCAL-001',
+      // The lookahead captures a following word without consuming it, so the
+      // possessive decision can be made from context: "each others books" and
+      // "each others' books" both become "each other's books", while "They
+      // help each others often" becomes "They help each other often".
+      pattern:
+        /\b(each\s+others|one\s+anothers)(['’])?(?=\s+([A-Za-z]+)\b|\s*$|\s*[,.;:!?])/gi,
+      replace: (m) => {
+        const lower = m[1].toLowerCase();
+        const base = lower.startsWith('each') ? 'each other' : 'one another';
+        if (!reciprocalPossessiveFollows(m[2], m[3])) return matchCase(m[1], base);
+        const apostrophe = m[2] ?? "'";
+        return matchCase(m[1], `${base}${apostrophe}s`);
+      },
+      category: 'PRON',
+      rationale:
+        'The reciprocal pronoun is "each other" or "one another": uninflected as an object, possessive with -\'s ("each other\'s").',
+    },
+    {
+      id: 'PRON-CASE-LET-002',
+      pattern: /\b(let|lets)\s+(she|he|they|we)\b/gi,
+      replace: (m) => {
+        const map: Record<string, string> = {
+          she: 'her',
+          he: 'him',
+          they: 'them',
+          we: 'us',
+        };
+        const target = map[m[2].toLowerCase()];
+        return target ? `${m[1]} ${matchCase(m[2], target)}` : null;
+      },
+      category: 'PRON',
+      rationale:
+        'Imperative or causative "let" takes the objective pronoun: "let her", "let him".',
+    },
+    {
       id: 'BC-POSSESSIVE-ITS-001',
       pattern:
         /\b(it's)\s+(tail|head|body|name|color|colour|size|shape|purpose|role|function|value|price|cost|owner|author|title|content|result|effect|impact|structure|design|surface|edge|door|wheels|engine|battery|screen|key|handle|lid|cover|pages|legs|arms|eyes|ears|nose|mouth|fur|wings|roots|leaves|branches)\b/gi,
@@ -2056,6 +2194,9 @@ function addMeasureAndQuantifierCandidates(
   const eachPlural = /\beach\s+([a-z]+s)\s+([a-z]+)\b/gi;
   while ((match = eachPlural.exec(text)) !== null) {
     const noun = match[1].toLowerCase();
+    // "each others" is a mis-inflected reciprocal pronoun, owned by
+    // PRON-RECIPROCAL-001; it is never "each" + the plural noun "others".
+    if (noun === 'others') continue;
     if (!isCountPlural(noun) || SINGULAR_LOOKING_PLURALS.has(noun)) continue;
     const singularBase = singularizeNoun(noun);
     if (singularBase === noun) continue;
@@ -2501,13 +2642,15 @@ function addVerbPatternCandidates(
 ): void {
   let match: RegExpExecArray | null;
 
-  // "made me to rewrite" / "let him to leave" -> bare infinitive.
+  // "made me to rewrite" / "let him to leave" / "let's to go" -> bare infinitive.
   const causativeTo =
-    /\b(made|let|make|makes|lets)\s+(me|him|her|us|them|you|it|(?:the\s+)?(?:students?|workers?|employees?|children|people|participants?|researchers?|authors?|members?|team|staff))\s+to\s+([a-z]+)\b/gi;
+    /\b(?:(made|let|make|makes|lets)\s+(me|him|her|us|them|you|it|(?:the\s+)?(?:students?|workers?|employees?|children|people|participants?|researchers?|authors?|members?|team|staff))|(let['’]s))\s+to\s+([a-z]+)\b/gi;
   while ((match = causativeTo.exec(text)) !== null) {
-    const verb = match[3].toLowerCase();
+    const verb = match[4].toLowerCase();
     if (!BASE_VERBS.has(verb)) continue;
-    const replacement = `${match[1]} ${match[2]} ${match[3]}`;
+    const replacement = match[3]
+      ? `${match[3]} ${match[4]}`
+      : `${match[1]} ${match[2]} ${match[4]}`;
     emit(
       out,
       text,
@@ -2517,7 +2660,7 @@ function addVerbPatternCandidates(
       replacement,
       0.98,
       'SYN',
-      `The causative "${match[1]}" takes a bare infinitive, not "to ${match[3]}".`
+      `The causative "${match[3] ?? match[1]}" takes a bare infinitive, not "to ${match[4]}".`
     );
   }
 

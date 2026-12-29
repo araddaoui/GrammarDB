@@ -596,3 +596,80 @@ test('irregular overregularized plurals are corrected and correct forms stay', (
   assert.deepEqual(replacements('The sheep were eating.', 'NUM-OVERREG-PLURAL-001'), []);
   assert.deepEqual(replacements('His wives left early.', 'NUM-OVERREG-PLURAL-001'), []);
 });
+
+test('double-possessive, reciprocal and let-object pronouns are corrected with restraint', () => {
+  // PRON-DOUBLE-POSS-001: double possessives take a possessive pronoun.
+  assert.deepEqual(replacements('A friend of me called.', 'PRON-DOUBLE-POSS-001'), [
+    'A friend of me->A friend of mine',
+  ]);
+  assert.deepEqual(replacements('A colleague of her sent it.', 'PRON-DOUBLE-POSS-001'), [
+    'A colleague of her->A colleague of hers',
+  ]);
+  // An ordinary "of" phrase is not a double possessive: "a photo of me".
+  assert.deepEqual(replacements('A photo of me is on the wall.', 'PRON-DOUBLE-POSS-001'), []);
+  assert.deepEqual(replacements('A friend of mine called.', 'PRON-DOUBLE-POSS-001'), []);
+
+  // PRON-RECIPROCAL-001: uninflected as an object, possessive with -'s.
+  assert.deepEqual(replacements('They respect each others.', 'PRON-RECIPROCAL-001'), [
+    'each others->each other',
+  ]);
+  assert.deepEqual(replacements("They read each others' books.", 'PRON-RECIPROCAL-001'), [
+    "each others'->each other's",
+  ]);
+  assert.deepEqual(replacements('They read each others books.', 'PRON-RECIPROCAL-001'), [
+    "each others->each other's",
+  ]);
+  assert.deepEqual(replacements('They helped each others often.', 'PRON-RECIPROCAL-001'), [
+    'each others->each other',
+  ]);
+  assert.deepEqual(replacements("They borrowed each other's books.", 'PRON-RECIPROCAL-001'), []);
+
+  // PRON-CASE-LET-002: "let" takes an objective pronoun.
+  assert.deepEqual(replacements('Let she decide.', 'PRON-CASE-LET-002'), ['Let she->Let her']);
+  assert.deepEqual(replacements('Let they decide.', 'PRON-CASE-LET-002'), ['Let they->Let them']);
+  assert.deepEqual(replacements('Let her decide.', 'PRON-CASE-LET-002'), []);
+});
+
+test('causative and perception objects are not agreement subjects or possessives', () => {
+  // The bare infinitive stays uninflected and "her" stays an object pronoun.
+  for (const sentence of [
+    'Let her decide.',
+    'Let the student decide.',
+    'I saw her decide.',
+    'I helped her choose.',
+    'She helped the student write.',
+    'They made the child clean the room.',
+  ]) {
+    const conflicting = analyzeBroadCoverage(sentence, [])
+      .map((candidate) => candidate.ruleId)
+      .filter((ruleId) =>
+        ['BC-SVA-SINGULAR-001', 'BC-SVA-PLURAL-001', 'WORD-NOUN-FORM-001'].includes(ruleId)
+      );
+    assert.deepEqual(conflicting, [], `causative/perception complement was edited: ${sentence}`);
+  }
+  // A genuine noun-form error after "made a ..." is still fixed.
+  assert.deepEqual(replacements('The committee made a unanimous decide.', 'WORD-NOUN-FORM-001'), [
+    'decide->decision',
+  ]);
+});
+
+test('wave-1 guards, myself coordination, let us and homework mass noun behave', () => {
+  // "like" after "the same/such + noun" is a preposition, not a finite verb.
+  assert.deepEqual(replacements('This is the same book like you described.', 'BC-SVA-SINGULAR-001'), []);
+  assert.deepEqual(replacements('He has the same car like me.', 'BC-SVA-SINGULAR-001'), []);
+  // "myself" in subject coordination is corrected by the coordination rules.
+  assert.deepEqual(replacements('Myself and John finished the report.', 'AGR-PRON-SUBJECT-COORD-002'), [
+    'Myself and John->John and I',
+  ]);
+  assert.deepEqual(
+    replacements('Myself and my colleague completed the report.', 'AGR-PRON-SUBJECT-COORD-001'),
+    ['Myself and my colleague->My colleague and I']
+  );
+  assert.deepEqual(replacements('Between myself and my colleague, it works.', 'AGR-PRON-SUBJECT-COORD-001'), []);
+  // "let's to + verb" takes the bare infinitive.
+  assert.deepEqual(replacements("Let's to go home.", 'VAL-CAUSATIVE-BARE-001'), ["Let's to go->Let's go"]);
+  // "homework" is a mass noun.
+  assert.deepEqual(replacements('The teacher gave us many homeworks.', 'NOUN-MASS-HOMEWORK-001'), [
+    'many homeworks->a lot of homework',
+  ]);
+});
