@@ -32,6 +32,7 @@ import {
   isPastParticipleToken,
 } from './danglingModifiers';
 import { isKnownWord } from './spellcheck';
+import nlp from 'compromise';
 
 const IRREGULAR_SINGULAR_TO_PLURAL: Readonly<Record<string, string>> = Object.freeze({
   child: 'children',
@@ -141,7 +142,7 @@ const BASE_VERBS = new Set([
   'borrow', 'lend', 'repeat', 'answer', 'respond', 'reply', 'succeed', 'complete',
   'escape', 'invite', 'join', 'celebrate', 'participate', 'contribute', 'volunteer',
   'donate', 'organize', 'organise', 'protect', 'save', 'spend', 'waste', 'forget',
-  'remember', 'choose', 'promise', 'offer', 'manage', 'fail', 'pretend', 'claim',
+  'steal', 'imagine', 'lose', 'remember', 'choose', 'promise', 'offer', 'manage', 'fail', 'pretend', 'claim',
   'tend', 'hesitate', 'struggle', 'insist', 'wake',
   'collaborate', 'cooperate', 'negotiate', 'participate', 'specialize', 'specialise',
   'concentrate', 'focus', 'rely', 'depend',
@@ -409,7 +410,11 @@ function doSupportFor(
     return null;
   }
   const past = baseVerbFromPast(lower);
-  if (past && /(?:ed|ew|ought|elt|ade|ook|ave|ote|ent|egan|aw)$/.test(lower)) {
+  if (
+    past &&
+    (baseFromIrregular(lower) ||
+      /(?:ed|ew|ought|elt|ade|ook|ave|ote|ent|egan|aw)$/.test(lower))
+  ) {
     return { auxiliary: 'did', base: past };
   }
   if (['he', 'she', 'it'].includes(pronoun.toLowerCase())) {
@@ -2745,6 +2750,28 @@ function addVerbPatternCandidates(
     );
   }
 
+  // British "practise" (verb) + to-infinitive -> gerund. The American
+  // spelling "practice to improve" is deliberately left alone: it is commonly
+  // a legitimate purpose infinitive.
+  const britishPractiseTo =
+    /\b(practise|practises|practised|practising)\s+to\s+([a-z]+)\b/gi;
+  while ((match = britishPractiseTo.exec(text)) !== null) {
+    const verb = match[2].toLowerCase();
+    if (!BASE_VERBS.has(verb) || verb.endsWith('ing')) continue;
+    const replacement = `${match[1]} ${matchCase(match[1], toGerund(verb))}`;
+    emit(
+      out,
+      text,
+      'VAL-GERUND-EXT-001',
+      match.index,
+      match.index + match[0].length,
+      replacement,
+      0.98,
+      'SYN',
+      `"${match[1]}" takes a gerund complement: "${match[1]} ${toGerund(verb)}".`
+    );
+  }
+
   // "insisted to pay" -> "insisted on paying".
   const insistTo = /\b(insists|insisted|insist)\s+to\s+([a-z]+)\b/gi;
   while ((match = insistTo.exec(text)) !== null) {
@@ -2965,7 +2992,7 @@ function addAdverbAndWordOrderCandidates(
 
   // "Rarely he explains" -> "Rarely does he explain".
   const negativeInversion =
-    /\b(Rarely|Seldom|Never|Hardly|Scarcely|rarely|seldom|never|hardly|scarcely)\s+(he|she|it|they|we|you|I)\s+([a-z]+)\b/g;
+    /\b(Rarely|Seldom|Never|Hardly|Scarcely|Little|rarely|seldom|never|hardly|scarcely|little)\s+(he|she|it|they|we|you|I)\s+([a-z]+)\b/g;
   while ((match = negativeInversion.exec(text)) !== null) {
     const adverb = match[1];
     const pronoun = match[2];
@@ -2993,27 +3020,9 @@ function addAdverbAndWordOrderCandidates(
       continue;
     }
     if (PERCEPTION_OR_COPULA_VERBS.has(verb)) continue;
-    let auxiliary: string;
-    let base: string | null;
-    if (baseVerbFromPast(verb) && /(?:ed|ew|ought|elt|ade|ook|ave|ote|ent|egan|aw)$/.test(verb)) {
-      base = baseVerbFromPast(verb);
-      auxiliary = 'did';
-    } else if (['he', 'she', 'it'].includes(pronoun.toLowerCase())) {
-      base = baseVerbFromThirdPerson(verb);
-      if (!base) continue;
-      auxiliary = 'does';
-    } else {
-      const fromPresent = baseFromPresent(verb);
-      if (!fromPresent) {
-        // A bare present base form after a plural/first/second subject.
-        base = BASE_VERBS.has(verb) ? verb : null;
-        if (!base) continue;
-      } else {
-        base = fromPresent;
-      }
-      auxiliary = 'do';
-    }
-    if (!base) continue;
+    const support = doSupportFor(pronoun, verb);
+    if (!support) continue;
+    const { auxiliary, base } = support;
     const replacement = `${adverb} ${auxiliary} ${pronoun} ${base}`;
     emit(
       out,
@@ -3603,6 +3612,477 @@ function addNonFinitenessCandidates(
   }
 }
 
+/** True when the next sentence terminator after `position` is a question mark. */
+function isQuestionAt(text: string, position: number): boolean {
+  const rest = text.slice(position);
+  const terminator = /[.!?]/.exec(rest);
+  return terminator !== null && terminator[0] === '?';
+}
+
+/**
+ * Additional tense/aspect, polarity and purpose frames that are recognised
+ * from the surface string. Every edit reuses an existing auto-eligible rule
+ * id so no new canonical rule has to be registered.
+ */
+function addAdditionalTenseAndFrameCandidates(
+  text: string,
+  out: CorrectionCandidate[]
+): void {
+  let match: RegExpExecArray | null;
+  const AUX_OR_MODAL = new Set([
+    'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'do', 'does', 'did', 'has', 'have', 'had',
+    'can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must',
+  ]);
+  const PAST_MARKER =
+    /\b(?:yesterday|last\s+(?:night|week|month|year|decade|century)|(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year|decade)s?\s+ago|previously|formerly|in\s+(?:19|20)\d{2})\b/i;
+
+  // Past-time modal frame: "I must go ... yesterday" -> "I had to go ...";
+  // "last year I can swim" -> "last year I could swim".
+  {
+    const MODAL_PAST = /\b(must|can)\s+([a-z]+)\b/gi;
+    while ((match = MODAL_PAST.exec(text)) !== null) {
+      const modal = match[1].toLowerCase();
+      const verb = match[2].toLowerCase();
+      if (AUX_OR_MODAL.has(verb)) continue;
+      const info = presentVerbInfo(verb);
+      const isBase =
+        (info !== null &&
+          info.agreement === 'non-third-singular' &&
+          info.base === verb) ||
+        BASE_VERBS.has(verb);
+      if (!isBase) continue;
+      // Clause-local past-time anchor: split at sentence punctuation/commas.
+      let clauseStart = 0;
+      let clauseEnd = text.length;
+      for (const delimiter of ['.', ';', ',', '?', '!']) {
+        const before = text.lastIndexOf(delimiter, match.index - 1);
+        if (before + 1 > clauseStart) clauseStart = before + 1;
+        const after = text.indexOf(delimiter, match.index + match[0].length);
+        if (after >= 0 && after < clauseEnd) clauseEnd = after;
+      }
+      if (!PAST_MARKER.test(text.slice(clauseStart, clauseEnd))) continue;
+      const replacement =
+        modal === 'must'
+          ? `${matchCase(match[1], 'had')} to ${match[2]}`
+          : `${matchCase(match[1], 'could')} ${match[2]}`;
+      emit(
+        out,
+        text,
+        'TNS-PAST-FRAME-001',
+        match.index,
+        match.index + match[0].length,
+        replacement,
+        0.99,
+        'TNS',
+        `A modal in a past-time frame takes its past form: "${replacement}".`
+      );
+    }
+  }
+
+  // Future progressive in an explicit future time frame:
+  // "At this time tomorrow I will travel" -> "... I will be traveling".
+  {
+    const STATIVE_VERBS = new Set([
+      'be', 'have', 'has', 'had', 'do', 'does', 'did', 'know', 'believe',
+      'understand', 'like', 'love', 'hate', 'want', 'need', 'prefer', 'own',
+      'belong', 'seem', 'appear', 'cost', 'weigh', 'contain', 'consist',
+      'exist', 'matter', 'mean', 'remember', 'forget', 'realize', 'realise',
+      'recognize', 'recognise', 'agree', 'disagree', 'promise', 'doubt',
+      'wish', 'hope', 'expect', 'feel', 'think', 'mind', 'care', 'depend',
+      'deserve', 'fit', 'suit', 'lack', 'include', 'involve', 'require',
+      'possess', 'equal', 'resemble', 'tend',
+    ]);
+    const FUTURE_PROGRESSIVE =
+      /\b((?:at\s+)?this\s+time\s+(?:tomorrow|tonight|next\s+\w+))\b([^.;!?]{0,60}?)\b(will|shall)\s+([a-z]+)\b/gi;
+    while ((match = FUTURE_PROGRESSIVE.exec(text)) !== null) {
+      const verb = match[4].toLowerCase();
+      if (STATIVE_VERBS.has(verb) || AUX_OR_MODAL.has(verb)) continue;
+      if (verb.endsWith('ing')) continue;
+      const info = presentVerbInfo(verb);
+      const isBase =
+        (info !== null &&
+          info.agreement === 'non-third-singular' &&
+          info.base === verb) ||
+        BASE_VERBS.has(verb);
+      if (!isBase) continue;
+      const base = info?.base ?? verb;
+      const start = match.index + match[0].lastIndexOf(match[3]);
+      const end = match.index + match[0].length;
+      const verbStart = end - match[4].length;
+      const replacement = `${match[3]}${text.slice(
+        start + match[3].length,
+        verbStart
+      )}be ${matchCase(match[4], toGerund(base))}`;
+      emit(
+        out,
+        text,
+        'TNS-FUTURE-TIME-CLAUSE-001',
+        start,
+        end,
+        replacement,
+        0.99,
+        'TNS',
+        `A future time frame ("${match[1]}") with an action verb takes the future progressive "${replacement}".`
+      );
+    }
+  }
+
+  // "It is the first time I visit this city" -> "... I have visited ...".
+  {
+    const FIRST_TIME =
+      /\b(It|This|That)\s+is\s+the\s+first\s+time\s+(I|you|he|she|we|they|it)\s+([a-z]+)\b/gi;
+    while ((match = FIRST_TIME.exec(text)) !== null) {
+      const pronoun = match[2];
+      const pronounLower = pronoun.toLowerCase();
+      const verb = match[3].toLowerCase();
+      if (AUX_OR_MODAL.has(verb) || verb.endsWith('ing')) continue;
+      const info = presentVerbInfo(verb);
+      if (!info) continue;
+      const singularThird = ['he', 'she', 'it'].includes(pronounLower);
+      if (singularThird) {
+        if (
+          info.agreement !== 'third-singular' ||
+          thirdPersonSingular(info.base) !== verb
+        ) {
+          continue;
+        }
+      } else if (
+        info.agreement !== 'non-third-singular' ||
+        info.base !== verb
+      ) {
+        continue;
+      }
+      const auxiliary = singularThird ? 'has' : 'have';
+      const participle = baseToPastParticiple(info.base);
+      if (!participle) continue;
+      const start = match.index + match[0].lastIndexOf(match[2]);
+      const end = match.index + match[0].length;
+      const replacement = `${pronoun} ${auxiliary} ${matchCase(
+        match[3],
+        participle
+      )}`;
+      emit(
+        out,
+        text,
+        'SYN-AUX-MISSING-PERFECT-001',
+        start,
+        end,
+        replacement,
+        0.99,
+        'SYN',
+        `"It is the first time" introduces a present-perfect clause: "${replacement}".`
+      );
+    }
+  }
+
+  // "this is the best film I ever saw" -> "... I have ever seen".
+  {
+    const SUPERLATIVE_EVER =
+      /\b(It|This|That)\s+is\s+the\s+(?:best|worst|greatest|finest|biggest|largest|smallest|highest|lowest|most\s+[a-z]+|[a-z]+est)\s+[a-z]+\s+(I|you|he|she|we|they|it)\s+ever\s+([a-z]+)\b/gi;
+    while ((match = SUPERLATIVE_EVER.exec(text)) !== null) {
+      const pronoun = match[2];
+      const pronounLower = pronoun.toLowerCase();
+      const verb = match[3].toLowerCase();
+      if (AUX_OR_MODAL.has(verb)) continue;
+      const base = baseFromIrregular(verb) ?? (/ed$/.test(verb) ? baseVerbFromPast(verb) : null);
+      if (!base) continue;
+      const participle = baseToPastParticiple(base);
+      if (!participle) continue;
+      const auxiliary = ['he', 'she', 'it'].includes(pronounLower)
+        ? 'has'
+        : 'have';
+      const tail = `${pronoun} ever ${match[3]}`;
+      if (!match[0].endsWith(tail)) continue;
+      const start = match.index + match[0].length - tail.length;
+      const end = match.index + match[0].length;
+      const replacement = `${pronoun} ${auxiliary} ever ${matchCase(
+        match[3],
+        participle
+      )}`;
+      emit(
+        out,
+        text,
+        'SYN-AUX-MISSING-PERFECT-001',
+        start,
+        end,
+        replacement,
+        0.99,
+        'SYN',
+        `A superlative with "ever" takes the present perfect: "${replacement}".`
+      );
+    }
+  }
+
+  // "It is two years since I have seen him" -> "since I saw him".
+  {
+    const SINCE_PERFECT =
+      /\b(It|This|That)\s+(?:is|has\s+been)\s+[^.;!?]{1,60}?\bsince\s+(I|you|he|she|we|they|it)\s+(have|has)\s+([a-z]+)\b/gi;
+    while ((match = SINCE_PERFECT.exec(text)) !== null) {
+      const verb = match[4].toLowerCase();
+      if (verb === 'been' || verb.endsWith('ing')) continue;
+      const base = baseFromIrregular(verb) ?? baseVerbFromPast(verb);
+      if (!base) continue;
+      const past = baseToPastTense(base);
+      if (!past) continue;
+      const tail = `${match[3]} ${match[4]}`;
+      if (!match[0].endsWith(tail)) continue;
+      const start = match.index + match[0].length - tail.length;
+      const end = match.index + match[0].length;
+      const replacement = matchCase(match[3], past);
+      emit(
+        out,
+        text,
+        'TNS-PAST-FRAME-001',
+        start,
+        end,
+        replacement,
+        0.99,
+        'TNS',
+        `A "since" clause framed by "It is ... years" takes the simple past "${replacement}".`
+      );
+    }
+  }
+
+  // "since I was a child I live here" -> "since I was a child I have lived here".
+  {
+    const SINCE_PAST_MAIN =
+      /\bsince\s+(I|you|he|she|we|they|it)\s+(was|were)\s+([^,.;!?]{1,50}?)(?:,)?\s+(I|you|he|she|we|they|it)\s+([a-z]+)\b/gi;
+    while ((match = SINCE_PAST_MAIN.exec(text)) !== null) {
+      const mainPronoun = match[4];
+      const mainLower = mainPronoun.toLowerCase();
+      const verb = match[5].toLowerCase();
+      if (AUX_OR_MODAL.has(verb) || verb.endsWith('ing')) continue;
+      const info = presentVerbInfo(verb);
+      if (!info) continue;
+      const singularThird = ['he', 'she', 'it'].includes(mainLower);
+      if (singularThird) {
+        if (
+          info.agreement !== 'third-singular' ||
+          thirdPersonSingular(info.base) !== verb
+        ) {
+          continue;
+        }
+      } else if (
+        info.agreement !== 'non-third-singular' ||
+        info.base !== verb
+      ) {
+        continue;
+      }
+      const participle = baseToPastParticiple(info.base);
+      if (!participle) continue;
+      const auxiliary = singularThird ? 'has' : 'have';
+      const tail = `${mainPronoun} ${match[5]}`;
+      if (!match[0].endsWith(tail)) continue;
+      const start = match.index + match[0].length - tail.length;
+      const end = match.index + match[0].length;
+      const replacement = `${mainPronoun} ${auxiliary} ${matchCase(
+        match[5],
+        participle
+      )}`;
+      emit(
+        out,
+        text,
+        'SYN-AUX-MISSING-PERFECT-001',
+        start,
+        end,
+        replacement,
+        0.99,
+        'SYN',
+        `A present main clause after a past "since" clause takes the present perfect: "${replacement}".`
+      );
+    }
+  }
+
+  // Purpose "for + base verb + object": "for study English" -> "for studying
+  // English"; "for improve his writing" -> "for improving his writing".
+  {
+    const OBJECT_STARTERS = new Set([
+      'the', 'a', 'an', 'this', 'that', 'these', 'those', 'my', 'your', 'his',
+      'her', 'its', 'our', 'their', 'some', 'any', 'every', 'each', 'no',
+      'all', 'both', 'several', 'many', 'few',
+    ]);
+    const FOR_PURPOSE = /\bfor\s+([a-z]+)\b(?=\s+([A-Za-z]+)\b)/gi;
+    while ((match = FOR_PURPOSE.exec(text)) !== null) {
+      const word = match[1].toLowerCase();
+      const next = match[2];
+      const nextLower = next.toLowerCase();
+      const objectStarter =
+        OBJECT_STARTERS.has(nextLower) ||
+        /^\d+$/.test(next) ||
+        /^[A-Z][a-z]+$/.test(next);
+      if (!objectStarter) continue;
+      if (word.endsWith('ing') || AUX_OR_MODAL.has(word)) continue;
+      const info = presentVerbInfo(word);
+      if (
+        !info ||
+        info.agreement !== 'non-third-singular' ||
+        info.base !== word
+      ) {
+        continue;
+      }
+      // presentVerbInfo accepts almost any surface as a default base; gate the
+      // purpose rewrite on a genuine lexical verb reading so "for the meeting"
+      // and "for many students" stay untouched.
+      if (!BASE_VERBS.has(word) && nlp(word).verbs().length === 0) continue;
+      const forWord = match[0].slice(0, 3);
+      const replacement = `${forWord} ${matchCase(match[1], toGerund(word))}`;
+      emit(
+        out,
+        text,
+        'PREP-TO-GERUND-001',
+        match.index,
+        match.index + match[0].length,
+        replacement,
+        0.99,
+        'PREP',
+        `A purpose complement after "for" takes the gerund: "${replacement}".`
+      );
+    }
+  }
+
+  // Polarity-sensitive "already"/"yet" in perfect clauses:
+  // "hasn't arrived already" -> "hasn't arrived yet";
+  // "have yet finished" -> "have already finished".
+  {
+    const NEGATIVE_AUX =
+      /^(?:has|have|had|is|are|was|were|do|does|did|can|could|will|would|shall|should|may|might|must)n['\u2019]t$/i;
+    const negAlready = /\b([A-Za-z]+n['\u2019]t)\s+([a-z]+)\s+already\b/gi;
+    while ((match = negAlready.exec(text)) !== null) {
+      if (!NEGATIVE_AUX.test(match[1])) continue;
+      if (!isPastParticipleToken(match[2])) continue;
+      const start = match.index + match[0].lastIndexOf('already');
+      emit(
+        out,
+        text,
+        'WORD-ORDER-FREQ-ADVERB-001',
+        start,
+        start + 'already'.length,
+        matchCase(text.slice(start, start + 'already'.length), 'yet'),
+        0.99,
+        'ADV',
+        'A negative perfect clause takes "yet", not "already".'
+      );
+    }
+    const notAlready =
+      /\b((?:has|have|had|is|are|was|were|do|does|did|can|could|will|would|shall|should|may|might|must)\s+not)\s+([a-z]+)\s+already\b/gi;
+    while ((match = notAlready.exec(text)) !== null) {
+      if (!isPastParticipleToken(match[2])) continue;
+      const start = match.index + match[0].lastIndexOf('already');
+      emit(
+        out,
+        text,
+        'WORD-ORDER-FREQ-ADVERB-001',
+        start,
+        start + 'already'.length,
+        matchCase(text.slice(start, start + 'already'.length), 'yet'),
+        0.99,
+        'ADV',
+        'A negative perfect clause takes "yet", not "already".'
+      );
+    }
+    const affirmativeYet = /\b(have|has|had)\s+yet\s+([a-z]+)\b/gi;
+    while ((match = affirmativeYet.exec(text)) !== null) {
+      const next = match[2].toLowerCase();
+      if (next === 'to' || next === 'be' || next === 'been') continue;
+      if (!isPastParticipleToken(next)) continue;
+      const start = match.index + match[0].indexOf('yet');
+      emit(
+        out,
+        text,
+        'WORD-ORDER-FREQ-ADVERB-001',
+        start,
+        start + 'yet'.length,
+        matchCase(text.slice(start, start + 'yet'.length), 'already'),
+        0.99,
+        'ADV',
+        'An affirmative perfect clause takes "already", not "yet".'
+      );
+    }
+  }
+
+  // "no sooner had we left when the phone rang" -> "... than ...".
+  {
+    const NO_SOONER_WHEN =
+      /\bno\s+sooner\s+(?:had|have|has|did|do|does|was|were|is|are|will|would|can|could|should)\b[^.;!?]{0,80}?\swhen\b/gi;
+    while ((match = NO_SOONER_WHEN.exec(text)) !== null) {
+      const start = match.index + match[0].lastIndexOf('when');
+      const end = start + 'when'.length;
+      emit(
+        out,
+        text,
+        'SYN-BARELY-WHEN-001',
+        start,
+        end,
+        matchCase(text.slice(start, end), 'than'),
+        0.99,
+        'SYN',
+        'The correlative "no sooner ... than" takes "than", not "when".'
+      );
+    }
+  }
+
+  // Question do-support with an inflected main verb:
+  // "Did she called you?" -> "Did she call you?";
+  // "didn't he knew?" -> "didn't he know?".
+  {
+    const SUBJECT =
+      '(?:I|you|he|she|it|we|they|(?:the|a|an|this|that|these|those|my|your|his|her|our|their)\\s+[a-z]+)';
+    const DID_QUESTION = new RegExp(
+      `\\b(did|didn't|did\\s+not)\\s+${SUBJECT}\\s+([a-z]+)\\b`,
+      'gi'
+    );
+    while ((match = DID_QUESTION.exec(text)) !== null) {
+      if (!isQuestionAt(text, match.index + match[0].length)) continue;
+      const verb = match[2].toLowerCase();
+      const base = baseFromIrregular(verb) ?? (/ed$/.test(verb) ? baseVerbFromPast(verb) : null);
+      if (!base || base === verb) continue;
+      const start = match.index + match[0].length - match[2].length;
+      const end = match.index + match[0].length;
+      emit(
+        out,
+        text,
+        'TNS-DO-SUPPORT-BASE-001',
+        start,
+        end,
+        matchCase(match[2], base),
+        0.99,
+        'TNS',
+        `Do-support takes the base verb "${base}", not "${match[2]}".`
+      );
+    }
+    const DOES_QUESTION = new RegExp(
+      `\\b(does|doesn't|does\\s+not)\\s+${SUBJECT}\\s+([a-z]+)\\b`,
+      'gi'
+    );
+    while ((match = DOES_QUESTION.exec(text)) !== null) {
+      if (!isQuestionAt(text, match.index + match[0].length)) continue;
+      const verb = match[2].toLowerCase();
+      const info = presentVerbInfo(verb);
+      if (
+        !info ||
+        info.agreement !== 'third-singular' ||
+        thirdPersonSingular(info.base) !== verb
+      ) {
+        continue;
+      }
+      const start = match.index + match[0].length - match[2].length;
+      const end = match.index + match[0].length;
+      emit(
+        out,
+        text,
+        'TNS-AUX-BASE-001',
+        start,
+        end,
+        matchCase(match[2], info.base),
+        0.99,
+        'TNS',
+        `Do-support takes the base verb "${info.base}", not "${match[2]}".`
+      );
+    }
+  }
+}
+
 function addWordQuestionCandidates(
   text: string,
   out: CorrectionCandidate[]
@@ -3645,6 +4125,7 @@ export function analyzeCoverageGaps(
   addPronounCaseCandidates(text, candidates);
   addMeasureAndQuantifierCandidates(text, candidates);
   addTenseAndAgreementCandidates(text, candidates);
+  addAdditionalTenseAndFrameCandidates(text, candidates);
   addWaveTwoValencyCandidates(text, candidates);
   addVerbPatternCandidates(text, candidates);
   addAdverbAndWordOrderCandidates(text, candidates);

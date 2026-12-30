@@ -1118,6 +1118,22 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
     });
     if (clauseInitialGerund) head = clauseInitialGerund;
   }
+  // A gerund immediately after a noun phrase is a reduced relative modifier
+  // ("The results obtaining from the survey were clear"), not the subject
+  // head. Keep the clause-initial gerund-subject handling above intact.
+  if (!coordinated && hasTag(head, 'Gerund')) {
+    const candidateHeadIndex = terms.indexOf(head);
+    const beforeHead = terms[candidateHeadIndex - 1];
+    if (
+      beforeHead &&
+      isNounLike(beforeHead) &&
+      !hasTag(beforeHead, 'Gerund') &&
+      !hasTag(beforeHead, 'Pronoun')
+    ) {
+      const nounHead = nouns.find((noun) => !hasTag(noun, 'Gerund') && isNounLike(noun));
+      if (nounHead) head = nounHead;
+    }
+  }
   const headIndex = terms.indexOf(head);
 
   let number: SubjectInfo['number'];
@@ -1312,6 +1328,18 @@ function isLikelyFiniteVerb(term: Term, terms: Term[], index: number): boolean {
   const previous = terms[index - 1];
   if (previous) {
     if (previous.normal === 'to') return false;
+    // A verb directly after a preposition is a non-finite complement
+    // ("for improve his writing", "by compare the results"), never a finite
+    // agreement target.
+    if (
+      [
+        'for', 'of', 'by', 'without', 'from', 'with', 'about', 'against',
+        'through', 'during', 'despite', 'between', 'among', 'into', 'onto',
+        'toward', 'towards', 'upon', 'via', 'per',
+      ].includes(previous.normal)
+    ) {
+      return false;
+    }
     if (MODALS.has(previous.normal)) return false;
     {
       const previousLower = previous.text.toLowerCase();
@@ -2366,7 +2394,7 @@ function addPrepositionalToCandidates(text: string): CorrectionCandidate[] {
   // "according to", "subject to" and "in addition to" are excluded because the
   // following word is very often a noun ("prior to change", "according to plan").
   const PREPOSITIONAL_TO =
-    /\b(look(?:s|ed|ing)?\s+forward|object(?:s|ed|ing)?|dedicated|committed|accustomed|opposed|prone|with\s+a\s+view)\s+to\s+([a-z]+)\b/gi;
+    /\b(look(?:s|ed|ing)?\s+forward|object(?:s|ed|ing)?|dedicated|committed|contributed?|contributes|contributed|contributing|accustomed|opposed|prone|with\s+a\s+view)\s+to\s+([a-z]+)\b/gi;
   // Verbs that strongly prefer a verbal reading; if the following word is not
   // one of these, require an overt object/determiner so that a noun homograph
   // ("object to change") is left alone.
@@ -2376,13 +2404,13 @@ function addPrepositionalToCandidates(text: string): CorrectionCandidate[] {
     'contribute', 'collaborate', 'present', 'submit', 'publish', 'write',
     'read', 'speak', 'talk', 'help', 'improve', 'start', 'begin', 'continue',
     'use', 'make', 'do', 'get', 'go', 'come', 'take', 'give', 'share',
-    'spend', 'celebrate', 'welcome', 'thank',
+    'spend', 'celebrate', 'welcome', 'thank', 'provide',
   ]);
   let match: RegExpExecArray | null;
   while ((match = PREPOSITIONAL_TO.exec(text)) !== null) {
     const verb = match[2].toLowerCase();
     if (verb.endsWith('ing') || verb.length < 3) continue;
-    if (!hasVerbReading(verb)) continue;
+    if (!hasVerbReading(verb) && !VERBAL_READING.has(verb)) continue;
     if (!VERBAL_READING.has(verb)) {
       const after = text.slice(match.index + match[0].length);
       const hasObject =
@@ -2414,7 +2442,14 @@ function addAuxiliaryBaseCandidates(text: string): CorrectionCandidate[] {
   const AUX_BASE =
     /\b(do|does|did|don't|doesn't|didn't|can't|cannot|couldn't|won't|wouldn't|shouldn't|mustn't|needn't|can|could|will|would|shall|should|may|might|must)\s+(not\s+)?([a-z]+)\b/gi;
   let match: RegExpExecArray | null;
+  const AUX_OR_COPULA = new Set([
+    'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'do', 'does', 'did',
+  ]);
   while ((match = AUX_BASE.exec(text)) !== null) {
+    // Never re-inflect an auxiliary/copula as though it were a lexical main
+    // verb ("What we need to do is compare..." must not become "do be").
+    if (AUX_OR_COPULA.has(match[3].toLowerCase())) continue;
     const info = presentVerbInfo(match[3]);
     if (!info || info.agreement !== 'third-singular') continue;
     // In a declarative clause with an overt subject ("She can sings", "The
@@ -2451,6 +2486,45 @@ function addAuxiliaryBaseCandidates(text: string): CorrectionCandidate[] {
         0.98,
         'TNS',
         `The auxiliary "${match[1]}" requires the base verb "${info.base}", not "${match[3]}".`
+      )
+    );
+  }
+
+  // A modal perfect takes "have", never "had": "might had been" -> "might
+  // have been". Plain past "had been" is untouched.
+  const MODAL_HAD = /\b(can|could|will|would|shall|should|may|might|must)\s+(not\s+)?had\b/gi;
+  while ((match = MODAL_HAD.exec(text)) !== null) {
+    const replacement = `${match[1]} ${match[2] ?? ''}have`;
+    candidates.push(
+      makeTextCandidate(
+        'TNS-AUX-BASE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'TNS',
+        `The perfect after "${match[1]}" takes "have", not "had".`
+      )
+    );
+  }
+
+  // "may be have forgotten" -> "may have forgotten": after a modal, "be" is
+  // spurious before perfect "have". "may be having" is untouched.
+  const MODAL_BE_HAVE =
+    /\b(can|could|will|would|shall|should|may|might|must)\s+(not\s+)?be\s+have\b/gi;
+  while ((match = MODAL_BE_HAVE.exec(text)) !== null) {
+    const replacement = `${match[1]} ${match[2] ?? ''}have`;
+    candidates.push(
+      makeTextCandidate(
+        'TNS-AUX-BASE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'TNS',
+        `After "${match[1]}", the perfect auxiliary "have" is not preceded by "be".`
       )
     );
   }
@@ -2567,7 +2641,48 @@ function addPerfectBaseParticipleCandidates(
  */
 const PASSIVE_BASE_NOUN_GUARD: ReadonlySet<string> = new Set([
   'use', 'provide', 'message', 'stock', 'contract', 'cycle', 'wont',
-  'welcome', 'fit',
+  'welcome', 'fit', 'agree', 'need', 'lose', 'forget',
+]);
+
+/** Frequency adverbs that sit between a spurious "be" and a base verb. */
+const FREQUENCY_ADVERBS: ReadonlySet<string> = new Set([
+  'always', 'often', 'usually', 'sometimes', 'never', 'seldom', 'rarely',
+  'frequently', 'normally', 'generally', 'constantly', 'continually',
+  'regularly', 'occasionally',
+]);
+
+/**
+ * Intransitive/activity verbs that cannot form a passive with "be": a base
+ * form after am/is/are/was/were is a missing progressive participle instead
+ * ("is work" -> "is working", "was go" -> "was going").
+ */
+const PROGRESSIVE_BE_BASE_VERBS: ReadonlySet<string> = new Set([
+  'work', 'play', 'go', 'come', 'arrive', 'live', 'stay', 'wait', 'sleep',
+  'sit', 'stand', 'run', 'walk', 'swim', 'travel', 'study', 'cry', 'laugh',
+  'smile', 'listen', 'look', 'happen', 'occur', 'exist', 'rise', 'fall',
+  'die', 'grow', 'seem', 'appear', 'remain', 'continue', 'talk', 'speak',
+  'eat', 'drink', 'write', 'sing', 'dance', 'jump', 'fly', 'drive',
+  'ride', 'climb', 'shop', 'cook', 'rest', 'relax', 'exercise', 'practice',
+  'practise', 'suffer', 'struggle', 'succeed', 'fail', 'try', 'begin',
+  'start', 'stop', 'finish', 'return', 'leave', 'enter', 'move', 'turn',
+  'watch',
+]);
+
+/**
+ * Verbs that may follow "be + frequency adverb" in the simple present frame
+ * ("He is always lose his keys" -> "He always loses his keys"). Predicate
+ * adjectives that are also verb homographs ("welcome", "fit") are excluded.
+ */
+const FREQUENCY_BE_ACTION_VERBS: ReadonlySet<string> = new Set([
+  'lose', 'forget', 'make', 'take', 'get', 'give', 'tell', 'say', 'ask',
+  'use', 'need', 'want', 'like', 'love', 'hate', 'prefer', 'know', 'think',
+  'believe', 'understand', 'remember', 'try', 'help', 'study', 'read',
+  'write', 'eat', 'drink', 'buy', 'bring', 'send', 'put', 'keep', 'let',
+  'begin', 'start', 'stop', 'watch', 'listen', 'speak', 'talk', 'walk',
+  'run', 'swim', 'travel', 'visit', 'call', 'answer', 'change', 'choose',
+  'decide', 'plan', 'hope', 'wish', 'feel', 'agree', 'refuse', 'accept',
+  'promise', 'offer', 'suggest', 'recommend', 'consider', 'avoid', 'finish',
+  'enjoy', 'mind',
 ]);
 
 /** be + base verb -> be + past participle ("is submit" -> "is submitted"). */
@@ -2586,14 +2701,19 @@ function addPassiveBaseCandidates(text: string, sentences: Sentence[]): Correcti
       const aux = terms[i];
       if (!BE_FORMS.has(aux.normal)) continue;
       let j = i + 1;
+      let frequencyAdverb = false;
       while (
         j < terms.length &&
         (terms[j].normal === 'not' ||
           hasTag(terms[j], 'Adverb') ||
           ['never', 'also', 'still', 'always'].includes(terms[j].normal))
       ) {
+        if (FREQUENCY_ADVERBS.has(terms[j].normal)) frequencyAdverb = true;
         j++;
       }
+      // "is always lose" is a frequency-adverb present-tense frame, not a
+      // passive: the frequency-adverb family rewrites the whole span.
+      if (frequencyAdverb) continue;
       const verb = terms[j];
       if (!verb) continue;
       if (hasTag(verb, 'PastTense') || hasTag(verb, 'Gerund') || hasTag(verb, 'Adjective')) continue;
@@ -2615,6 +2735,9 @@ function addPassiveBaseCandidates(text: string, sentences: Sentence[]): Correcti
       }
       const info = presentVerbInfo(verb.text);
       if (!info || info.agreement !== 'non-third-singular') continue;
+      // Intransitive/activity verbs take the progressive, not a passive:
+      // "is work" -> "is working", "was go" -> "was going".
+      if (PROGRESSIVE_BE_BASE_VERBS.has(info.base)) continue;
       const afterVerb = terms[j + 1];
       if (afterVerb && afterVerb.normal === 'of') continue;
       const participle = baseToPastParticiple(info.base);
@@ -2627,6 +2750,338 @@ function addPassiveBaseCandidates(text: string, sentences: Sentence[]): Correcti
           0.98,
           'SYN',
           `The passive auxiliary "${aux.text}" takes the past participle "${participle}", not the base verb "${verb.text}".`
+        )
+      );
+    }
+  }
+  return candidates;
+}
+
+/**
+ * Missing progressive/frequency auxiliary frames:
+ *   - "is work" / "was go" -> "is working" / "was going"
+ *   - "is always lose" -> "always loses"
+ *   - "has working here" -> "has been working here"
+ * Nominal participles ("has working conditions", "has writing experience")
+ * are guarded by checking what follows the -ing form.
+ */
+function addProgressiveAuxiliaryCandidates(
+  text: string,
+  sentences: Sentence[]
+): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const BE_FORMS = new Set(['am', 'is', 'are', 'was', 'were']);
+  const PERFECT_AUX = new Set(['has', 'have', 'had']);
+  const AUX_OR_MODAL_WORDS = new Set([
+    'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'do', 'does', 'did', 'has', 'have', 'had',
+    'can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must',
+  ]);
+  const ALLOWED_AFTER_PARTICIPLE = new Set([
+    'here', 'there', 'for', 'since', 'at', 'in', 'on', 'with', 'all', 'every',
+    'daily', 'now', 'today', 'lately', 'recently', 'long', 'much', 'hard',
+    'well', 'outside', 'inside', 'home', 'abroad', 'together', 'alone',
+    'again', 'still', 'always', 'often', 'already', 'yet', 'before', 'after',
+    'when', 'while', 'because', 'as', 'to', 'from', 'until', 'till', 'during',
+    'by', 'about', 'around', 'over', 'up', 'down', 'out', 'off', 'back',
+    'away', 'early', 'late', 'and', 'but', 'or', 'so', 'very', 'too',
+  ]);
+
+  for (const sentence of sentences) {
+    const terms = sentence.terms;
+    for (let i = 0; i < terms.length; i++) {
+      const aux = terms[i];
+
+      // have/has/had + gerund -> have/has/had been + gerund.
+      if (PERFECT_AUX.has(aux.normal)) {
+        const gerund = terms[i + 1];
+        if (!gerund || !/ing$/i.test(gerund.normal)) continue;
+        if (!hasTag(gerund, 'Gerund') && !hasTag(gerund, 'Verb')) continue;
+        const after = terms[i + 2];
+        const afterOk =
+          !after ||
+          /^[.,;:!?]/.test(after.text) ||
+          /[.,;:!?]$/.test(gerund.text) ||
+          ALLOWED_AFTER_PARTICIPLE.has(after.normal);
+        if (!afterOk) continue;
+        const start = aux.start;
+        const end = gerund.end;
+        const original = text.slice(start, end);
+        const replacement = `${aux.text} been ${gerund.text}`;
+        candidates.push(
+          makeTextCandidate(
+            'TNS-PRESENT-PERFECT-PROGRESSIVE-001',
+            start,
+            end,
+            original,
+            replacement,
+            0.99,
+            'TNS',
+            `The perfect progressive requires "been": "${replacement}".`
+          )
+        );
+        continue;
+      }
+
+      if (!BE_FORMS.has(aux.normal)) continue;
+      let j = i + 1;
+      let frequency: Term | null = null;
+      let hasNot = false;
+      while (
+        j < terms.length &&
+        (terms[j].normal === 'not' ||
+          hasTag(terms[j], 'Adverb') ||
+          FREQUENCY_ADVERBS.has(terms[j].normal))
+      ) {
+        if (terms[j].normal === 'not') hasNot = true;
+        if (FREQUENCY_ADVERBS.has(terms[j].normal)) frequency = terms[j];
+        j++;
+      }
+      if (j >= terms.length) continue;
+      const verb = terms[j];
+      // A past-tense/participle surface form after "be" is a real passive
+      // ("was read carefully"), never a missing progressive base.
+      if (hasTag(verb, 'PastTense') || hasTag(verb, 'PastParticiple')) continue;
+      const info = presentVerbInfo(verb.text);
+      if (!info || info.agreement !== 'non-third-singular') continue;
+      if (info.base !== verb.normal) continue;
+      if (/ing$/i.test(verb.normal)) continue;
+      if (AUX_OR_MODAL_WORDS.has(info.base)) continue;
+      if (!PROGRESSIVE_BE_BASE_VERBS.has(info.base)) {
+        // Frequency-adverb frame with a transitive/stative verb:
+        // "He is always lose his keys" -> "He always loses his keys".
+        const frequencyVerb =
+          frequency !== null &&
+          hasTag(verb, 'Verb') &&
+          FREQUENCY_BE_ACTION_VERBS.has(info.base);
+        if (!frequencyVerb) continue;
+      }
+
+      const start = aux.start;
+      const end = verb.end;
+      const original = text.slice(start, end);
+
+      if (frequency) {
+        // "He is always lose his keys" -> "He always loses his keys".
+        if (hasNot) continue;
+        const subject = findSubject(terms, i);
+        if (!subject || subject.agreement === 'unknown') continue;
+        const target = agreeVerb(info.base, subject.agreement, subject.person);
+        if (!target) continue;
+        const replacement = `${frequency.text} ${matchCase(verb.text, target)}`;
+        candidates.push(
+          makeTextCandidate(
+            'WORD-ORDER-FREQ-ADVERB-001',
+            start,
+            end,
+            original,
+            replacement,
+            0.999,
+            'ADV',
+            `A frequency adverb with a simple-present verb takes no "be": "${replacement}".`
+          )
+        );
+        continue;
+      }
+
+      // "She is work in a bank" -> "She is working in a bank".
+      const replacement = `${text.slice(start, verb.start)}${matchCase(
+        verb.text,
+        toGerund(info.base)
+      )}`;
+      candidates.push(
+        makeTextCandidate(
+          'TNS-PRESENT-PERFECT-PROGRESSIVE-001',
+          start,
+          end,
+          original,
+          replacement,
+          0.999,
+          'TNS',
+          `The progressive of "${info.base}" takes the -ing form: "${replacement}".`
+        )
+      );
+    }
+  }
+  return candidates;
+}
+
+/**
+ * Subject-auxiliary agreement in direct questions. The ordinary agreement
+ * family skips question sentences, so inverted auxiliaries need their own
+ * pass: "Do he know ...?" -> "Does he know ...?", "does your parents" ->
+ * "do your parents", "Has the students" -> "Have the students", "Is they" ->
+ * "Are they".
+ */
+function addQuestionAgreementCandidates(
+  text: string,
+  sentences: Sentence[]
+): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const QUESTION_AUX = new Set([
+    'do', 'does', 'has', 'have', 'is', 'are', 'am', 'was', 'were',
+  ]);
+  const CLAUSE_JOINERS = new Set(['and', 'but', 'or', 'so', 'yet', 'then']);
+  const PRONOUN_SUBJECTS: Record<
+    string,
+    { number: 'singular' | 'plural'; person: 'first' | 'second' | 'third' }
+  > = {
+    i: { number: 'singular', person: 'first' },
+    you: { number: 'plural', person: 'second' },
+    we: { number: 'plural', person: 'first' },
+    they: { number: 'plural', person: 'third' },
+    he: { number: 'singular', person: 'third' },
+    she: { number: 'singular', person: 'third' },
+    it: { number: 'singular', person: 'third' },
+  };
+
+  for (const sentence of sentences) {
+    if (!sentence.text.trim().endsWith('?')) continue;
+    const terms = sentence.terms;
+    for (let i = 0; i < terms.length; i++) {
+      const aux = terms[i];
+      if (!QUESTION_AUX.has(aux.normal)) continue;
+      if (i > 0) {
+        const previous = terms[i - 1];
+        if (
+          !CLAUSE_JOINERS.has(previous.normal) &&
+          !/[.,;:!?]/.test(previous.text)
+        ) {
+          continue;
+        }
+      }
+      const next = terms[i + 1];
+      if (!next) continue;
+
+      let number: 'singular' | 'plural' | null = null;
+      let person: 'first' | 'second' | 'third' | null = null;
+      let subjectEnd = next.end;
+
+      if (hasTag(next, 'Pronoun') && !hasTag(next, 'Possessive')) {
+        const info = PRONOUN_SUBJECTS[next.normal];
+        if (!info) continue;
+        number = info.number;
+        person = info.person;
+      } else {
+        let lastNoun: Term | null = null;
+        let k = i + 1;
+        while (k < terms.length && k <= i + 6) {
+          const term = terms[k];
+          if (/^[.,;:!?]/.test(term.text)) break;
+          if (hasTag(term, 'Possessive') || hasTag(term, 'Determiner')) {
+            k++;
+            continue;
+          }
+          if (hasTag(term, 'Adjective') || hasTag(term, 'Cardinal')) {
+            k++;
+            continue;
+          }
+          if (hasTag(term, 'Noun') && !hasTag(term, 'Verb')) {
+            lastNoun = term;
+            k++;
+            continue;
+          }
+          break;
+        }
+        if (!lastNoun) continue;
+        number =
+          isPluralTerm(lastNoun) || IRREGULAR_PLURALS.has(lastNoun.normal)
+            ? 'plural'
+            : 'singular';
+        person = 'third';
+        subjectEnd = lastNoun.end;
+      }
+      if (!number || !person) continue;
+
+      let expected: string | null = null;
+      const lower = aux.normal;
+      if (lower === 'do' || lower === 'does') {
+        expected = number === 'plural' || person !== 'third' ? 'do' : 'does';
+      } else if (lower === 'has' || lower === 'have') {
+        expected = number === 'plural' || person !== 'third' ? 'have' : 'has';
+      } else if (lower === 'is' || lower === 'are' || lower === 'am') {
+        if (person === 'first' && number === 'singular') expected = 'am';
+        else if (person === 'second' || number === 'plural') expected = 'are';
+        else expected = 'is';
+      } else if (lower === 'was' || lower === 'were') {
+        expected = person === 'second' || number === 'plural' ? 'were' : 'was';
+      }
+      if (!expected || expected === lower) continue;
+
+      const ruleId =
+        ['does', 'has', 'is', 'was', 'am'].includes(expected)
+          ? 'BC-SVA-SINGULAR-001'
+          : 'BC-SVA-PLURAL-001';
+      const start = aux.start;
+      const end = subjectEnd;
+      const original = text.slice(start, end);
+      const replacement = `${matchCase(
+        aux.text,
+        expected
+      )}${text.slice(aux.end, end)}`;
+      candidates.push(
+        makeTextCandidate(
+          ruleId,
+          start,
+          end,
+          original,
+          replacement,
+          0.99,
+          'AGR',
+          `The question subject takes "${expected}", not "${aux.text}".`
+        )
+      );
+    }
+  }
+  return candidates;
+}
+
+/**
+ * Reduced passive relative: "the results obtaining from the survey" ->
+ * "the results obtained from the survey"; "the man arresting yesterday" ->
+ * "the man arrested yesterday". Restricted to transitive verbs that take a
+ * passive reading and to noun + -ing + adjunct frames, so clause-initial
+ * gerund subjects and ordinary progressives are left alone.
+ */
+function addReducedParticipleCandidates(sentences: Sentence[]): CorrectionCandidate[] {
+  const candidates: CorrectionCandidate[] = [];
+  const REDUCED_PASSIVE_VERBS = new Set([
+    'obtain', 'arrest', 'collect', 'gather', 'derive', 'base', 'produce',
+    'publish', 'report', 'submit', 'prepare', 'design', 'develop', 'identify',
+    'select', 'choose', 'analyze', 'analyse', 'evaluate', 'examine', 'test',
+    'survey', 'interview', 'recruit', 'train', 'question', 'include',
+    'involve', 'mention', 'describe', 'find', 'make', 'take', 'hold',
+    'consider', 'discuss', 'investigate', 'use', 'write', 'create', 'build',
+  ]);
+  const ADJUNCT_AFTER = new Set([
+    'from', 'by', 'in', 'at', 'on', 'with', 'for', 'to', 'about', 'over',
+    'under', 'after', 'before', 'during', 'yesterday', 'today', 'tomorrow',
+    'last', 'this', 'then', 'there', 'here', 'now', 'recently', 'earlier',
+  ]);
+  for (const sentence of sentences) {
+    const terms = sentence.terms;
+    for (let i = 1; i < terms.length; i++) {
+      const term = terms[i];
+      if (!/ing$/i.test(term.normal)) continue;
+      const prev = terms[i - 1];
+      if (!prev || !isNounLike(prev) || hasTag(prev, 'Gerund') || hasTag(prev, 'Pronoun')) {
+        continue;
+      }
+      const next = terms[i + 1];
+      if (!next) continue;
+      if (!ADJUNCT_AFTER.has(next.normal) && !/^[.,;!?]/.test(next.text)) continue;
+      const base = baseFromGerund(term.normal);
+      if (!base || !REDUCED_PASSIVE_VERBS.has(base)) continue;
+      const participle = baseToPastParticiple(base);
+      if (!participle || participle.toLowerCase() === term.normal) continue;
+      candidates.push(
+        makeCandidate(
+          'SYN-PASSIVE-BASE-001',
+          term,
+          matchCase(term.text, participle),
+          0.99,
+          'SYN',
+          `The reduced passive relative takes the past participle "${participle}", not the gerund "${term.text}".`
         )
       );
     }
@@ -3020,11 +3475,23 @@ function addValencyCandidates(text: string): CorrectionCandidate[] {
   }
 
   // "enjoys to read" -> "enjoys reading".
+  // Some common base verbs have no standalone verb reading in the tagger
+  // ("open", "live", "compare"); accept them explicitly in this frame.
+  const GERUND_COMPLEMENT_VERB_FALLBACK = new Set([
+    'open', 'live', 'close', 'compare', 'postpone', 'cook', 'complete',
+    'steal', 'write', 'read', 'speak', 'travel', 'buy', 'go', 'come',
+    'see', 'say', 'eat', 'drink', 'play', 'study', 'work', 'wait',
+  ]);
   const GERUND_VERBS =
     /\b(enjoy|enjoys|enjoyed|finish|finishes|finished|avoid|avoids|avoided|mind|minds|minded|imagine|imagines|imagined)\s+to\s+([a-z]+)\b/gi;
   while ((match = GERUND_VERBS.exec(text)) !== null) {
     const verb = match[2].toLowerCase();
-    if (verb.endsWith('ing') || !hasVerbReading(verb)) continue;
+    if (
+      verb.endsWith('ing') ||
+      (!hasVerbReading(verb) && !GERUND_COMPLEMENT_VERB_FALLBACK.has(verb))
+    ) {
+      continue;
+    }
     const replacement = `${match[1]} ${toGerund(verb)}`;
     candidates.push(
       makeTextCandidate(
@@ -3738,19 +4205,28 @@ function addStructureCandidates(text: string): CorrectionCandidate[] {
     'throughout', 'across', 'among', 'between', 'within', 'upon',
     'given', 'considering', 'regarding', 'concerning', 'according', 'based',
     'compared', 'due', 'owing', 'thanks',
+    'provided', 'providing', 'supposing', 'assuming', 'even',
   ]);
   const COORDINATORS = new Set(['and', 'but', 'so', 'yet', 'or', 'nor', 'then', 'also']);
+  // Multi-word subordinators whose first word alone is ambiguous ("as",
+  // "so", "on", "even"). Match the full opener after stripping punctuation.
+  const MULTIWORD_SUBORDINATOR =
+    /^(?:(?:provided|providing|supposing|assuming)\s+that|as\s+long\s+as|so\s+long\s+as|on\s+condition\s+that|even\s+if|as\s+soon\s+as)\b/i;
   // A finite clause opened by a subordinator is dependent, so the comma
   // after it is not a splice. Recognize a conjunction in front too:
   // "... , and if he will come tomorrow, we will begin."
   const startsWithSubordinateClause = (words: string[]): boolean => {
     const first = words[0]?.toLowerCase() ?? '';
     if (SUBORDINATE_OPENERS.has(first)) return true;
+    if (MULTIWORD_SUBORDINATOR.test(words.join(' '))) return true;
     if (COORDINATORS.has(first) && words.length > 1) {
       const second = words[1].toLowerCase();
       // "... , and were it not for the rain, we would have gone" is a
       // coordinated inverted conditional, not a comma splice.
-      return SUBORDINATE_OPENERS.has(second) || INVERTED_CONDITIONAL_OPENERS.has(second);
+      if (SUBORDINATE_OPENERS.has(second) || INVERTED_CONDITIONAL_OPENERS.has(second)) {
+        return true;
+      }
+      return MULTIWORD_SUBORDINATOR.test(words.slice(1).join(' '));
     }
     return false;
   };
@@ -4378,16 +4854,33 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
     );
   }
 
-  // Nonrestrictive ", that was ..." -> ", which was ...". Guarded against a
-  // reporting verb before the comma ("He said, that was ...") and pronouns.
+  // Nonrestrictive ", that was ..." / ", that annoyed ..." -> ", which ...".
+  // Guarded against a reporting verb before the comma ("He said, that was ...")
+  // and pronouns. Lexical past verbs extend the original auxiliary-only frame.
   const NONRESTRICTIVE_THAT =
-    /,\s*(that)\s+(was|were|is|are|has|have|had|does|do)\b/gi;
+    /,\s*(that)\s+([a-z]+)\b/gi;
+  const THAT_FINITE_LEXICAL = (word: string): boolean => {
+    const lower = word.toLowerCase();
+    if (
+      [
+        'was', 'were', 'is', 'are', 'has', 'have', 'had', 'does', 'do', 'did',
+        'can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must',
+      ].includes(lower)
+    ) {
+      return true;
+    }
+    if (PAST_FORM_TO_BASE[lower] !== undefined) return true;
+    return /^[a-z]{3,}ed$/.test(lower);
+  };
   while ((match = NONRESTRICTIVE_THAT.exec(text)) !== null) {
+    const verbWord = match[2].toLowerCase();
+    if (!THAT_FINITE_LEXICAL(verbWord)) continue;
     const before = text.slice(0, match.index).match(/([A-Za-z]+)\s*$/)?.[1];
     if (!before) continue;
     const lower = before.toLowerCase();
     if (REPORTING_FORMS.has(lower)) continue;
     if (['i', 'he', 'she', 'we', 'they', 'you', 'it'].includes(lower)) continue;
+    if (['so', 'such', 'now', 'given', 'provided', 'except', 'but', 'and'].includes(lower)) continue;
     const replacement = `, which ${match[2]}`;
     candidates.push(
       makeTextCandidate(
@@ -4399,6 +4892,32 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
         0.98,
         'SYN',
         'A nonrestrictive relative clause after a comma takes "which", not "that".'
+      )
+    );
+  }
+
+  // "He failed the test, what surprised everyone" -> ", which surprised".
+  const NONRESTRICTIVE_WHAT = /,\s*(what)\s+([a-z]+)\b/gi;
+  while ((match = NONRESTRICTIVE_WHAT.exec(text)) !== null) {
+    const verbWord = match[2].toLowerCase();
+    const finitePast =
+      PAST_FORM_TO_BASE[verbWord] !== undefined || /^[a-z]{3,}ed$/.test(verbWord);
+    if (!finitePast) continue;
+    const before = text.slice(0, match.index).match(/([A-Za-z]+)\s*$/)?.[1]?.toLowerCase();
+    if (before && (REPORTING_FORMS.has(before) || ['i', 'he', 'she', 'we', 'they', 'you', 'it'].includes(before))) {
+      continue;
+    }
+    const replacement = `, which ${match[2]}`;
+    candidates.push(
+      makeTextCandidate(
+        'REL-THAT-NONRESTRICTIVE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'SYN',
+        'A nonrestrictive relative clause after a comma takes "which", not "what".'
       )
     );
   }
@@ -5233,15 +5752,32 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
   const TIME_SUBORDINATORS = new Set([
     'until', 'unless', 'before', 'after', 'when', 'once', 'till', 'whenever',
   ]);
+  const matchTimeSubordinator = (terms: Term[], i: number): number | null => {
+    const first = terms[i]?.normal;
+    if (!first) return null;
+    if (TIME_SUBORDINATORS.has(first)) return i;
+    const next1 = terms[i + 1]?.normal;
+    const next2 = terms[i + 2]?.normal;
+    const next3 = terms[i + 3]?.normal;
+    if (first === 'as' && next1 === 'soon' && next2 === 'as') return i + 2;
+    if ((first === 'as' || first === 'so') && next1 === 'long' && next2 === 'as') return i + 2;
+    if (
+      (first === 'provided' || first === 'providing' || first === 'supposing' || first === 'assuming') &&
+      next1 === 'that'
+    ) {
+      return i + 1;
+    }
+    if (first === 'on' && next1 === 'condition' && next2 === 'that') return i + 2;
+    if (first === 'even' && next1 === 'if') return i + 1;
+    if (first === 'in' && next1 === 'case') return i + 1;
+    void next3;
+    return null;
+  };
   for (const sentence of sentences) {
     const terms = sentence.terms;
     for (let i = 0; i < terms.length; i++) {
-      const asSoonAs =
-        terms[i].normal === 'as' &&
-        terms[i + 1]?.normal === 'soon' &&
-        terms[i + 2]?.normal === 'as';
-      const subEnd = asSoonAs ? i + 2 : i;
-      if (!asSoonAs && !TIME_SUBORDINATORS.has(terms[i].normal)) continue;
+      const subEnd = matchTimeSubordinator(terms, i);
+      if (subEnd === null) continue;
       let j = subEnd + 1;
       while (
         j < terms.length &&
@@ -5910,7 +6446,8 @@ function addExtendedAgreementCandidates(text: string, sentences: Sentence[]): Co
     // "Whose going to tell ..." -> "Who's going to tell ...". Before a
     // progressive or perfect verb, "whose" is a possessive determiner and
     // cannot serve as the interrogative subject; the contraction is required.
-    const WHOSE_WHOS = /\b(Whose|whose)\s+(going\s+to|been|coming\s+(?:here|tomorrow|today|soon))\b/g;
+    const WHOSE_WHOS =
+      /\b(Whose|whose)\s+(going\s+to|been|coming(?=\s+(?:here|there|home|back|along|with|to|for|from|on|at|in|tonight|tomorrow|today|soon|now|later|early|late|next|this|by)\b|\s*[.,!?]|\s*$))/g;
     while ((match = WHOSE_WHOS.exec(sentence.text)) !== null) {
       const contraction = match[1][0] === 'W' ? "Who's" : "who's";
       const start = sentence.start + match.index;
@@ -6446,6 +6983,9 @@ export function analyzeBroadCoverage(
     ...addPassiveParticipleCandidates(text),
     ...addPerfectBaseParticipleCandidates(text, sentences),
     ...addPassiveBaseCandidates(text, sentences),
+    ...addProgressiveAuxiliaryCandidates(text, sentences),
+    ...addReducedParticipleCandidates(sentences),
+    ...addQuestionAgreementCandidates(text, sentences),
     ...addResumptiveCandidates(text, sentences),
     ...addConditionalCandidates(text),
     ...addNegationCandidates(text),

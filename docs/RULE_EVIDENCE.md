@@ -124,7 +124,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `ART-MISSING-INDEFINITE-PROFESSION-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
 | `ART-MISSING-INDEFINITE-PROFESSION-002` | ART | candidate | yes | verified | pass×1 | pass×1 |
 | `ART-MUSICAL-INSTRUMENT-001` | ART | candidate | yes | verified | pass×1 | pass×1 |
-| `AUX-BE-PROG-001` | MODAL | experimental | yes | verified-with-warnings | suggested-only×2 | changed-by-other-rule×1, pass×1 |
+| `AUX-BE-PROG-001` | MODAL | experimental | yes | verified-with-warnings | suggested-only×2 | pass×2 |
 | `AUX-DO-CONSIDER-001` | MODAL | stable | yes | verified | pass×1 | pass×1 |
 | `AUX-DO-DECIDE-001` | MODAL | stable | yes | verified | pass×1 | pass×1 |
 | `AUX-DO-EXPECT-001` | MODAL | stable | yes | verified | pass×1 | pass×1 |

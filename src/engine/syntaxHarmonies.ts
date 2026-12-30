@@ -467,11 +467,21 @@ function extractCoordinatedTenseCandidates(
 
       if (conj.lower !== 'and' && conj.lower !== 'then') continue;
 
-      // Optional single adverb or pronoun immediately after `and` (e.g., "and immediately announces", "and she announces")
+      // A subject pronoun after "and" introduces an independent coordinated
+      // clause with its own subject ("..., and he uses the tool"), so the two
+      // verbs need not share a tense.
+      if (
+        j + 1 < tokens.length &&
+        /^(?:he|she|they|we|it|you|i)$/i.test(tokens[j + 1].lower)
+      ) {
+        continue;
+      }
+
+      // Optional single adverb immediately after `and` (e.g., "and immediately announces")
       let v2Idx = j + 1;
       if (
         v2Idx + 1 < tokens.length &&
-        /^(?:also|immediately|suddenly|quickly|slowly|quietly|calmly|briefly|unexpectedly|promptly|then|he|she|they|we|it)$/i.test(
+        /^(?:also|immediately|suddenly|quickly|slowly|quietly|calmly|briefly|unexpectedly|promptly|then)$/i.test(
           tokens[v2Idx].lower
         )
       ) {

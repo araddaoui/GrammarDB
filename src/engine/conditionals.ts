@@ -201,21 +201,28 @@ export function analyzeConditionals(fullText: string): CorrectionCandidate[] {
       'i'
     ).test(protasisText);
 
+    // Strip the subordinator itself before mood tests: "Provided that you will
+    // come" is a real future condition, not a hypothetical past one (the "-ed"
+    // in "Provided" must not masquerade as a past-tense verb).
+    const protasisCore = protasisText.replace(
+      /^[\s"'“‘«„(\[]*(?:(?:provided|providing|supposing|assuming)\s+that|as\s+long\s+as|so\s+long\s+as|on\s+condition\s+that|even\s+if|if|unless)\b/i,
+      ''
+    );
     const isInvertedHad = /^[\s"'“‘«„(\[]*Had\s+/i.test(protasisText);
     const hasPastCounterfactualProtasis =
       hasHadParticiple ||
       isInvertedHad ||
       /\bwould\s+(?:have\s+\w+|invest|act|take|do|make)\b.*?(?:last\s+year|yesterday|previously)/i.test(
-        protasisText
+        protasisCore
       );
 
     const hasHypotheticalPresentProtasis =
       !hasPastCounterfactualProtasis &&
-      (/\b(?:were|was|were\s+to\s+\w+)\b/i.test(protasisText) ||
-        /^[\s"'“‘«„(\[]*Were\s+/i.test(protasisText) ||
-        /\b(?:knew|took|saw|went|won|started|wanted|could|spoke|chose|bought|brought|came|did|felt|found|gave|heard|kept|left|lost|made|met|paid|ran|said|sat|sent|stood|thought|understood|wrote)\b/i.test(protasisText) ||
-        /\b[a-z]{3,}ed\b/i.test(protasisText) ||
-        /\bhad\s+(?:a|an|the|more|less|enough|any|[a-z]+)\b/i.test(protasisText));
+      (/\b(?:were|was|were\s+to\s+\w+)\b/i.test(protasisCore) ||
+        /^[\s"'“‘«„(\[]*Were\s+/i.test(protasisCore) ||
+        /\b(?:knew|took|saw|went|won|started|wanted|could|spoke|chose|bought|brought|came|did|felt|found|gave|heard|kept|left|lost|made|met|paid|ran|said|sat|sent|stood|thought|understood|wrote)\b/i.test(protasisCore) ||
+        /\b[a-z]{3,}ed\b/i.test(protasisCore) ||
+        /\bhad\s+(?:a|an|the|more|less|enough|any|[a-z]+)\b/i.test(protasisCore));
 
     // Detect Temporal Markers across apodosis and sentence context
     const hasPresentOutcomeMarker =

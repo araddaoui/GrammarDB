@@ -63,6 +63,71 @@ const CASES: Array<[string, string]> = [
   ['She has a talent of painting.', 'She has a talent for painting.'],
   ['He has a passion of teaching.', 'He has a passion for teaching.'],
   ['The access of the building is restricted.', 'The access to the building is restricted.'],
+  // Missing progressive / perfect-progressive auxiliaries and frequency frames.
+  ['She is work in a bank.', 'She is working in a bank.'],
+  ['They are play outside.', 'They are playing outside.'],
+  ['He has working here for years.', 'He has been working here for years.'],
+  ['I was go to school when it started.', 'I was going to school when it started.'],
+  ['He is always lose his keys.', 'He always loses his keys.'],
+  ['She is often forget her phone.', 'She often forgets her phone.'],
+  // Modal perfect frames.
+  ['They might had been late.', 'They might have been late.'],
+  ['She could has helped.', 'She could have helped.'],
+  ['The students must has finished.', 'The students must have finished.'],
+  ['He may be have forgotten.', 'He may have forgotten.'],
+  // Past-time modal frame.
+  ['I must go to the bank yesterday.', 'I had to go to the bank yesterday.'],
+  ['Last year I can swim.', 'Last year I could swim.'],
+  // Future progressive and future perfect.
+  ['At this time tomorrow I will travel to Tunis.', 'At this time tomorrow I will be traveling to Tunis.'],
+  ['She will has done the work by Friday.', 'She will have done the work by Friday.'],
+  // First-time, superlative + ever, and since frames.
+  ['It is the first time I visit this city.', 'It is the first time I have visited this city.'],
+  ['This is the best film I ever saw.', 'This is the best film I have ever seen.'],
+  ['It is two years since I have seen him.', 'It is two years since I saw him.'],
+  ['Since I was a child I live here.', 'Since I was a child I have lived here.'],
+  // Multi-word future-time subordinator.
+  ['Provided that you will come, we will start.', 'Provided that you come, we will start.'],
+  // Purpose "for" + gerund, and British "practise" complement.
+  ['I came here for study English.', 'I came here for studying English.'],
+  ['He uses the tool for improve his writing.', 'He uses the tool for improving his writing.'],
+  ['I came here for study English, and he uses the tool for improve his writing.', 'I came here for studying English, and he uses the tool for improving his writing.'],
+  ['He practises to speak daily.', 'He practises speaking daily.'],
+  ['He denied to steal the money.', 'He denied stealing the money.'],
+  // Prepositional "to" + gerund after contribute/commit.
+  ['The programme contributes to improve results.', 'The programme contributes to improving results.'],
+  ['It is committed to provide support.', 'It is committed to providing support.'],
+  // Reduced passive relatives.
+  ['The results obtaining from the survey were clear.', 'The results obtained from the survey were clear.'],
+  ['The man arresting yesterday was released.', 'The man arrested yesterday was released.'],
+  // Subject-auxiliary agreement in direct questions.
+  ['Do he know the answer?', 'Does he know the answer?'],
+  ['Does your parents live here?', 'Do your parents live here?'],
+  ['Has the students finished?', 'Have the students finished?'],
+  ['Have he arrived?', 'Has he arrived?'],
+  ['Is they ready?', 'Are they ready?'],
+  ['Are he coming?', 'Is he coming?'],
+  // Question do-support takes the base verb.
+  ['Did she called you?', 'Did she call you?'],
+  ["Didn't he knew?", "Didn't he know?"],
+  // Possessive whose vs. contraction who's.
+  ["Whose coming tonight?", "Who's coming tonight?"],
+  ["Who's turn is it?", 'Whose turn is it?'],
+  // Correlative "no sooner ... than", negative inversion with irregular past.
+  ['No sooner had we left when the phone rang.', 'No sooner had we left than the phone rang.'],
+  ['Only then I understood the problem.', 'Only then did I understand the problem.'],
+  ['Little he knew about it.', 'Little did he know about it.'],
+  // Polarity-sensitive already / yet.
+  ["She hasn't arrived already.", "She hasn't arrived yet."],
+  ['I have yet finished the report.', 'I have already finished the report.'],
+  // Nonrestrictive relatives with lexical past verbs.
+  ['He failed the test, what surprised everyone.', 'He failed the test, which surprised everyone.'],
+  ['She left early, that annoyed us.', 'She left early, which annoyed us.'],
+  // Gerund complements after mind/imagine/keep/miss.
+  ['Do you mind to open the window?', 'Do you mind opening the window?'],
+  ["I can't imagine to live there.", "I can't imagine living there."],
+  ['He keeps to say the same thing.', 'He keeps saying the same thing.'],
+  ['She misses to see her family.', 'She misses seeing her family.'],
 ];
 
 const UNCHANGED: string[] = [
@@ -95,6 +160,33 @@ const UNCHANGED: string[] = [
   'She is the taller of the two.',
   'There is too much water in the tank.',
   'I practice to improve my writing.',
+  // Negative controls for the new frame families.
+  'What we need to do is compare the effects.',
+  'She is going to work by bus every day.',
+  'I have yet to finish the report.',
+  'He has working conditions and writing experience.',
+  'She has writing experience.',
+  'It is the first time I have visited this city.',
+  'This is the best film I have ever seen.',
+  'It is two years since I saw him.',
+  'Since I was a child I lived here.',
+  'She has not yet finished the report.',
+  "She hasn't arrived yet, and I have already finished the report.",
+  'Provided that you come, we will start.',
+  'When I have finished, I will call you.',
+  'He might have been late, and she could have helped.',
+  'Only then did I understand the problem, and little did he know about it.',
+  "Did she call you, and didn't he know?",
+  'Does he know the answer, and do your parents live here?',
+  'Hardly had he arrived when it started raining, and no sooner had we left than the phone rang.',
+  "Whose turn is it, and who's coming tonight?",
+  'She is working in a bank, and they are playing outside.',
+  'He always loses his keys, and she often forgets her phone.',
+  'He has been working here for years.',
+  'The results obtained from the survey were clear.',
+  'The man arrested yesterday was released.',
+  'I came here for studying English, and he uses the tool for improving his writing.',
+  'The students must have finished, and he may have forgotten.',
 ];
 
 test('broadened coverage families correct held-out sentences', () => {
