@@ -49,6 +49,11 @@ const CASES: Array<[string, string]> = [
   ['She plays piano.', 'She plays the piano.'],
   ['I go to work by foot.', 'I go to work on foot.'],
   ['She goes to home.', 'She goes home.'],
+  ['I am in home now.', 'I am at home now.'],
+  ['We stayed in home alone.', 'We stayed at home alone.'],
+  ['I am not used to wake up early.', 'I am not used to waking up early.'],
+  ["She isn't used to drive in the dark.", "She isn't used to driving in the dark."],
+  ['They were not used to travel by train.', 'They were not used to traveling by train.'],
   ['We need to focus in grammar.', 'We need to focus on grammar.'],
   ['She is famous of her research.', 'She is famous for her research.'],
   ['The room is full with people.', 'The room is full of people.'],
@@ -89,9 +94,10 @@ const CASES: Array<[string, string]> = [
   // Multi-word future-time subordinator.
   ['Provided that you will come, we will start.', 'Provided that you come, we will start.'],
   // Purpose "for" + gerund, and British "practise" complement.
-  ['I came here for study English.', 'I came here for studying English.'],
+  ['I came here for study English.', 'I came here to study English.'],
+  ['I came here for studying English.', 'I came here to study English.'],
   ['He uses the tool for improve his writing.', 'He uses the tool for improving his writing.'],
-  ['I came here for study English, and he uses the tool for improve his writing.', 'I came here for studying English, and he uses the tool for improving his writing.'],
+  ['I came here for study English, and he uses the tool for improve his writing.', 'I came here to study English, and he uses the tool for improving his writing.'],
   ['He practises to speak daily.', 'He practises speaking daily.'],
   ['He denied to steal the money.', 'He denied stealing the money.'],
   // Prepositional "to" + gerund after contribute/commit.
@@ -150,6 +156,8 @@ const UNCHANGED: string[] = [
   'She plays the piano.',
   'I go to work on foot.',
   'She goes home.',
+  'I am at home now.',
+  'People live in home countries.',
   'The key to success is hard work.',
   'The reason for the failure is unclear.',
   'The room is full of people.',
@@ -185,7 +193,8 @@ const UNCHANGED: string[] = [
   'He has been working here for years.',
   'The results obtained from the survey were clear.',
   'The man arrested yesterday was released.',
-  'I came here for studying English, and he uses the tool for improving his writing.',
+  'I came here to study English, and he uses the tool for improving his writing.',
+  'The tool is for improving his writing.',
   'The students must have finished, and he may have forgotten.',
 ];
 

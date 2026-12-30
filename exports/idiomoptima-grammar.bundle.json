@@ -7017,6 +7017,7 @@
       "TNS-PRESENT-PERFECT-KNOW-001",
       "TNS-PAST-SIMPLE-DEFINITE-001",
       "PUN-INTRO-ADVERB-COMMA-001",
+      "SYN-MOTION-PURPOSE-INF-001",
       "PRON-REFLEXIVE-THEIRSELVES-001",
       "PRON-REFLEXIVE-HIMSELF-001",
       "PREP-AWARE-OF-001",
@@ -7083,6 +7084,7 @@
       "VAL-TELL-TO-001",
       "ART-MUSICAL-INSTRUMENT-001",
       "PREP-TO-HOME-001",
+      "PREP-AT-HOME-001",
       "ART-ACRONYM-001",
       "NUM-FE-PLURAL-001",
       "NUM-COMPOUND-PLURAL-001",
@@ -7156,13 +7158,13 @@
       "REL-WHOSE-OBJECT-001"
     ],
     "counts": {
-      "total": 536,
+      "total": 538,
       "exported": 165,
-      "excluded": 371
+      "excluded": 373
     }
   },
   "manifest": {
-    "checksum": "c3f952a9",
+    "checksum": "43ca2194",
     "algorithm": "fnv1a32"
   }
 }

@@ -1864,6 +1864,26 @@ function mapFamilySpecs(specs: FamilySpec[]): Rule[] {
 function buildCoverageGapRules(): Rule[] {
   const specs: FamilySpec[] = [
     {
+      id: 'SYN-MOTION-PURPOSE-INF-001',
+      category: 'SYN',
+      description: 'Use a to-infinitive for the purpose of coming, going, or traveling to a place.',
+      relation: 'purpose_complement',
+      confidence: 0.99,
+      autoApply: true,
+      positive: [
+        'I came here for studying English.',
+        'I came here to study English.',
+        'We went to Tunis for learning Arabic.',
+        'We went to Tunis to learn Arabic.',
+      ],
+      negative: [
+        'The tool is for improving his writing.',
+        'The tool is for improving his writing.',
+        'I came here for English lessons.',
+        'I came here for English lessons.',
+      ],
+    },
+    {
       id: 'PRON-REFLEXIVE-THEIRSELVES-001',
       category: 'PRON',
       description: 'Use the standard plural reflexive "themselves", not "theirselves".',
@@ -2181,8 +2201,23 @@ function buildCoverageGapRules(): Rule[] {
         'I am used to working at night.',
         'She is used to wake up early.',
         'She is used to waking up early.',
+        'I am not used to wake up early.',
+        'I am not used to waking up early.',
+        "She isn't used to drive in the dark.",
+        "She isn't used to driving in the dark.",
+        'They were not used to travel by train.',
+        'They were not used to traveling by train.',
       ],
-      negative: ['I am used to working at night.', 'I am used to working at night.'],
+      negative: [
+        'I am used to working at night.',
+        'I am used to working at night.',
+        'She was not used to driving in the dark.',
+        'She was not used to driving in the dark.',
+        "She isn't used to driving in the dark.",
+        "She isn't used to driving in the dark.",
+        'She is used to carry out tests.',
+        'She is used to carry out tests.',
+      ],
     },
     {
       id: 'SYN-INFINITIVE-GERUND-001',
@@ -2584,6 +2619,21 @@ function buildCoverageGapRules(): Rule[] {
       autoApply: true,
       positive: ['She goes to home.', 'She goes home.'],
       negative: ['She goes home.', 'She goes home.'],
+    },
+    {
+      id: 'PREP-AT-HOME-001',
+      category: 'PREP',
+      description: 'Use "at home" for a bare locative, not "in home".',
+      relation: 'fixed_prepositional_phrase',
+      confidence: 0.98,
+      autoApply: true,
+      positive: ['I am in home now.', 'I am at home now.'],
+      negative: [
+        'I am at home now.',
+        'I am at home now.',
+        'People live in home countries.',
+        'People live in home countries.',
+      ],
     },
     {
       id: 'ART-ACRONYM-001',

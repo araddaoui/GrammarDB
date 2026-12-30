@@ -16322,6 +16322,56 @@
       }
     },
     {
+      "id": "SYN-MOTION-PURPOSE-INF-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a to-infinitive for the purpose of coming, going, or traveling to a place.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "purpose_complement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I came here for studying English.",
+            "expected": "I came here to study English."
+          },
+          {
+            "input": "We went to Tunis for learning Arabic.",
+            "expected": "We went to Tunis to learn Arabic."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The tool is for improving his writing.",
+            "expected": "The tool is for improving his writing."
+          },
+          {
+            "input": "I came here for English lessons.",
+            "expected": "I came here for English lessons."
+          }
+        ]
+      }
+    },
+    {
       "id": "PRON-REFLEXIVE-THEIRSELVES-001",
       "category": "PRON",
       "tier": "tier2-syntax",
@@ -17541,12 +17591,36 @@
           {
             "input": "She is used to wake up early.",
             "expected": "She is used to waking up early."
+          },
+          {
+            "input": "I am not used to wake up early.",
+            "expected": "I am not used to waking up early."
+          },
+          {
+            "input": "She isn't used to drive in the dark.",
+            "expected": "She isn't used to driving in the dark."
+          },
+          {
+            "input": "They were not used to travel by train.",
+            "expected": "They were not used to traveling by train."
           }
         ],
         "negative": [
           {
             "input": "I am used to working at night.",
             "expected": "I am used to working at night."
+          },
+          {
+            "input": "She was not used to driving in the dark.",
+            "expected": "She was not used to driving in the dark."
+          },
+          {
+            "input": "She isn't used to driving in the dark.",
+            "expected": "She isn't used to driving in the dark."
+          },
+          {
+            "input": "She is used to carry out tests.",
+            "expected": "She is used to carry out tests."
           }
         ]
       }
@@ -19121,6 +19195,52 @@
           {
             "input": "She goes home.",
             "expected": "She goes home."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PREP-AT-HOME-001",
+      "category": "PREP",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use \"at home\" for a bare locative, not \"in home\".",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "fixed_prepositional_phrase"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I am in home now.",
+            "expected": "I am at home now."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I am at home now.",
+            "expected": "I am at home now."
+          },
+          {
+            "input": "People live in home countries.",
+            "expected": "People live in home countries."
           }
         ]
       }

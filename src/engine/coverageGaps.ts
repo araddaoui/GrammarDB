@@ -795,6 +795,13 @@ function addWordFormCandidates(
       rationale: '"Home" is an adverbial of place and takes no "to": "go home".',
     },
     {
+      id: 'PREP-AT-HOME-001',
+      pattern: /\bin\s+home\b(?=\s*(?:[.,;:!?]|$|\b(?:now|today|tonight|alone|together|with)\b))/gi,
+      replace: (m) => `${matchCase(m[0].split(/\s/)[0], 'at')} home`,
+      category: 'PREP',
+      rationale: 'The locative phrase is "at home", not "in home".',
+    },
+    {
       id: 'ART-ACRONYM-001',
       pattern: /\b(a|an)\s+([A-Z]{2,}[A-Za-z0-9&-]*)\b/g,
       replace: (m) => {
@@ -2791,11 +2798,11 @@ function addVerbPatternCandidates(
     );
   }
 
-  // "am used to work" -> "am used to working". Restrict to present-tense
-  // human subjects and a following adjunct/end so passive "is used to carry
-  // out" (an instrument or person employed for a task) is left alone.
+  // "am used to work" -> "am used to working". Restrict to human subjects
+  // and a following adjunct/end so passive "is used to carry out" (an
+  // instrument or person employed for a task) is left alone.
   const beUsedTo =
-    /\b((?:i|you|we|they|he|she|(?:my|his|her|our|their|the|a|an)\s+[a-z]+|[A-Z][a-z]+))\s+(am|is|are)\s+used\s+to\s+([a-z]+)\b(?=\s*(?:[.,;:!?]|$|\b(?:at|in|on|during|every|after|before|when|while|here|there|alone|together|up|down|out|off|over|around|away|back|early|late)\b))/gi;
+    /\b((?:i|you|we|they|he|she|(?:my|his|her|our|their|the|a|an)\s+[a-z]+|[A-Z][a-z]+))\s+((?:am|is|are|was|were)(?:\s+not)?|isn['\u2019]t|aren['\u2019]t|wasn['\u2019]t|weren['\u2019]t)\s+used\s+to\s+([a-z]+)\b(?=\s*(?:[.,;:!?]|$|\b(?:at|by|in|on|during|every|after|before|when|while|here|there|alone|together|up|down|out|off|over|around|away|back|early|late)\b))/gi;
   while ((match = beUsedTo.exec(text)) !== null) {
     const verb = match[3].toLowerCase();
     if (!BASE_VERBS.has(verb)) continue;
@@ -3912,6 +3919,26 @@ function addAdditionalTenseAndFrameCandidates(
         /^\d+$/.test(next) ||
         /^[A-Z][a-z]+$/.test(next);
       if (!objectStarter) continue;
+      const motionPurpose =
+        /\b(?:come|came|comes|go|went|goes|travel|traveled|travelled|travels|arrive|arrived|arrives|visit|visited|visits)\s+(?:here|there|(?:to|at|in)\s+(?:the\s+)?[a-z][a-z'-]*(?:\s+[a-z][a-z'-]*)?)\s*$/i.test(
+          text.slice(Math.max(0, match.index - 60), match.index)
+        );
+      const purposeBase = word.endsWith('ing') ? baseFromGerund(word) : word;
+      if (motionPurpose && purposeBase && BASE_VERBS.has(purposeBase)) {
+        const forWord = match[0].slice(0, 3);
+        emit(
+          out,
+          text,
+          'SYN-MOTION-PURPOSE-INF-001',
+          match.index,
+          match.index + match[0].length,
+          `${matchCase(forWord, 'to')} ${matchCase(match[1], purposeBase)}`,
+          0.99,
+          'SYN',
+          'Use a to-infinitive to express the purpose of coming, going, or traveling to a place.'
+        );
+        continue;
+      }
       if (word.endsWith('ing') || AUX_OR_MODAL.has(word)) continue;
       const info = presentVerbInfo(word);
       if (

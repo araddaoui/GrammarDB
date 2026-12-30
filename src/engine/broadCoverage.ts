@@ -2361,10 +2361,13 @@ function addInfinitiveCandidates(text: string): CorrectionCandidate[] {
     /\b(have|has|had|need|needs|needed|ought|used|going|want|wants|wanted|hope|hopes|hoped|plan|plans|planned|decide|decides|decided|try|tries|tried|begin|begins|began|start|starts|started|agree|agrees|agreed|refuse|refuses|refused|promise|promises|promised|expect|expects|expected|intend|intends|intended|fail|fails|failed|manage|manages|managed|prepare|prepares|prepared|tend|tends|tended|seem|seems|seemed|appear|appears|appeared|happen|happens|happened|choose|chooses|chose|continue|continues|continued)\s+to\s+([a-z]+ing)\b/gi;
   let match: RegExpExecArray | null;
   while ((match = TO_INFINITIVE.exec(text)) !== null) {
-    // "be used to expressing" is correct (adjectival "used to" + gerund).
+    // "be used to expressing" is correct (adjectival "used to" + gerund),
+    // including negated and past-tense forms.
     if (
       match[1].toLowerCase() === 'used' &&
-      /\b(am|is|are|was|were|be|been|get|got|getting)\s+$/i.test(text.slice(0, match.index))
+      /(?:\b(?:am|is|are|was|were|be|been|get|got|getting)(?:\s+not)?|(?:isn['\u2019]t|aren['\u2019]t|wasn['\u2019]t|weren['\u2019]t))\s+$/i.test(
+        text.slice(0, match.index)
+      )
     ) {
       continue;
     }

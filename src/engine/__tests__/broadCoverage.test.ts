@@ -212,6 +212,8 @@ test('infinitival to takes the base verb, prepositional to takes the gerund', ()
     'have to expressing->have to express',
   ]);
   assert.deepEqual(replacements('They have to express it clearly.', 'TNS-TO-INF-001'), []);
+  assert.deepEqual(replacements('I am not used to waking up early.', 'TNS-TO-INF-001'), []);
+  assert.deepEqual(replacements("She isn't used to driving in the dark.", 'TNS-TO-INF-001'), []);
   assert.deepEqual(replacements('I look forward to meet you.', 'PREP-TO-GERUND-001'), [
     'look forward to meet->look forward to meeting',
   ]);
