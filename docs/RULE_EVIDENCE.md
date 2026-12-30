@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **536**
-- Certified rules (`stable` or `candidate`): **492**, with hard failures or missing examples: **0**
+- Rules evaluated: **537**
+- Certified rules (`stable` or `candidate`): **493**, with hard failures or missing examples: **0**
 - Uncertified rules (`experimental`): **44**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
 - `verified-with-warnings`: **53**
-- `verified`: **482**
+- `verified`: **483**
 - `advisory-only`: **0**
 
 ## All rules
@@ -285,6 +285,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `PREP-ANGRY-WITH-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ASHAMED-OF-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-ASSOCIATED-TO-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
+| `PREP-AT-HOME-001` | PREP | candidate | yes | verified | pass×1 | pass×2 |
 | `PREP-AWARE-OF-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `PREP-BASED-OFF-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
 | `PREP-BEHALF-001` | PREP | stable | yes | verified | pass×1 | pass×1 |
@@ -496,7 +497,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `VAL-AGE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-AGE-ELLIPSIS-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-ASK-WHETHER-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
-| `VAL-BE-USED-TO-GERUND-001` | SYN | candidate | yes | verified | pass×2 | pass×1 |
+| `VAL-BE-USED-TO-GERUND-001` | SYN | candidate | yes | verified | pass×5 | pass×4 |
 | `VAL-CAUSATIVE-BARE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-GERUND-EXT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
