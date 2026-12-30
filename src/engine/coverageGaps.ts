@@ -3919,6 +3919,26 @@ function addAdditionalTenseAndFrameCandidates(
         /^\d+$/.test(next) ||
         /^[A-Z][a-z]+$/.test(next);
       if (!objectStarter) continue;
+      const motionPurpose =
+        /\b(?:come|came|comes|go|went|goes|travel|traveled|travelled|travels|arrive|arrived|arrives|visit|visited|visits)\s+(?:here|there|(?:to|at|in)\s+(?:the\s+)?[a-z][a-z'-]*(?:\s+[a-z][a-z'-]*)?)\s*$/i.test(
+          text.slice(Math.max(0, match.index - 60), match.index)
+        );
+      const purposeBase = word.endsWith('ing') ? baseFromGerund(word) : word;
+      if (motionPurpose && purposeBase && BASE_VERBS.has(purposeBase)) {
+        const forWord = match[0].slice(0, 3);
+        emit(
+          out,
+          text,
+          'SYN-MOTION-PURPOSE-INF-001',
+          match.index,
+          match.index + match[0].length,
+          `${matchCase(forWord, 'to')} ${matchCase(match[1], purposeBase)}`,
+          0.99,
+          'SYN',
+          'Use a to-infinitive to express the purpose of coming, going, or traveling to a place.'
+        );
+        continue;
+      }
       if (word.endsWith('ing') || AUX_OR_MODAL.has(word)) continue;
       const info = presentVerbInfo(word);
       if (

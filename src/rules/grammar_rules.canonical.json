@@ -16322,6 +16322,56 @@
       }
     },
     {
+      "id": "SYN-MOTION-PURPOSE-INF-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use a to-infinitive for the purpose of coming, going, or traveling to a place.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "purpose_complement"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.99,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I came here for studying English.",
+            "expected": "I came here to study English."
+          },
+          {
+            "input": "We went to Tunis for learning Arabic.",
+            "expected": "We went to Tunis to learn Arabic."
+          }
+        ],
+        "negative": [
+          {
+            "input": "The tool is for improving his writing.",
+            "expected": "The tool is for improving his writing."
+          },
+          {
+            "input": "I came here for English lessons.",
+            "expected": "I came here for English lessons."
+          }
+        ]
+      }
+    },
+    {
       "id": "PRON-REFLEXIVE-THEIRSELVES-001",
       "category": "PRON",
       "tier": "tier2-syntax",

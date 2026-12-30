@@ -94,9 +94,10 @@ const CASES: Array<[string, string]> = [
   // Multi-word future-time subordinator.
   ['Provided that you will come, we will start.', 'Provided that you come, we will start.'],
   // Purpose "for" + gerund, and British "practise" complement.
-  ['I came here for study English.', 'I came here for studying English.'],
+  ['I came here for study English.', 'I came here to study English.'],
+  ['I came here for studying English.', 'I came here to study English.'],
   ['He uses the tool for improve his writing.', 'He uses the tool for improving his writing.'],
-  ['I came here for study English, and he uses the tool for improve his writing.', 'I came here for studying English, and he uses the tool for improving his writing.'],
+  ['I came here for study English, and he uses the tool for improve his writing.', 'I came here to study English, and he uses the tool for improving his writing.'],
   ['He practises to speak daily.', 'He practises speaking daily.'],
   ['He denied to steal the money.', 'He denied stealing the money.'],
   // Prepositional "to" + gerund after contribute/commit.
@@ -192,7 +193,8 @@ const UNCHANGED: string[] = [
   'He has been working here for years.',
   'The results obtained from the survey were clear.',
   'The man arrested yesterday was released.',
-  'I came here for studying English, and he uses the tool for improving his writing.',
+  'I came here to study English, and he uses the tool for improving his writing.',
+  'The tool is for improving his writing.',
   'The students must have finished, and he may have forgotten.',
 ];
 

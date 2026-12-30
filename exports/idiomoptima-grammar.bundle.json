@@ -7017,6 +7017,7 @@
       "TNS-PRESENT-PERFECT-KNOW-001",
       "TNS-PAST-SIMPLE-DEFINITE-001",
       "PUN-INTRO-ADVERB-COMMA-001",
+      "SYN-MOTION-PURPOSE-INF-001",
       "PRON-REFLEXIVE-THEIRSELVES-001",
       "PRON-REFLEXIVE-HIMSELF-001",
       "PREP-AWARE-OF-001",
@@ -7157,13 +7158,13 @@
       "REL-WHOSE-OBJECT-001"
     ],
     "counts": {
-      "total": 537,
+      "total": 538,
       "exported": 165,
-      "excluded": 372
+      "excluded": 373
     }
   },
   "manifest": {
-    "checksum": "f49cec16",
+    "checksum": "43ca2194",
     "algorithm": "fnv1a32"
   }
 }

@@ -1864,6 +1864,26 @@ function mapFamilySpecs(specs: FamilySpec[]): Rule[] {
 function buildCoverageGapRules(): Rule[] {
   const specs: FamilySpec[] = [
     {
+      id: 'SYN-MOTION-PURPOSE-INF-001',
+      category: 'SYN',
+      description: 'Use a to-infinitive for the purpose of coming, going, or traveling to a place.',
+      relation: 'purpose_complement',
+      confidence: 0.99,
+      autoApply: true,
+      positive: [
+        'I came here for studying English.',
+        'I came here to study English.',
+        'We went to Tunis for learning Arabic.',
+        'We went to Tunis to learn Arabic.',
+      ],
+      negative: [
+        'The tool is for improving his writing.',
+        'The tool is for improving his writing.',
+        'I came here for English lessons.',
+        'I came here for English lessons.',
+      ],
+    },
+    {
       id: 'PRON-REFLEXIVE-THEIRSELVES-001',
       category: 'PRON',
       description: 'Use the standard plural reflexive "themselves", not "theirselves".',

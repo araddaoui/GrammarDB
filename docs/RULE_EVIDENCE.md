@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **537**
-- Certified rules (`stable` or `candidate`): **493**, with hard failures or missing examples: **0**
+- Rules evaluated: **538**
+- Certified rules (`stable` or `candidate`): **494**, with hard failures or missing examples: **0**
 - Uncertified rules (`experimental`): **44**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
 - `verified-with-warnings`: **53**
-- `verified`: **483**
+- `verified`: **484**
 - `advisory-only`: **0**
 
 ## All rules
@@ -435,6 +435,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `SYN-IT-EXTRAPOSITION-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-IT-IS-NEED-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-MISSING-COPULA-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
+| `SYN-MOTION-PURPOSE-INF-001` | SYN | candidate | yes | verified | pass×2 | pass×2 |
 | `SYN-NEG-INVERSION-001` | SYN | candidate | yes | verified | pass×4 | pass×1 |
 | `SYN-PARALLEL-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-PARALLEL-LIST-001` | SYN | candidate | yes | verified-with-warnings | verified-with-other-edits×1 | changed-by-other-rule×1 |
