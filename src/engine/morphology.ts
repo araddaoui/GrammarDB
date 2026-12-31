@@ -229,6 +229,7 @@ const DOUBLE_FINAL = new Set([
   'regret',
   'submit',
   'transfer',
+  'travel',
 ]);
 
 function countVowelGroups(word: string): number {

@@ -6,13 +6,13 @@ Each rule is exercised through the real engine on its own positive and negative 
 
 ## Summary
 
-- Rules evaluated: **538**
-- Certified rules (`stable` or `candidate`): **494**, with hard failures or missing examples: **0**
+- Rules evaluated: **539**
+- Certified rules (`stable` or `candidate`): **495**, with hard failures or missing examples: **0**
 - Uncertified rules (`experimental`): **44**, with hard failures or missing examples: **1**
 - `hard-failure`: **1**
 - `missing-examples`: **0**
 - `verified-with-warnings`: **53**
-- `verified`: **484**
+- `verified`: **485**
 - `advisory-only`: **0**
 
 ## All rules
@@ -445,6 +445,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `SYN-PASSIVE-BASE-001` | SYN | candidate | yes | verified | pass×1 | pass×2 |
 | `SYN-PASSIVE-INTRANSITIVE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-PASSIVE-TOBE-BY-001` | SYN | experimental | yes | verified-with-warnings | suggested-only×1 | pass×1 |
+| `SYN-PURPOSE-INFINITIVE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-REASON-BECAUSE-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `SYN-RESUMP-001` | SYN | stable | yes | verified | pass×1 | pass×2 |
 | `SYN-RESUMP-002` | SYN | stable | yes | verified | pass×1 | pass×2 |

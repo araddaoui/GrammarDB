@@ -53,7 +53,7 @@ const CASES: Array<[string, string]> = [
   ['We stayed in home alone.', 'We stayed at home alone.'],
   ['I am not used to wake up early.', 'I am not used to waking up early.'],
   ["She isn't used to drive in the dark.", "She isn't used to driving in the dark."],
-  ['They were not used to travel by train.', 'They were not used to traveling by train.'],
+  ['They were not used to travel by train.', 'They were not used to travelling by train.'],
   ['We need to focus in grammar.', 'We need to focus on grammar.'],
   ['She is famous of her research.', 'She is famous for her research.'],
   ['The room is full with people.', 'The room is full of people.'],
@@ -73,8 +73,8 @@ const CASES: Array<[string, string]> = [
   ['They are play outside.', 'They are playing outside.'],
   ['He has working here for years.', 'He has been working here for years.'],
   ['I was go to school when it started.', 'I was going to school when it started.'],
-  ['He is always lose his keys.', 'He always loses his keys.'],
-  ['She is often forget her phone.', 'She often forgets her phone.'],
+  ['He is always lose his keys.', 'He is always losing his keys.'],
+  ['She is often forget her phone.', 'She is often forgetting her phone.'],
   // Modal perfect frames.
   ['They might had been late.', 'They might have been late.'],
   ['She could has helped.', 'She could have helped.'],
@@ -84,7 +84,7 @@ const CASES: Array<[string, string]> = [
   ['I must go to the bank yesterday.', 'I had to go to the bank yesterday.'],
   ['Last year I can swim.', 'Last year I could swim.'],
   // Future progressive and future perfect.
-  ['At this time tomorrow I will travel to Tunis.', 'At this time tomorrow I will be traveling to Tunis.'],
+  ['At this time tomorrow I will travel to Tunis.', 'At this time tomorrow I will be travelling to Tunis.'],
   ['She will has done the work by Friday.', 'She will have done the work by Friday.'],
   // First-time, superlative + ever, and since frames.
   ['It is the first time I visit this city.', 'It is the first time I have visited this city.'],
@@ -93,11 +93,12 @@ const CASES: Array<[string, string]> = [
   ['Since I was a child I live here.', 'Since I was a child I have lived here.'],
   // Multi-word future-time subordinator.
   ['Provided that you will come, we will start.', 'Provided that you come, we will start.'],
-  // Purpose "for" + gerund, and British "practise" complement.
+  // Purpose infinitive ("for study" -> "to study", "for improve" -> "to improve"),
+  // and British "practise" complement.
   ['I came here for study English.', 'I came here to study English.'],
   ['I came here for studying English.', 'I came here to study English.'],
-  ['He uses the tool for improve his writing.', 'He uses the tool for improving his writing.'],
-  ['I came here for study English, and he uses the tool for improve his writing.', 'I came here to study English, and he uses the tool for improving his writing.'],
+  ['He uses the tool for improve his writing.', 'He uses the tool to improve his writing.'],
+  ['I came here for study English, and he uses the tool for improve his writing.', 'I came here to study English, and he uses the tool to improve his writing.'],
   ['He practises to speak daily.', 'He practises speaking daily.'],
   ['He denied to steal the money.', 'He denied stealing the money.'],
   // Prepositional "to" + gerund after contribute/commit.
@@ -189,7 +190,7 @@ const UNCHANGED: string[] = [
   'Hardly had he arrived when it started raining, and no sooner had we left than the phone rang.',
   "Whose turn is it, and who's coming tonight?",
   'She is working in a bank, and they are playing outside.',
-  'He always loses his keys, and she often forgets her phone.',
+  'He is always losing his keys, and she is often forgetting her phone.',
   'He has been working here for years.',
   'The results obtained from the survey were clear.',
   'The man arrested yesterday was released.',

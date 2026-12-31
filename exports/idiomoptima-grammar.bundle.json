@@ -6870,6 +6870,7 @@
       "PUN-MID-SENTENCE-CASE-001",
       "TNS-TO-INF-001",
       "PREP-TO-GERUND-001",
+      "SYN-PURPOSE-INFINITIVE-001",
       "TNS-AUX-BASE-001",
       "COND-IF-WOULD-HAVE-001",
       "COND-APODOSIS-WILL-001",
@@ -7158,13 +7159,13 @@
       "REL-WHOSE-OBJECT-001"
     ],
     "counts": {
-      "total": 538,
+      "total": 539,
       "exported": 165,
-      "excluded": 373
+      "excluded": 374
     }
   },
   "manifest": {
-    "checksum": "43ca2194",
+    "checksum": "a68585dd",
     "algorithm": "fnv1a32"
   }
 }

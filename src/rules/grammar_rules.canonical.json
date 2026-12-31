@@ -10048,6 +10048,48 @@
       }
     },
     {
+      "id": "SYN-PURPOSE-INFINITIVE-001",
+      "category": "SYN",
+      "tier": "tier2-syntax",
+      "status": "candidate",
+      "riskLevel": "high",
+      "priority": 90,
+      "description": "Use the infinitive of purpose (\"to\" + base verb) instead of \"for\" + base verb.",
+      "match": {
+        "type": "morphosyntactic_pattern",
+        "relation": "purpose_infinitive"
+      },
+      "replacement": {
+        "type": "analyser_rule"
+      },
+      "confidence": 0.98,
+      "autoApply": true,
+      "enabled": true,
+      "action": "auto_apply",
+      "requires": [
+        "pos_tagger",
+        "morphology"
+      ],
+      "guards": [
+        "ignore_protected_spans"
+      ],
+      "provenance": "Broad-coverage analyser family (src/engine/broadCoverage.ts).",
+      "examples": {
+        "positive": [
+          {
+            "input": "I came here for study English.",
+            "expected": "I came here to study English."
+          }
+        ],
+        "negative": [
+          {
+            "input": "I came here to study English.",
+            "expected": "I came here to study English."
+          }
+        ]
+      }
+    },
+    {
       "id": "TNS-AUX-BASE-001",
       "category": "TNS",
       "tier": "tier2-syntax",
@@ -17602,7 +17644,7 @@
           },
           {
             "input": "They were not used to travel by train.",
-            "expected": "They were not used to traveling by train."
+            "expected": "They were not used to travelling by train."
           }
         ],
         "negative": [

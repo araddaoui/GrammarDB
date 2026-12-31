@@ -754,6 +754,16 @@ function buildPhaseOneRules(): Rule[] {
       negative: ['I look forward to meeting you.', 'I look forward to meeting you.'],
     },
     {
+      id: 'SYN-PURPOSE-INFINITIVE-001',
+      category: 'SYN',
+      description: 'Use the infinitive of purpose ("to" + base verb) instead of "for" + base verb.',
+      relation: 'purpose_infinitive',
+      confidence: 0.98,
+      autoApply: true,
+      positive: ['I came here for study English.', 'I came here to study English.'],
+      negative: ['I came here to study English.', 'I came here to study English.'],
+    },
+    {
       id: 'TNS-AUX-BASE-001',
       category: 'TNS',
       description: 'Use a base verb after do/does/did and modal auxiliaries.',
@@ -2206,7 +2216,7 @@ function buildCoverageGapRules(): Rule[] {
         "She isn't used to drive in the dark.",
         "She isn't used to driving in the dark.",
         'They were not used to travel by train.',
-        'They were not used to traveling by train.',
+        'They were not used to travelling by train.',
       ],
       negative: [
         'I am used to working at night.',

@@ -2672,8 +2672,8 @@ const PROGRESSIVE_BE_BASE_VERBS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Verbs that may follow "be + frequency adverb" in the simple present frame
- * ("He is always lose his keys" -> "He always loses his keys"). Predicate
+ * Verbs that may follow "be + frequency adverb" in a progressive frame
+ * ("He is always lose his keys" -> "He is always losing his keys"). Predicate
  * adjectives that are also verb homographs ("welcome", "fit") are excluded.
  */
 const FREQUENCY_BE_ACTION_VERBS: ReadonlySet<string> = new Set([
@@ -2763,7 +2763,7 @@ function addPassiveBaseCandidates(text: string, sentences: Sentence[]): Correcti
 /**
  * Missing progressive/frequency auxiliary frames:
  *   - "is work" / "was go" -> "is working" / "was going"
- *   - "is always lose" -> "always loses"
+ *   - "is always lose" -> "is always losing"
  *   - "has working here" -> "has been working here"
  * Nominal participles ("has working conditions", "has writing experience")
  * are guarded by checking what follows the -ing form.
@@ -2865,23 +2865,24 @@ function addProgressiveAuxiliaryCandidates(
       const original = text.slice(start, end);
 
       if (frequency) {
-        // "He is always lose his keys" -> "He always loses his keys".
+        // "He is always lose his keys" -> "He is always losing his keys".
+        // A frequency adverb placed between "be" and the main verb keeps the
+        // progressive frame: "is always losing", not "always loses".
         if (hasNot) continue;
-        const subject = findSubject(terms, i);
-        if (!subject || subject.agreement === 'unknown') continue;
-        const target = agreeVerb(info.base, subject.agreement, subject.person);
-        if (!target) continue;
-        const replacement = `${frequency.text} ${matchCase(verb.text, target)}`;
+        const replacement = `${text.slice(start, verb.start)}${matchCase(
+          verb.text,
+          toGerund(info.base)
+        )}`;
         candidates.push(
           makeTextCandidate(
-            'WORD-ORDER-FREQ-ADVERB-001',
+            'TNS-PRESENT-PERFECT-PROGRESSIVE-001',
             start,
             end,
             original,
             replacement,
             0.999,
-            'ADV',
-            `A frequency adverb with a simple-present verb takes no "be": "${replacement}".`
+            'TNS',
+            `A frequency adverb inside a progressive frame keeps "be" and takes the -ing form: "${replacement}".`
           )
         );
         continue;

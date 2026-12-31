@@ -3901,8 +3901,9 @@ function addAdditionalTenseAndFrameCandidates(
     }
   }
 
-  // Purpose "for + base verb + object": "for study English" -> "for studying
-  // English"; "for improve his writing" -> "for improving his writing".
+  // Purpose "for + base verb + object" is a learner calque; standard English
+  // uses the infinitive of purpose: "for study English" -> "to study English";
+  // "for improve his writing" -> "to improve his writing".
   {
     const OBJECT_STARTERS = new Set([
       'the', 'a', 'an', 'this', 'that', 'these', 'those', 'my', 'your', 'his',
@@ -3952,18 +3953,17 @@ function addAdditionalTenseAndFrameCandidates(
       // purpose rewrite on a genuine lexical verb reading so "for the meeting"
       // and "for many students" stay untouched.
       if (!BASE_VERBS.has(word) && nlp(word).verbs().length === 0) continue;
-      const forWord = match[0].slice(0, 3);
-      const replacement = `${forWord} ${matchCase(match[1], toGerund(word))}`;
+      const replacement = `to ${matchCase(match[1], word)}`;
       emit(
         out,
         text,
-        'PREP-TO-GERUND-001',
+        'SYN-PURPOSE-INFINITIVE-001',
         match.index,
         match.index + match[0].length,
         replacement,
-        0.99,
-        'PREP',
-        `A purpose complement after "for" takes the gerund: "${replacement}".`
+        0.98,
+        'SYN',
+        `A purpose complement takes the infinitive of purpose: "${replacement}".`
       );
     }
   }
