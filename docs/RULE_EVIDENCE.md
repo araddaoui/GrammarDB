@@ -459,7 +459,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `TENSE-COORD-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
 | `TENSE-COORD-LIST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-ABLE-TO-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
-| `TNS-AUX-BASE-001` | TNS | candidate | yes | verified | pass×3 | pass×3 |
+| `TNS-AUX-BASE-001` | TNS | candidate | yes | verified | pass×4 | pass×4 |
 | `TNS-AUX-DOUBLE-BE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-AUX-OF-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-AUX-PARTICIPLE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
@@ -516,7 +516,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `VAL-SUGGEST-TO-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-TELL-OBJECT-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-TELL-TO-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |
-| `VAL-TO-INF-GERUND-001` | SYN | candidate | yes | verified | pass×3 | pass×2 |
+| `VAL-TO-INF-GERUND-001` | SYN | candidate | yes | verified | pass×4 | pass×2 |
 | `VAL-TOO-TO-INF-001` | SYN | candidate | yes | verified | pass×1 | pass×2 |
 | `VAL-WAIT-FOR-001` | PREP | candidate | yes | verified | pass×1 | pass×1 |
 | `VAL-WORTH-GERUND-001` | SYN | candidate | yes | verified | pass×1 | pass×1 |

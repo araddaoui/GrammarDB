@@ -1266,13 +1266,27 @@ function isBareInfinitiveComplement(terms: Term[], verbIndex: number): boolean {
 }
 
 function isMandativeContext(terms: Term[], verbIndex: number): boolean {
-  const window = terms.slice(Math.max(0, verbIndex - 8), verbIndex).map((term) => term.normal);
+  const windowStart = Math.max(0, verbIndex - 8);
+  const window = terms.slice(windowStart, verbIndex).map((term) => term.normal);
   const thatIndex = window.lastIndexOf('that');
   if (thatIndex < 0) return false;
   const governor = window.slice(0, thatIndex);
-  return governor.some(
+  const hasMandativeGovernor = governor.some(
     (word) => MANDATIVE_VERBS.has(word) || MANDATIVE_ADJECTIVES.has(word)
   );
+  if (!hasMandativeGovernor) return false;
+  // Only the first finite verb in the mandative "that"-clause is the
+  // subjunctive target. A later verb in a nested relative clause
+  // ("... essential that institutions adopts approaches which encourages")
+  // belongs to that relative clause and must still undergo agreement.
+  const clauseStart = windowStart + thatIndex + 1;
+  for (let i = clauseStart; i < verbIndex; i++) {
+    const term = terms[i];
+    if (hasTag(term, 'Verb') || hasTag(term, 'Copula') || hasTag(term, 'PastTense')) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function isSubjunctiveContext(terms: Term[], verbIndex: number): boolean {
@@ -2489,6 +2503,30 @@ function addAuxiliaryBaseCandidates(text: string): CorrectionCandidate[] {
         0.98,
         'TNS',
         `The auxiliary "${match[1]}" requires the base verb "${info.base}", not "${match[3]}".`
+      )
+    );
+  }
+
+  // A modal takes a bare infinitive, never a gerund: "should receiving" ->
+  // "should receive". "should be receiving" is progressive and does not match
+  // because the word after the modal is "be".
+  const AUX_GERUND =
+    /\b(can|could|will|would|shall|should|may|might|must|can't|cannot|couldn't|won't|wouldn't|shouldn't|mustn't|needn't)\s+(not\s+)?([a-z]+ing)\b/gi;
+  while ((match = AUX_GERUND.exec(text)) !== null) {
+    const gerund = match[3].toLowerCase();
+    const base = baseFromGerund(gerund);
+    if (!base || base === gerund) continue;
+    const replacement = `${match[1]} ${match[2] ?? ''}${base}`;
+    candidates.push(
+      makeTextCandidate(
+        'TNS-AUX-BASE-001',
+        match.index,
+        match.index + match[0].length,
+        match[0],
+        replacement,
+        0.98,
+        'TNS',
+        `The modal auxiliary "${match[1]}" requires the base verb "${base}", not the gerund "${match[3]}".`
       )
     );
   }

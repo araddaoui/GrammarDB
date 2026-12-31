@@ -777,6 +777,8 @@ function buildPhaseOneRules(): Rule[] {
         'She can sing very well.',
         'He may goes.',
         'He may go.',
+        'They suggest that teachers should receiving better training.',
+        'They suggest that teachers should receive better training.',
       ],
       negative: [
         'These results do not support the theory.',
@@ -785,6 +787,8 @@ function buildPhaseOneRules(): Rule[] {
         'Can results be trusted?',
         'He may go.',
         'He may go.',
+        'They suggest that teachers should receive better training.',
+        'They suggest that teachers should receive better training.',
       ],
     },
     {
@@ -2827,7 +2831,7 @@ function buildCoverageGapRules(): Rule[] {
     {
       id: 'VAL-TO-INF-GERUND-001',
       category: 'SYN',
-      description: 'Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs.',
+      description: 'Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs, and in "it + adjective" frames.',
       relation: 'infinitive_complement',
       confidence: 0.98,
       autoApply: true,
@@ -2838,6 +2842,8 @@ function buildCoverageGapRules(): Rule[] {
         'He refused to answer the question.',
         'She decided changing the dates.',
         'She decided to change the dates.',
+        'Students find it difficult concentrating on complex tasks.',
+        'Students find it difficult to concentrate on complex tasks.',
       ],
       negative: [
         'They managed to complete the task.',

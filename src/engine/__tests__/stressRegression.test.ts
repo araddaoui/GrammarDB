@@ -207,6 +207,10 @@ test('mandative governors take the subjunctive base verb', () => {
     auto('It is essential that every applicant submits a sample.'),
     'It is essential that every applicant submit a sample.'
   );
+  assert.equal(
+    auto('It is therefore essential that educational institutions adopts approaches which encourages critical thinking.'),
+    'It is therefore essential that educational institutions adopt approaches which encourage critical thinking.'
+  );
   // A past-tense adjective frame in reported speech accepts the backshifted
   // indicative; forcing the subjunctive there is an overcorrection.
   assert.equal(

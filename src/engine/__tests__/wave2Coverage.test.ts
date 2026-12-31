@@ -18,6 +18,7 @@ const CASES: Array<[string, string]> = [
   ['She offered helping us with the project.', 'She offered to help us with the project.'],
   ['The team agreed postponing the meeting.', 'The team agreed to postpone the meeting.'],
   ['He failed submitting the report on time.', 'He failed to submit the report on time.'],
+  ['Students often find it difficult concentrating on complex tasks.', 'Students often find it difficult to concentrate on complex tasks.'],
   // VAL-OBJ-TO-INF-001
   ['The professor encouraged them not giving up.', 'The professor encouraged them not to give up.'],
   ['The teacher urged us writing more carefully.', 'The teacher urged us to write more carefully.'],
@@ -68,6 +69,7 @@ const CASES: Array<[string, string]> = [
 const UNCHANGED: string[] = [
   // VAL-TO-INF-GERUND-001 controls
   'They managed to complete the task.',
+  'Students often find it difficult to concentrate on complex tasks.',
   'She manages accounting.',
   'He enjoys swimming.',
   'The film is boring.',

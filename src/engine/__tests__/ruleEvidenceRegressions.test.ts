@@ -125,6 +125,15 @@ test('modal auxiliaries take the base verb', () => {
     run('The supervisor said that she will follows up with the team.').outputText,
     'The supervisor said that she will follow up with the team.'
   );
+  assert.equal(
+    run('They suggest that teachers should receiving better training.').outputText,
+    'They suggest that teachers should receive better training.'
+  );
+  // A progressive after "be" is grammatical and stays untouched.
+  assert.equal(
+    run('They suggest that teachers should be receiving better training.').outputText,
+    'They suggest that teachers should be receiving better training.'
+  );
   // Questions keep the noun subject after the auxiliary.
   assert.equal(run('Can results be trusted?').outputText, 'Can results be trusted?');
 });

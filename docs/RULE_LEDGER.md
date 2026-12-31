@@ -522,13 +522,13 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `VAL-SUGGEST-TO-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
 | `VAL-TELL-OBJECT-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:L1 transfer: every applied edit is attributed to its intended rule |  |
 | `VAL-TELL-TO-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
-| `VAL-TO-INF-GERUND-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 3/2 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
+| `VAL-TO-INF-GERUND-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 4/2 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
 | `VAL-TOO-TO-INF-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
 | `VAL-WORTH-GERUND-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `AGR-SINCE-PAST-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
 | `TENSE-COORD-001` | TNS | candidate | yes | tier2-syntax | dependency_pattern | 1/2 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
 | `TENSE-COORD-LIST-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
-| `TNS-AUX-BASE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 3/3 | 0 | regression:modal auxiliaries take the base verb |  |
+| `TNS-AUX-BASE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 4/4 | 0 | regression:modal auxiliaries take the base verb |  |
 | `TNS-AUX-DOUBLE-BE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:complex agreement: every applied edit is attributed to its intended rule |  |
 | `TNS-AUX-OF-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:complex agreement: every applied edit is attributed to its intended rule |  |
 | `TNS-AUX-PARTICIPLE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:verb-passive-wrote |  |

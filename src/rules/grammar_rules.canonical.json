@@ -10129,6 +10129,10 @@
           {
             "input": "He may goes.",
             "expected": "He may go."
+          },
+          {
+            "input": "They suggest that teachers should receiving better training.",
+            "expected": "They suggest that teachers should receive better training."
           }
         ],
         "negative": [
@@ -10143,6 +10147,10 @@
           {
             "input": "He may go.",
             "expected": "He may go."
+          },
+          {
+            "input": "They suggest that teachers should receive better training.",
+            "expected": "They suggest that teachers should receive better training."
           }
         ]
       }
@@ -19940,7 +19948,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
-      "description": "Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs.",
+      "description": "Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs, and in \"it + adjective\" frames.",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "infinitive_complement"
@@ -19973,6 +19981,10 @@
           {
             "input": "She decided changing the dates.",
             "expected": "She decided to change the dates."
+          },
+          {
+            "input": "Students find it difficult concentrating on complex tasks.",
+            "expected": "Students find it difficult to concentrate on complex tasks."
           }
         ],
         "negative": [

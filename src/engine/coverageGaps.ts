@@ -2564,6 +2564,29 @@ function addWaveTwoValencyCandidates(
     );
   }
 
+  // "find it difficult concentrating" -> "find it difficult to concentrate".
+  // The extraposed object + adjective frame selects a to-infinitive, not a
+  // gerund. The overt "it" keeps this distinct from noun readings of -ing.
+  const adjectiveGerund =
+    /\b(find|finds|found|consider|considers|considered|think|thinks|thought|make|makes|made)\s+it\s+(?:(?:very|really|quite|so|too|rather|extremely|particularly|especially)\s+)?(difficult|hard|easy|impossible|important|necessary|useful|helpful|possible|essential)\s+([a-z]+ing)\b/gi;
+  while ((match = adjectiveGerund.exec(text)) !== null) {
+    const gerund = match[3].toLowerCase();
+    const base = baseFromGerund(gerund);
+    if (!base || base === gerund) continue;
+    const prefix = match[0].slice(0, match[0].length - match[3].length);
+    emit(
+      out,
+      text,
+      'VAL-TO-INF-GERUND-001',
+      match.index,
+      match.index + match[0].length,
+      `${prefix}to ${base}`,
+      0.98,
+      'SYN',
+      `The adjective "${match[2]}" in the "it + adjective" frame takes a to-infinitive, not the gerund "${gerund}".`
+    );
+  }
+
   // "encouraged them not giving up" -> "encouraged them not to give up".
   // Only object-taking verbs listed here; perception and causative verbs
   // (see/hear/watch/make/let/have) keep their bare or gerund complements.
