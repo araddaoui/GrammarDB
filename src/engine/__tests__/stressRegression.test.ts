@@ -207,6 +207,12 @@ test('mandative governors take the subjunctive base verb', () => {
     auto('It is essential that every applicant submits a sample.'),
     'It is essential that every applicant submit a sample.'
   );
+  // A past-tense adjective frame in reported speech accepts the backshifted
+  // indicative; forcing the subjunctive there is an overcorrection.
+  assert.equal(
+    auto('He reminded us that it was important that every participant submits their report.'),
+    'He reminded us that it was important that every participant submits their report.'
+  );
   // A factive "suggests that" clause is not mandative.
   assert.equal(
     auto('The study suggests that exercise reduces cognitive decline.'),

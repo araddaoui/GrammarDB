@@ -733,11 +733,15 @@ function extractMandativeSubjunctiveCandidates(
     });
   }
 
-  // Pattern B2: Mandative adjective governor + that + singular subject +
-  // 3sg verb -> bare base verb.
+  // Pattern B2: Present-tense mandative adjective governor + that + singular
+  // subject + 3sg verb -> bare base verb.
   // "It is essential that every applicant submits a sample." -> "... submit ..."
+  // Past "it was important that ... submits" is left alone: in backshifted
+  // reports the indicative is acceptable and forcing the subjunctive is an
+  // overcorrection (e.g., "He reminded us that it was important that every
+  // participant submits their report before Friday.").
   const mandAdjVerbRegex =
-    /\b(?:is|was|remains?|becomes?|seems?)\s+(?:very\s+|absolutely\s+|critically\s+)?(essential|vital|crucial|imperative|important|necessary|mandatory|obligatory|advisable|urgent|critical|desirable|preferable|required|recommended)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|every\s+[a-z-]+|all\s+[a-z-]+|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2})\s+(is|[a-z]+s)\b/gi;
+    /\b(?:is|remains?|becomes?|seems?)\s+(?:very\s+|absolutely\s+|critically\s+)?(essential|vital|crucial|imperative|important|necessary|mandatory|obligatory|advisable|urgent|critical|desirable|preferable|required|recommended)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|every\s+[a-z-]+|all\s+[a-z-]+|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2})\s+(is|[a-z]+s)\b/gi;
 
   while ((m = mandAdjVerbRegex.exec(sentenceText)) !== null) {
     const adjective = m[1];

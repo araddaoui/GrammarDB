@@ -50,7 +50,7 @@ I visited this university three years ago, and I know many of the professors who
 
 Despite the difficulties, the students managed to complete their assignments before the deadline. Some of them preferred to work independently, while others insisted on collaborating with their classmates. The professor encouraged them not to give up, even when the tasks seemed harder than they actually were.
 
-At the end of the meeting, everybody was satisfied with the decisions that had been taken. The professor promised that he would send us the documents as soon as he returned to his office. He also reminded us that it was important that every participant submit their report before Friday.
+At the end of the meeting, everybody was satisfied with the decisions that had been taken. The professor promised that he would send us the documents as soon as he returned to his office. He also reminded us that it was important that every participant submits their report before Friday.
 
 I left the university feeling that I had learned many useful things, but I was wondering whether the experience would have been different if I had participated in the meeting earlier.`;
 
@@ -101,7 +101,6 @@ export const PASSAGE_EDITS: PassageEdit[] = [
   { ruleId: 'BC-SVA-SINGULAR-001', original: 'were', replacement: 'was' },
   { ruleId: 'TNS-REPORTED-FUTURE-001', original: 'will', replacement: 'would' },
   { ruleId: 'TNS-TEMPORAL-WOULD-PAST-001', original: 'would return', replacement: 'returned' },
-  { ruleId: 'SUBJ-MAND-VERB-001', original: 'submits', replacement: 'submit' },
   { ruleId: 'TNS-PAST-FRAME-PERFECT-001', original: 'have', replacement: 'had' },
   { ruleId: 'COND-PAST-HYPO-001', original: 'if I would have participated', replacement: 'if I had participated' },
 ];

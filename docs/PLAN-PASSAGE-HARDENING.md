@@ -86,7 +86,7 @@ The acceptance fixture should use the corrected target below, not the partial ou
 - `insisted on collaborating`
 - `encouraged them not to give up`
 - `he would send ... as soon as he returned`
-- `it was important that every participant submit their report`
+- `it was important that every participant submits their report` (backshifted indicative; present-tense `It is essential that every applicant submits a sample.` still becomes `submit`)
 - `I had learned many useful things`
 
 Everything else in the corrected output is already expressed by the 33 correct applied edits.
