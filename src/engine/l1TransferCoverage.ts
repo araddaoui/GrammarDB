@@ -722,7 +722,7 @@ export function analyzeL1TransferCandidates(text: string): CorrectionCandidate[]
 
   // "advised me stop drinking" -> "advised me to stop drinking".
   const adviseTo =
-    /\b(advised|advise|advises|advising|allowed|allow|permits|permitted|warned|reminded|encouraged|instructed|ordered)\s+(me|him|her|us|them|you|[a-z]+)\s+(stop|start|begin|continue|finish|take|give|make|do|go|come|leave|wait|try|learn|study|work|read|write|call|send|buy|pay|sit|stand|drink|smoke|eat|sleep|drive|walk|run|open|close|look|listen|speak|ask|help|check|review|submit|sign|attend|visit|meet|use|change|fix|remove|keep|let|put|bring|hold|turn|move|lift|drop|break|build|clean|wash|cook)\b/gi;
+    /\b(advised|advise|advises|advising|allowed|allow|permits|permitted|warned|reminded|encouraged|instructed|ordered)\s+(?!to\b)(me|him|her|us|them|you|[a-z]+)\s+(stop|start|begin|continue|finish|take|give|make|do|go|come|leave|wait|try|learn|study|work|read|write|call|send|buy|pay|sit|stand|drink|smoke|eat|sleep|drive|walk|run|open|close|look|listen|speak|ask|help|check|review|submit|sign|attend|visit|meet|use|change|fix|remove|keep|let|put|bring|hold|turn|move|lift|drop|break|build|clean|wash|cook)\b/gi;
   while ((match = adviseTo.exec(text)) !== null) {
     emit(
       out,

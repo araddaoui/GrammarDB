@@ -60,8 +60,27 @@ test('past-time frames do not trigger present-tense agreement', () => {
     []
   );
   assert.deepEqual(
+    replacements('Last Monday, our department organize a meeting.', 'BC-SVA-SINGULAR-001'),
+    []
+  );
+  assert.deepEqual(
     replacements('The team conduct a survey every week.', 'BC-SVA-SINGULAR-001'),
     ['conduct->conducts']
+  );
+});
+
+test('weekday past-time adverbials select past tense in TNS-PAST-FRAME-001', () => {
+  assert.deepEqual(
+    replacements('Last Monday, our department organize a meeting.', 'TNS-PAST-FRAME-001'),
+    ['organize->organized']
+  );
+  assert.deepEqual(
+    replacements('Last Friday, the team submit a report.', 'TNS-PAST-FRAME-001'),
+    ['submit->submitted']
+  );
+  assert.deepEqual(
+    replacements('Every Monday, our department organizes a meeting.', 'TNS-PAST-FRAME-001'),
+    []
   );
 });
 
@@ -80,6 +99,21 @@ test('mass nouns reject false plurals', () => {
 test('plural subjects take plural verbs', () => {
   assert.deepEqual(replacements('Steroids renders the effect.', 'BC-SVA-PLURAL-001'), ['renders->render']);
   assert.deepEqual(replacements('Steroids render the effect.', 'BC-SVA-PLURAL-001'), []);
+});
+
+test('coordinated relative-clause predicates agree with the relative subject', () => {
+  assert.deepEqual(
+    replacements(
+      'Employees are expected to communicate with colleagues who work in different countries and comes from different cultural backgrounds.',
+      'BC-SVA-PLURAL-001'
+    ),
+    ['comes->come']
+  );
+  assert.deepEqual(
+    replacements('Students who read books and write essays succeed.', 'BC-SVA-PLURAL-001'),
+    []
+  );
+  assert.deepEqual(replacements('The studies collect data and reports.', 'BC-SVA-PLURAL-001'), []);
 });
 
 test('coordinated subjects take plural verbs', () => {
@@ -212,6 +246,14 @@ test('infinitival to takes the base verb, prepositional to takes the gerund', ()
     'have to expressing->have to express',
   ]);
   assert.deepEqual(replacements('They have to express it clearly.', 'TNS-TO-INF-001'), []);
+  assert.deepEqual(replacements('The instructions are easy to follows.', 'TNS-TO-INF-001'), [
+    'follows->follow',
+  ]);
+  assert.deepEqual(
+    replacements('It is difficult for participants to understands the task.', 'TNS-TO-INF-001'),
+    ['understands->understand']
+  );
+  assert.deepEqual(replacements('The teacher gave the books to students.', 'TNS-TO-INF-001'), []);
   assert.deepEqual(replacements('I am not used to waking up early.', 'TNS-TO-INF-001'), []);
   assert.deepEqual(replacements("She isn't used to driving in the dark.", 'TNS-TO-INF-001'), []);
   assert.deepEqual(replacements('I look forward to meet you.', 'PREP-TO-GERUND-001'), [
@@ -303,6 +345,18 @@ test('quantifiers, expletives, comparatives and articles', () => {
   assert.deepEqual(replacements('There is several kinds of error.', 'AGR-THERE-EXPL-001'), [
     'is->are',
   ]);
+  assert.deepEqual(
+    replacements('There remains many questions about the new policy.', 'AGR-THERE-EXPL-001'),
+    ['remains->remain']
+  );
+  assert.deepEqual(
+    replacements('There remain many questions about the new policy.', 'AGR-THERE-EXPL-001'),
+    []
+  );
+  assert.deepEqual(
+    replacements('There remains little evidence for the claim.', 'AGR-THERE-EXPL-001'),
+    []
+  );
   assert.deepEqual(replacements('It is the most biggest house.', 'DET-DOUBLE-COMP-001'), [
     'most biggest->biggest',
   ]);

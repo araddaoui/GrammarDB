@@ -17,11 +17,11 @@
           "end": 43,
           "original": "meet",
           "accepted": [
-            "meets"
+            "met"
           ],
-          "category": "AGR",
+          "category": "TNS",
           "severity": "major",
-          "note": "attributed rule: BC-SVA-SINGULAR-001"
+          "note": "attributed rule: TNS-PAST-FRAME-001"
         },
         {
           "id": "committeebudget-i02",
@@ -252,7 +252,7 @@
           "reason": "paragraph break"
         }
       ],
-      "expectedOutput": "Last Tuesday, the committee of experts meets at 9 a.m. to discuss the budget, although nobody brought their laptop. Each of the proposals has serious flaws, and neither the director nor the managers were willing to sign off on them. When Maya arrived, she saw that the slides were already printed, but she had forgotten to include the appendix.\n\n\"We must fix this before Friday,\" Sarah said, \"or the grant will be lost.\" She and David have worked on the draft for three weeks, yet the numbers still don't align. Between you and me, the revised schedule is worse than the original one, and it affects me more than you.\n\nIf the board had known about the shortfall earlier, they would have cut travel first. Having finished the review, the report was sent to the dean, whose signature was missing. The team needs to quickly review the figures, focus on the core deliverables, and submit a clean copy. Who's going to tell the chancellor that we ran out of funds, regardless of the excuses?",
+      "expectedOutput": "Last Tuesday, the committee of experts met at 9 a.m. to discuss the budget, although nobody brought their laptop. Each of the proposals has serious flaws, and neither the director nor the managers were willing to sign off on them. When Maya arrived, she saw that the slides were already printed, but she had forgotten to include the appendix.\n\n\"We must fix this before Friday,\" Sarah said, \"or the grant will be lost.\" She and David have worked on the draft for three weeks, yet the numbers still don't align. Between you and me, the revised schedule is worse than the original one, and it affects me more than you.\n\nIf the board had known about the shortfall earlier, they would have cut travel first. Having finished the review, the report was sent to the dean, whose signature was missing. The team needs to quickly review the figures, focus on the core deliverables, and submit a clean copy. Who's going to tell the chancellor that we ran out of funds, regardless of the excuses?",
       "source": "seed:user-passage-committee budget",
       "tags": [
         "mixed",

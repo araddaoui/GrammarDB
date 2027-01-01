@@ -1487,7 +1487,7 @@ function addSpellingCandidates(text: string, sentences: Sentence[]): CorrectionC
  * than a present-tense agreement error ("Last week, the team conduct ...").
  */
 const PAST_TIME_ADVERBIAL =
-  /\b(?:yesterday|last\s+(?:night|week|month|year|decade|century)|(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year|decade)s?\s+ago|previously|formerly|in\s+(?:19|20)\d{2})\b/i;
+  /\b(?:yesterday|last\s+(?:night|week|month|year|decade|century|weekend|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|morning|afternoon|evening|spring|summer|autumn|fall|winter)|(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year|decade)s?\s+ago|previously|formerly|in\s+(?:19|20)\d{2})\b/i;
 
 /**
  * Definite past-time adverbials are incompatible with the present perfect:
@@ -1495,7 +1495,7 @@ const PAST_TIME_ADVERBIAL =
  * these anchor the event to a finished past time.
  */
 const DEFINITE_PAST_TIME =
-  /\b(?:yesterday|last\s+(?:night|week|month|year|decade|century)|(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year|decade)s?\s+ago|in\s+(?:19|20)\d{2})\b/i;
+  /\b(?:yesterday|last\s+(?:night|week|month|year|decade|century|weekend|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|morning|afternoon|evening|spring|summer|autumn|fall|winter)|(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year|decade)s?\s+ago|in\s+(?:19|20)\d{2})\b/i;
 
 const PAST_FRAME_SUBORDINATORS: ReadonlySet<string> = new Set([
   'that', 'which', 'who', 'whom', 'whose', 'because', 'although', 'though',
@@ -1614,13 +1614,59 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       // even when the tagger offers only a verb reading.
       const previous = sentence.terms[i - 1]?.normal;
       const next = sentence.terms[i + 1]?.normal;
-      if (
-        previous === 'and' ||
-        previous === 'or' ||
-        next === 'and' ||
-        next === 'or'
-      ) {
-        continue;
+      if (next === 'and' || next === 'or') continue;
+      let coordinatedRelativeSubject: SubjectInfo | null = null;
+      if (previous === 'and' || previous === 'or') {
+        // "colleagues who work in different countries and comes from ...":
+        // "and"/"or" coordinates two predicates in a relative clause.
+        // Recover the subject of the earlier coordinated verb when that verb
+        // is introduced by a subject relative pronoun. A noun joined to
+        // another noun ("notes and plans") has no such earlier relative
+        // predicate and is still skipped.
+        let earlierVerbIndex = -1;
+        for (let j = i - 2, steps = 0; j >= 0 && steps < 12; j--, steps++) {
+          const candidate = sentence.terms[j];
+          if (
+            candidate.text === ',' ||
+            /[.!?;:]/.test(candidate.text) ||
+            /[.!?;:]/.test(candidate.post ?? '') ||
+            ['but', 'so', 'yet', 'although', 'though', 'whereas'].includes(candidate.normal) ||
+            ((candidate.normal === 'and' || candidate.normal === 'or') &&
+              hasTag(candidate, 'Conjunction'))
+          ) {
+            break;
+          }
+          if (hasTag(candidate, 'Particle')) continue;
+          if (isLikelyFiniteVerb(candidate, sentence.terms, j)) {
+            earlierVerbIndex = j;
+            break;
+          }
+        }
+        if (earlierVerbIndex < 0) continue;
+        let relativeIndex = earlierVerbIndex - 1;
+        while (
+          relativeIndex >= 0 &&
+          (hasTag(sentence.terms[relativeIndex], 'Adverb') ||
+            sentence.terms[relativeIndex].normal === 'not')
+        ) {
+          relativeIndex--;
+        }
+        const relative = sentence.terms[relativeIndex];
+        if (
+          !relative ||
+          !RELATIVE_PRONOUNS.has(relative.normal) ||
+          (relative.normal === 'that' &&
+            !isRelativeThatPronoun(sentence.terms, relativeIndex))
+        ) {
+          continue;
+        }
+        coordinatedRelativeSubject = findSubject(sentence.terms, earlierVerbIndex);
+        if (
+          !coordinatedRelativeSubject ||
+          coordinatedRelativeSubject.agreement === 'unknown'
+        ) {
+          continue;
+        }
       }
 
       // "asked to read the text, answer the questions, and then write":
@@ -1638,7 +1684,8 @@ function addAgreementCandidates(sentences: Sentence[]): CorrectionCandidate[] {
       // subject; do not read a noun from the preceding clause as one.
       if (previous === 'please') continue;
 
-      const subject = findSubject(sentence.terms, i);
+      const subject =
+        coordinatedRelativeSubject ?? findSubject(sentence.terms, i);
       if (!subject || subject.agreement === 'unknown') continue;
       // A measured amount is a single quantity before "a/an + noun":
       // "Ten years is a long time", "Fifty dollars is a fair price".
@@ -2368,8 +2415,11 @@ function simplePast(base: string): string {
   return `${base}ed`;
 }
 
-/** Infinitival "to" + gerund -> base verb ("have to expressing" -> "have to express"). */
-function addInfinitiveCandidates(text: string): CorrectionCandidate[] {
+/** Infinitival "to" + gerund or inflected verb -> base verb ("have to expressing" -> "have to express"). */
+function addInfinitiveCandidates(
+  text: string,
+  sentences: Sentence[]
+): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
   const TO_INFINITIVE =
     /\b(have|has|had|need|needs|needed|ought|used|going|want|wants|wanted|hope|hopes|hoped|plan|plans|planned|decide|decides|decided|try|tries|tried|begin|begins|began|start|starts|started|agree|agrees|agreed|refuse|refuses|refused|promise|promises|promised|expect|expects|expected|intend|intends|intended|fail|fails|failed|manage|manages|managed|prepare|prepares|prepared|tend|tends|tended|seem|seems|seemed|appear|appears|appeared|happen|happens|happened|choose|chooses|chose|continue|continues|continued)\s+to\s+([a-z]+ing)\b/gi;
@@ -2400,6 +2450,52 @@ function addInfinitiveCandidates(text: string): CorrectionCandidate[] {
         `The infinitival "to" requires the base verb "${base}", not the gerund "${match[2]}".`
       )
     );
+  }
+
+  // "easy to follows" / "difficult for participants to understands": the
+  // infinitival "to" takes the base verb, never a third-person singular
+  // present form. Use the POS-tagged token so a plural noun after
+  // prepositional "to" ("to students", "to colleagues") is never touched.
+  const PREPOSITIONAL_TO_GOVERNORS = new Set([
+    'used', 'accustomed', 'opposed', 'prone', 'dedicated', 'committed',
+    'prior', 'according', 'subject', 'due', 'owing', 'forward', 'object',
+    'objects', 'objected', 'objecting', 'contribute', 'contributes',
+    'contributed', 'contributing', 'addition', 'view', 'thanks', 'despite',
+  ]);
+  for (const sentence of sentences) {
+    const terms = sentence.terms;
+    for (let i = 1; i < terms.length; i++) {
+      const term = terms[i];
+      if (terms[i - 1].normal !== 'to') continue;
+      const beforeTo = terms[i - 2]?.normal ?? '';
+      if (PREPOSITIONAL_TO_GOVERNORS.has(beforeTo)) continue;
+      if (
+        !hasTag(term, 'Verb') ||
+        !hasTag(term, 'PresentTense') ||
+        hasTag(term, 'Gerund') ||
+        hasTag(term, 'PastTense') ||
+        hasTag(term, 'Noun') ||
+        hasTag(term, 'Plural')
+      ) {
+        continue;
+      }
+      const info = presentVerbInfo(term.normal);
+      if (!info || info.agreement !== 'third-singular') continue;
+      const replacement = matchCase(term.text, info.base);
+      if (replacement === term.text) continue;
+      candidates.push(
+        makeTextCandidate(
+          'TNS-TO-INF-001',
+          term.start,
+          term.end,
+          term.text,
+          replacement,
+          0.98,
+          'TNS',
+          `The infinitival "to" requires the base verb "${info.base}", not the third-person singular "${term.normal}".`
+        )
+      );
+    }
   }
   return candidates;
 }
@@ -3771,6 +3867,43 @@ function addDeterminerCandidates(text: string, sentences: Sentence[]): Correctio
         0.98,
         'AGR',
         `The expletive "there" agrees with the plural complement "${noun}".`
+      )
+    );
+  }
+
+  // Lexical expletive verbs: "There remains many questions" -> "There remain
+  // many questions". Only a plural complement triggers the plural verb;
+  // singular and mass complements ("There remains little evidence") stay put.
+  const THERE_LEXICAL =
+    /\bThere\s+(remains|exists|seems|appears)\s+(?:(many|several|few|numerous|multiple|various|both)\s+)?([a-z]+)\b/gi;
+  const LEXICAL_EXPLETIVE_BASE: Record<string, string> = {
+    remains: 'remain',
+    exists: 'exist',
+    seems: 'seem',
+    appears: 'appear',
+  };
+  while ((match = THERE_LEXICAL.exec(text)) !== null) {
+    const verb = match[1];
+    const complement = match[3].toLowerCase();
+    const pluralComplement =
+      isCountPlural(complement) ||
+      IRREGULAR_PLURALS.has(complement) ||
+      SINGULAR_LOOKING_PLURALS.has(complement);
+    if (!pluralComplement || isMassNoun(complement)) continue;
+    const base = LEXICAL_EXPLETIVE_BASE[verb.toLowerCase()];
+    if (!base) continue;
+    const verbOffset = match[0].indexOf(verb);
+    const start = match.index + verbOffset;
+    candidates.push(
+      makeTextCandidate(
+        'AGR-THERE-EXPL-001',
+        start,
+        start + verb.length,
+        verb,
+        matchCase(verb, base),
+        0.98,
+        'AGR',
+        `The expletive "there" agrees with the plural complement "${complement}": "${base}", not "${verb}".`
       )
     );
   }
@@ -7019,7 +7152,7 @@ export function analyzeBroadCoverage(
     ...addParallelVerbCandidates(sentences),
     ...addContractionCandidates(sentences),
     ...addCollocationCandidates(text),
-    ...addInfinitiveCandidates(text),
+    ...addInfinitiveCandidates(text, sentences),
     ...addPrepositionalToCandidates(text),
     ...addAuxiliaryBaseCandidates(text),
     ...addPassiveParticipleCandidates(text),

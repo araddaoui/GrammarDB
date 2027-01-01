@@ -101,7 +101,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `AGR-THE-NUMBER-ARE-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-THE-NUMBER-OF-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-THERE-ARE-SING-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
-| `AGR-THERE-EXPL-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
+| `AGR-THERE-EXPL-001` | AGR | candidate | yes | verified | pass×2 | pass×2 |
 | `AGR-THERE-IS-PLUR-001` | AGR | stable | yes | verified | pass×1 | pass×1 |
 | `AGR-THERE-IS-QUANT-PLURAL-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
 | `AGR-THERE-MUCH-SINGULAR-001` | AGR | candidate | yes | verified | pass×1 | pass×1 |
@@ -474,7 +474,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `TNS-PARTICIPLE-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-BEGAN-001` | TNS | stable | yes | verified | pass×1 | pass×2 |
 | `TNS-PAST-DURATION-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
-| `TNS-PAST-FRAME-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
+| `TNS-PAST-FRAME-001` | TNS | candidate | yes | verified | pass×2 | pass×2 |
 | `TNS-PAST-FRAME-HAVE-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
 | `TNS-PAST-FRAME-PERFECT-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-PAST-PERFECT-BY-TIME-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
@@ -491,7 +491,7 @@ Each rule is exercised through the real engine on its own positive and negative 
 | `TNS-STATIVE-HAVE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-STATIVE-PROGRESSIVE-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
 | `TNS-TEMPORAL-WOULD-PAST-001` | TNS | candidate | yes | verified | pass×1 | pass×2 |
-| `TNS-TO-INF-001` | TNS | candidate | yes | verified | pass×1 | pass×1 |
+| `TNS-TO-INF-001` | TNS | candidate | yes | verified | pass×3 | pass×3 |
 | `USAGE-COMPRISE-001` | USAGE | stable | yes | verified | pass×1 | pass×1 |
 | `USAGE-IRREGARDLESS-001` | USAGE | stable | yes | verified-with-warnings | verified-with-other-edits×1 | changed-by-other-rule×1 |
 | `USAGE-SUPPOSED-TO-001` | USAGE | stable | yes | verified | pass×1 | pass×1 |

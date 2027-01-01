@@ -183,3 +183,52 @@ test('grammar coverage expansion families correct piloted holdout issues', () =>
     assert.equal(run(input).outputText, input, input);
   }
 });
+
+test('administrative meeting residual errors are corrected without overcorrection', () => {
+  const cases: Array<[string, string]> = [
+    [
+      'Employees are now expected to communicate with colleagues who work in different countries and comes from different cultural backgrounds.',
+      'Employees are now expected to communicate with colleagues who work in different countries and come from different cultural backgrounds.',
+    ],
+    [
+      'It is difficult for participants to understands the intentions of their colleagues.',
+      'It is difficult for participants to understand the intentions of their colleagues.',
+    ],
+    [
+      'Last Monday, our department organize a meeting.',
+      'Last Monday, our department organized a meeting.',
+    ],
+    [
+      'The manager asked everyone to expressing their opinions freely.',
+      'The manager asked everyone to express their opinions freely.',
+    ],
+    [
+      'If the management would communicate more clearly, employees would benefit.',
+      'If the management communicated more clearly, employees would benefit.',
+    ],
+    [
+      'The instructions are easy to follows.',
+      'The instructions are easy to follow.',
+    ],
+    [
+      'By the end of the meeting, we had reached to several agreements.',
+      'By the end of the meeting, we had reached several agreements.',
+    ],
+    [
+      'There remains many questions that need to be addressed.',
+      'There remain many questions that need to be addressed.',
+    ],
+  ];
+  for (const [input, expected] of cases) {
+    assert.equal(run(input).outputText, expected, input);
+  }
+  const negatives = [
+    'Participants are encouraged to ask questions.',
+    'The studies collect data and reports.',
+    'There remains little evidence for the claim.',
+    'The teacher gave the books to students.',
+  ];
+  for (const input of negatives) {
+    assert.equal(run(input).outputText, input, input);
+  }
+});

@@ -15,14 +15,14 @@ export const COMMITTEE_BUDGET_INPUT = `Last Tuesday, the committee of experts me
 
 If the board had knew about the shortfall earlier, they would have cut travel first. Having finish the review, the report was sent to the dean, who's signature was missing. The team needs to quickly review the figures, focus on the core deliverables, and submitting a clean copy. Whose going to tell the chancellor that we ran out of funds, irregardless of the excuses?`;
 
-export const COMMITTEE_BUDGET_EXPECTED = `Last Tuesday, the committee of experts meets at 9 a.m. to discuss the budget, although nobody brought their laptop. Each of the proposals has serious flaws, and neither the director nor the managers were willing to sign off on them. When Maya arrived, she saw that the slides were already printed, but she had forgotten to include the appendix.
+export const COMMITTEE_BUDGET_EXPECTED = `Last Tuesday, the committee of experts met at 9 a.m. to discuss the budget, although nobody brought their laptop. Each of the proposals has serious flaws, and neither the director nor the managers were willing to sign off on them. When Maya arrived, she saw that the slides were already printed, but she had forgotten to include the appendix.
 
 "We must fix this before Friday," Sarah said, "or the grant will be lost." She and David have worked on the draft for three weeks, yet the numbers still don't align. Between you and me, the revised schedule is worse than the original one, and it affects me more than you.
 
 If the board had known about the shortfall earlier, they would have cut travel first. Having finished the review, the report was sent to the dean, whose signature was missing. The team needs to quickly review the figures, focus on the core deliverables, and submit a clean copy. Who's going to tell the chancellor that we ran out of funds, regardless of the excuses?`;
 
 export const COMMITTEE_BUDGET_EDITS: PassageEdit[] = [
-  { ruleId: 'BC-SVA-SINGULAR-001', original: "meet", replacement: "meets" },
+  { ruleId: 'TNS-PAST-FRAME-001', original: "meet", replacement: "met" },
   { ruleId: 'TNS-IRREG-OVERREG-001', original: "bringed", replacement: "brought" },
   { ruleId: 'AGR-EACH-OF-001', original: "Each of the proposals have", replacement: "Each of the proposals has" },
   { ruleId: 'TNS-PAST-SIMPLE-SEEN-001', original: "she seen", replacement: "she saw" },

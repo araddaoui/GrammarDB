@@ -9970,7 +9970,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
-      "description": "Use the base verb after the infinitival particle \"to\".",
+      "description": "Use the base verb after the infinitival particle \"to\", not a gerund or inflected form.",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "infinitive_complement"
@@ -9995,12 +9995,28 @@
           {
             "input": "They have to expressing it clearly.",
             "expected": "They have to express it clearly."
+          },
+          {
+            "input": "The instructions are easy to follows.",
+            "expected": "The instructions are easy to follow."
+          },
+          {
+            "input": "It is difficult for participants to understands the task.",
+            "expected": "It is difficult for participants to understand the task."
           }
         ],
         "negative": [
           {
             "input": "They have to express it clearly.",
             "expected": "They have to express it clearly."
+          },
+          {
+            "input": "Participants are encouraged to ask questions.",
+            "expected": "Participants are encouraged to ask questions."
+          },
+          {
+            "input": "I look forward to meeting you.",
+            "expected": "I look forward to meeting you."
           }
         ]
       }
@@ -10888,7 +10904,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
-      "description": "Agree the expletive \"there\" with a plural complement.",
+      "description": "Agree the expletive \"there\" with a plural complement, including lexical verbs such as \"remain\".",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "expletive_agreement"
@@ -10913,12 +10929,20 @@
           {
             "input": "There is several kinds of error.",
             "expected": "There are several kinds of error."
+          },
+          {
+            "input": "There remains many questions about the new policy.",
+            "expected": "There remain many questions about the new policy."
           }
         ],
         "negative": [
           {
             "input": "There is little evidence.",
             "expected": "There is little evidence."
+          },
+          {
+            "input": "There remains little evidence for the claim.",
+            "expected": "There remains little evidence for the claim."
           }
         ]
       }
@@ -11819,12 +11843,20 @@
           {
             "input": "Last week, the team conduct a survey.",
             "expected": "Last week, the team conducted a survey."
+          },
+          {
+            "input": "Last Monday, our department organize a meeting.",
+            "expected": "Last Monday, our department organized a meeting."
           }
         ],
         "negative": [
           {
             "input": "Every week, the team conducts a survey.",
             "expected": "Every week, the team conducts a survey."
+          },
+          {
+            "input": "Every Monday, our department organizes a meeting.",
+            "expected": "Every Monday, our department organizes a meeting."
           }
         ]
       }
@@ -13770,7 +13802,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
-      "description": "Use transitive \"reach\" with a destination.",
+      "description": "Use transitive \"reach\" with a destination or abstract goal.",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "val-reach-transitive-001"

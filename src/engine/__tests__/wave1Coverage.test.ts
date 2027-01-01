@@ -97,6 +97,11 @@ const CASES: Array<[string, string]> = [
   ['Myself and John finished the report.', 'John and I finished the report.'],
   ['Myself and my colleague completed the report.', 'My colleague and I completed the report.'],
   ['The teacher gave us many homeworks.', 'The teacher gave us a lot of homework.'],
+  ['We reached to several agreements.', 'We reached several agreements.'],
+  [
+    'If the management would communicate more clearly, employees would benefit.',
+    'If the management communicated more clearly, employees would benefit.',
+  ],
 ];
 
 const UNCHANGED: string[] = [
@@ -198,6 +203,9 @@ const UNCHANGED: string[] = [
   'This is the same book like you described.',
   'She likes him.',
   'He has the same car like me.',
+  'We reached several agreements.',
+  'If the management communicated more clearly, employees would benefit.',
+  'Participants are encouraged to ask questions.',
 ];
 
 test('Wave 1 high-frequency coverage families correct held-out errors', () => {

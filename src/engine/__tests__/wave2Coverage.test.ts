@@ -25,6 +25,8 @@ const CASES: Array<[string, string]> = [
   ['She persuaded him not leaving early.', 'She persuaded him not to leave early.'],
   ['The manager advised the students submitting their reports early.', 'The manager advised the students to submit their reports early.'],
   ['They warned everyone not parking there.', 'They warned everyone not to park there.'],
+  ['The manager asked everyone to expressing their opinions freely.', 'The manager asked everyone to express their opinions freely.'],
+  ['The manager asked everyone not to expressing their opinions freely.', 'The manager asked everyone not to express their opinions freely.'],
   // VAL-TOO-TO-INF-001
   ['I was too busy to attending another conference.', 'I was too busy to attend another conference.'],
   ['He was too tired to finishing the work.', 'He was too tired to finish the work.'],
@@ -78,6 +80,9 @@ const UNCHANGED: string[] = [
   'He hopes reading helps.',
   // VAL-OBJ-TO-INF-001 controls
   'The professor encouraged them not to give up.',
+  'The manager asked everyone to express their opinions freely.',
+  'The manager asked everyone not to express their opinions freely.',
+  'Participants are encouraged to ask questions.',
   'I saw him running.',
   'She made him rewrite the report.',
   'He let them leave early.',

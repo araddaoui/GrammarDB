@@ -151,7 +151,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `AGR-THE-NUMBER-ARE-001` | AGR | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `AGR-THE-NUMBER-OF-001` | AGR | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `AGR-THERE-ARE-SING-001` | AGR | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
-| `AGR-THERE-EXPL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:pre-corrected there-insertion does not reverse kind-relative agreement |  |
+| `AGR-THERE-EXPL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:pre-corrected there-insertion does not reverse kind-relative agreement |  |
 | `AGR-THERE-IS-PLUR-001` | AGR | stable | yes | tier1-local | regex | 1/1 | 0 |  | 1.00/1/0/0 |
 | `AGR-THERE-IS-QUANT-PLURAL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `AGR-THERE-MUCH-SINGULAR-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
@@ -543,7 +543,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `TNS-PARTICIPLE-PAST-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
 | `TNS-PAST-BEGAN-001` | TNS | stable | yes | tier1-local | regex | 1/2 | 0 |  |  |
 | `TNS-PAST-DURATION-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:L1 transfer: every applied edit is attributed to its intended rule |  |
-| `TNS-PAST-FRAME-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
+| `TNS-PAST-FRAME-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
 | `TNS-PAST-FRAME-HAVE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
 | `TNS-PAST-FRAME-PERFECT-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
 | `TNS-PAST-PERFECT-BY-TIME-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar coverage expansion families correct piloted holdout issues |  |
@@ -560,7 +560,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `TNS-STATIVE-HAVE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:complex agreement: every applied edit is attributed to its intended rule |  |
 | `TNS-STATIVE-PROGRESSIVE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:Wave 1 high-frequency coverage families correct held-out errors |  |
 | `TNS-TEMPORAL-WOULD-PAST-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
-| `TNS-TO-INF-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
+| `TNS-TO-INF-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 3/3 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
 | `USAGE-COMPRISE-001` | USAGE | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `USAGE-IRREGARDLESS-001` | USAGE | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `USAGE-SUPPOSED-TO-001` | USAGE | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |

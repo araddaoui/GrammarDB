@@ -1214,10 +1214,10 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
     {
       id: 'VAL-REACH-TRANSITIVE-001',
       pattern:
-        /\b(reach|reaches|reached|reaching)\s+to\s+(the|a|an|my|your|his|her|our|their|this|that|these|those)\s+(station|airport|office|school|university|college|city|town|village|destination|venue|building|hospital|hotel|store|shop|market|park|museum|library|bank|factory|plant|campus|classroom|room|home)\b/gi,
+        /\b(reach|reaches|reached|reaching)\s+to\s+(the|a|an|my|your|his|her|our|their|this|that|these|those|several|many|some|any|no|each|every|one|two|three|four|five)\s+(station|airport|office|school|university|college|city|town|village|destination|venue|building|hospital|hotel|store|shop|market|park|museum|library|bank|factory|plant|campus|classroom|room|home|agreement|agreements|decision|decisions|conclusion|conclusions|compromise|compromises|consensus|solution|solutions|settlement|settlements|understanding|understandings|deal|deals|arrangement|arrangements|milestone|milestones|goal|goals|target|targets|level|levels|stage|stages|standard|standards|record|records|point|points|verdict|outcome|result|results)\b/gi,
       replace: (m) => `${m[1]} ${m[2]} ${m[3]}`,
       category: 'PREP',
-      rationale: '"Reach" is transitive with a destination: "reached the station".',
+      rationale: '"Reach" is transitive with a destination or abstract goal: "reached the station", "reached an agreement".',
     },
     {
       id: 'PREP-TIME-YEAR-001',
@@ -1864,18 +1864,52 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
     );
   }
 
-  // "If I would know" -> "If I knew".
+  // "If I would know" -> "If I knew"; "If the management would communicate"
+  // -> "If the management communicated".
   // Exclude "would have" before capturing the lexical base verb: "have" is an
   // auxiliary there ("If I would have more time" -> "If I had more time"), owned
   // by COND-IF-WOULD-HAVE-001 / COND-PAST-HYPO-001, not "If I haved".
-  const ifWouldBase = /\bif\s+(I|you|he|she|it|we|they)\s+would\s+(?!have\b)([a-z]+)\b/gi;
+  const IF_WOULD_SUBJECT =
+    "(?:I|you|he|she|it|we|they|(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\\s+[A-Za-z][A-Za-z'-]*(?:\\s+[A-Za-z][A-Za-z'-]*){0,3}|[A-Za-z][A-Za-z'-]*s|[A-Z][a-z]+)";
+  const ifWouldBase = new RegExp(
+    `\\bif\\s+(${IF_WOULD_SUBJECT})\\s+would\\s+(?!have\\b)([a-z]+)\\b`,
+    'gi'
+  );
   while ((match = ifWouldBase.exec(text)) !== null) {
+    const subject = match[1];
     const base = match[2].toLowerCase();
-    if (!BASE_VERBS.has(base)) continue;
-    const pronoun = match[1].toLowerCase();
+    const verbInfo = presentVerbInfo(base);
+    if (!verbInfo || verbInfo.agreement !== 'non-third-singular' || verbInfo.base !== base) {
+      continue;
+    }
+    if (!BASE_VERBS.has(base) && nlp(base).verbs().length === 0) continue;
+    const subjectLower = subject.toLowerCase();
+    const isPronoun = ['i', 'you', 'he', 'she', 'it', 'we', 'they'].includes(
+      subjectLower
+    );
+    // Accept a pronoun, a determiner-led noun phrase ("the management"),
+    // a plural noun ("governments"), or a capitalized proper name ("Ali").
+    const isDeterminerNp =
+      /^(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\s+/i.test(
+        subject
+      );
+    const isPluralNoun =
+      /^[A-Za-z][A-Za-z'-]*s$/.test(subject) &&
+      !/(?:ss|us|is)$/i.test(subject) &&
+      ![
+        'this', 'his', 'its', 'yes', 'perhaps', 'always', 'sometimes',
+        'does', 'has', 'was',
+      ].includes(subjectLower);
+    const isProperName = /^[A-Z][a-z]+$/.test(subject);
+    if (!isPronoun && !isDeterminerNp && !isPluralNoun && !isProperName) {
+      continue;
+    }
+    // "be" is number-sensitive; only the pronoun branch has safe evidence
+    // for choosing was/were. Noun-phrase subjects with "be" are left alone.
+    if (base === 'be' && !isPronoun) continue;
     const past =
       base === 'be'
-        ? ['i', 'he', 'she', 'it'].includes(pronoun)
+        ? ['i', 'he', 'she', 'it'].includes(subjectLower)
           ? 'was'
           : 'were'
         : matchCase(match[2], baseToPastTense(base));
@@ -1885,7 +1919,7 @@ function addWaveOneCandidates(text: string, out: CorrectionCandidate[]): void {
       'COND-IF-WOULD-BASE-001',
       match.index,
       match.index + match[0].length,
-      `${matchCase(match[0].split(/\s/)[0], 'if')} ${match[1]} ${past}`,
+      `${matchCase(match[0].split(/\s/)[0], 'if')} ${subject} ${past}`,
       0.98,
       'COND',
       'A hypothetical conditional protasis takes the past simple, not "would + base".'
@@ -2591,12 +2625,12 @@ function addWaveTwoValencyCandidates(
   // Only object-taking verbs listed here; perception and causative verbs
   // (see/hear/watch/make/let/have) keep their bare or gerund complements.
   const objectInfinitiveVerbs =
-    /\b(encourage|encourages|encouraged|urge|urges|urged|persuade|persuades|persuaded|advise|advises|advised|remind|reminds|reminded|tell|tells|told|ask|asks|asked|want|wants|wanted|expect|expects|expected|allow|allows|allowed|permit|permits|permitted|force|forces|forced|invite|invites|invited|convince|convinces|convinced|instruct|instructs|instructed|order|orders|ordered|warn|warns|warned)\s+(me|you|him|her|us|them|everyone|everybody|(?:the|these|those|my|our|his|her|their)\s+[a-z]+)\s+(not\s+)?([a-z]+ing)\b/gi;
+    /\b(encourage|encourages|encouraged|urge|urges|urged|persuade|persuades|persuaded|advise|advises|advised|remind|reminds|reminded|tell|tells|told|ask|asks|asked|want|wants|wanted|expect|expects|expected|allow|allows|allowed|permit|permits|permitted|force|forces|forced|invite|invites|invited|convince|convinces|convinced|instruct|instructs|instructed|order|orders|ordered|warn|warns|warned)\s+(me|you|him|her|us|them|everyone|everybody|(?:the|these|those|my|our|his|her|their)\s+[a-z]+)\s+(not\s+)?(to\s+)?([a-z]+ing)\b/gi;
   while ((match = objectInfinitiveVerbs.exec(text)) !== null) {
     const verb = match[1];
     const object = match[2];
     const negator = match[3] ?? '';
-    const gerund = match[4].toLowerCase();
+    const gerund = match[5].toLowerCase();
     const base = baseFromGerund(gerund);
     if (!base || base === gerund) continue;
     // The verb already has an overt object ("urged us ..."), so the -ing
@@ -3665,7 +3699,7 @@ function addAdditionalTenseAndFrameCandidates(
     'can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must',
   ]);
   const PAST_MARKER =
-    /\b(?:yesterday|last\s+(?:night|week|month|year|decade|century)|(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year|decade)s?\s+ago|previously|formerly|in\s+(?:19|20)\d{2})\b/i;
+    /\b(?:yesterday|last\s+(?:night|week|month|year|decade|century|weekend|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|morning|afternoon|evening|spring|summer|autumn|fall|winter)|(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year|decade)s?\s+ago|previously|formerly|in\s+(?:19|20)\d{2})\b/i;
 
   // Past-time modal frame: "I must go ... yesterday" -> "I had to go ...";
   // "last year I can swim" -> "last year I could swim".
