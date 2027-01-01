@@ -2450,35 +2450,81 @@ function addTenseAndAgreementCandidates(
     );
   }
 
-  // "if he will come tomorrow" -> "if he comes tomorrow".
-  const ifWill =
-    /\bif\s+(I|you|he|she|it|we|they)\s+will\s+([a-z]+)\b/gi;
+  // "if he will come tomorrow" -> "if he comes tomorrow";
+  // "if educational institutions will introduce" -> "if educational
+  // institutions introduce".
+  const IF_WILL_SUBJECT =
+    "(?:I|you|he|she|it|we|they|(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their)\\s+[A-Za-z][A-Za-z'-]*(?:\\s+[A-Za-z][A-Za-z'-]*){0,3}|(?:[A-Za-z][A-Za-z'-]*\\s+){0,3}[A-Za-z][A-Za-z'-]*(?:s|es|children|people|men|women|criteria|data))";
+  const ifWill = new RegExp(
+    `\\b(if)\\s+(${IF_WILL_SUBJECT})\\s+will\\s+([a-z]+)\\b`,
+    'gi'
+  );
   while ((match = ifWill.exec(text)) !== null) {
-    const pronoun = match[1];
-    const pronounLower = pronoun.toLowerCase();
-    const base = match[2].toLowerCase();
-    if (!BASE_VERBS.has(base)) continue;
+    const ifWordRaw = match[1];
+    const subject = match[2].trim();
+    const subjectLower = subject.toLowerCase();
+    const base = match[3].toLowerCase();
+    if (!BASE_VERBS.has(base) && base !== 'be' && nlp(base).verbs().length === 0) {
+      continue;
+    }
+    if (/[,.;:!?]/.test(subject)) continue;
+    const isPronoun = ['i', 'you', 'he', 'she', 'it', 'we', 'they'].includes(
+      subjectLower
+    );
+    if (!isPronoun) {
+      const tokens = subjectLower.split(/\s+/);
+      if (tokens.length > 4) continue;
+      if (
+        tokens.some((token) =>
+          [
+            'will', 'would', 'can', 'could', 'may', 'might', 'must', 'should',
+            'is', 'are', 'was', 'were', 'has', 'have', 'had', 'do', 'does', 'did',
+          ].includes(token)
+        )
+      ) {
+        continue;
+      }
+    }
     const rest = text.slice(match.index);
     const endMatch = /[.!?]/.exec(rest);
     const sentenceWindow = endMatch
       ? rest.slice(0, endMatch.index)
       : rest.slice(0, 160);
-    const futureTime = /\b(tomorrow|next\s+\w+|soon|later|tonight)\b/i.test(sentenceWindow);
-    const mainWill = /,.*\bwill\b/i.test(sentenceWindow);
-    if (!futureTime && !mainWill) continue;
-    const present =
-      base === 'be'
-        ? pronounLower === 'i'
-          ? 'am'
-          : ['he', 'she', 'it'].includes(pronounLower)
-            ? 'is'
-            : 'are'
-        : ['he', 'she', 'it'].includes(pronounLower)
-          ? thirdPersonSingular(base)
-          : base;
-    const ifWord = matchCase(match[0].split(/\s/)[0], 'if');
-    const pronounText = pronounLower === 'i' ? 'I' : matchCase(pronoun, pronounLower);
-    const replacement = `${ifWord} ${pronounText} ${present}`;
+    const futureTime = /\b(tomorrow|next\s+\w+|soon|later|tonight)\b/i.test(
+      sentenceWindow
+    );
+    const commaIndex = sentenceWindow.indexOf(',');
+    const mainClause = commaIndex >= 0 ? sentenceWindow.slice(commaIndex + 1) : '';
+    const mainModal =
+      /\b(?:will|would|shall|should|can|could|may|might|must)\b/i.test(mainClause);
+    if (!futureTime && !mainModal) continue;
+    let present: string;
+    if (isPronoun) {
+      present =
+        base === 'be'
+          ? subjectLower === 'i'
+            ? 'am'
+            : ['he', 'she', 'it'].includes(subjectLower)
+              ? 'is'
+              : 'are'
+          : ['he', 'she', 'it'].includes(subjectLower)
+            ? thirdPersonSingular(base)
+            : base;
+    } else {
+      const head = subjectLower.split(/\s+/).pop() ?? '';
+      const pluralSubject = isPluralNoun(head);
+      present =
+        base === 'be'
+          ? pluralSubject
+            ? 'are'
+            : 'is'
+          : pluralSubject
+            ? base
+            : thirdPersonSingular(base);
+    }
+    const ifWord = matchCase(ifWordRaw, 'if');
+    const subjectText = subjectLower === 'i' ? 'I' : subject;
+    const replacement = `${ifWord} ${subjectText} ${present}`;
     emit(
       out,
       text,
@@ -2595,6 +2641,34 @@ function addWaveTwoValencyCandidates(
       0.98,
       'SYN',
       `"${verb}" takes a to-infinitive complement, not the gerund "${gerund}".`
+    );
+  }
+
+  // Passive "be allowed/permitted replacing" -> "be allowed/permitted to
+  // replace". Active "allow/permit + gerund" is grammatical ("The library
+  // allows borrowing up to five books"), so only the passive frame is changed.
+  const passiveAllowGerund =
+    /\b((?:am|is|are|was|were|be|been|being)\s+(?:not\s+)?(?:allowed|permitted))\s+([a-z]+ing)\b/gi;
+  while ((match = passiveAllowGerund.exec(text)) !== null) {
+    const gerund = match[2].toLowerCase();
+    const base = baseFromGerund(gerund);
+    if (!base || base === gerund) continue;
+    if (
+      GERUND_NOUN_READINGS.has(gerund) &&
+      !hasGerundObject(text, match.index + match[0].length)
+    ) {
+      continue;
+    }
+    emit(
+      out,
+      text,
+      'VAL-TO-INF-GERUND-001',
+      match.index,
+      match.index + match[0].length,
+      `${match[1]} to ${base}`,
+      0.98,
+      'SYN',
+      `The passive frame "${match[1]}" takes a to-infinitive complement, not the gerund "${gerund}".`
     );
   }
 

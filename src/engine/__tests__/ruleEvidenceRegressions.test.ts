@@ -232,3 +232,58 @@ test('administrative meeting residual errors are corrected without overcorrectio
     assert.equal(run(input).outputText, input, input);
   }
 });
+
+test('AI society residual errors are corrected without overcorrection', () => {
+  const cases: Array<[string, string]> = [
+    [
+      'Others believes that excessive dependence on automated systems may reduce independent thinking.',
+      'Others believe that excessive dependence on automated systems may reduce independent thinking.',
+    ],
+    [
+      'These technologies should be allowed replacing human judgment.',
+      'These technologies should be allowed to replace human judgment.',
+    ],
+    [
+      'The system is used in situations where ethical considerations plays a central role.',
+      'The system is used in situations where ethical considerations play a central role.',
+    ],
+    [
+      'However, the researchers did not examined whether the students improved.',
+      'However, the researchers did not examine whether the students improved.',
+    ],
+    [
+      'If educational institutions will introduce AI systems, they may expose students to ethical problems.',
+      'If educational institutions introduce AI systems, they may expose students to ethical problems.',
+    ],
+    [
+      'It is therefore necessary that universities develops clear policies.',
+      'It is therefore necessary that universities develop clear policies.',
+    ],
+    [
+      'Many workers fear automation, while others argues that new professions will emerge.',
+      'Many workers fear automation, while others argue that new professions will emerge.',
+    ],
+    [
+      'Governments must work together in order to ensuring that progress serves the public.',
+      'Governments must work together in order to ensure that progress serves the public.',
+    ],
+    [
+      'Unless appropriate measures will be taken, the benefits might not be equally distributed.',
+      'Unless appropriate measures are taken, the benefits might not be equally distributed.',
+    ],
+  ];
+  for (const [input, expected] of cases) {
+    assert.equal(run(input).outputText, expected, input);
+  }
+  const negatives = [
+    'The library allows borrowing up to five books.',
+    'The committee recommends that the university develop clear guidelines.',
+    'They did not need more time.',
+    'They did not feed the animals.',
+    'If students study regularly, they will succeed.',
+    'Unless appropriate measures are taken, the benefits might not be equally distributed.',
+  ];
+  for (const input of negatives) {
+    assert.equal(run(input).outputText, input, input);
+  }
+});

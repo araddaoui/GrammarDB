@@ -46,6 +46,8 @@ import {
 import {
   agreeVerb,
   baseFromGerund,
+  baseFromPast,
+  baseFromPresent,
   IRREGULAR_VERBS,
   isCountPlural,
   presentVerbInfo,
@@ -849,6 +851,18 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       break;
     }
 
+    // A wh-word or subordinator ("... situations where ethical considerations
+    // plays a role") opens the clause whose subject we have already collected
+    // to its right. Stop instead of walking into the preceding clause.
+    if (
+      nouns.length > 0 &&
+      ['where', 'when', 'whenever', 'why', 'how', 'whether', 'if', 'unless', 'that'].includes(
+        term.normal
+      )
+    ) {
+      break;
+    }
+
     // Nouns collected to the right of a preposition are the object of that
     // preposition, not the subject ("the musculatures of body builders grows").
     // Discard them and keep walking to the real head. Wh-words and
@@ -1188,6 +1202,15 @@ function findSubject(terms: Term[], verbIndex: number): SubjectInfo | null {
       agreement = 'unknown';
     }
   } else if (
+    head.normal === 'others' &&
+    !['each', 'another'].includes(terms[headIndex - 1]?.normal ?? '')
+  ) {
+    // "others" is a plural-only pronoun; the tagger often labels it singular.
+    // In "each others books" the reciprocal rule owns the phrase, so do not
+    // read "others" as the subject of the following noun/verb.
+    number = 'plural';
+    agreement = 'non-third-singular';
+  } else if (
     SINGULAR_LOOKING_PLURALS.has(head.normal) ||
     head.normal === 'data' ||
     head.normal === 'media'
@@ -1271,9 +1294,11 @@ function isMandativeContext(terms: Term[], verbIndex: number): boolean {
   const thatIndex = window.lastIndexOf('that');
   if (thatIndex < 0) return false;
   const governor = window.slice(0, thatIndex);
-  const hasMandativeGovernor = governor.some(
-    (word) => MANDATIVE_VERBS.has(word) || MANDATIVE_ADJECTIVES.has(word)
-  );
+  const hasMandativeGovernor = governor.some((word) => {
+    const normalized = baseFromPresent(word) ?? word;
+    return MANDATIVE_VERBS.has(word) || MANDATIVE_VERBS.has(normalized) ||
+      MANDATIVE_ADJECTIVES.has(word);
+  });
   if (!hasMandativeGovernor) return false;
   // Only the first finite verb in the mandative "that"-clause is the
   // subjunctive target. A later verb in a nested relative clause
@@ -2422,7 +2447,7 @@ function addInfinitiveCandidates(
 ): CorrectionCandidate[] {
   const candidates: CorrectionCandidate[] = [];
   const TO_INFINITIVE =
-    /\b(have|has|had|need|needs|needed|ought|used|going|want|wants|wanted|hope|hopes|hoped|plan|plans|planned|decide|decides|decided|try|tries|tried|begin|begins|began|start|starts|started|agree|agrees|agreed|refuse|refuses|refused|promise|promises|promised|expect|expects|expected|intend|intends|intended|fail|fails|failed|manage|manages|managed|prepare|prepares|prepared|tend|tends|tended|seem|seems|seemed|appear|appears|appeared|happen|happens|happened|choose|chooses|chose|continue|continues|continued)\s+to\s+([a-z]+ing)\b/gi;
+    /\b(have|has|had|need|needs|needed|ought|used|going|want|wants|wanted|hope|hopes|hoped|plan|plans|planned|decide|decides|decided|try|tries|tried|begin|begins|began|start|starts|started|agree|agrees|agreed|refuse|refuses|refused|promise|promises|promised|expect|expects|expected|intend|intends|intended|fail|fails|failed|manage|manages|managed|prepare|prepares|prepared|tend|tends|tended|seem|seems|seemed|appear|appears|appeared|happen|happens|happened|choose|chooses|chose|continue|continues|continued|order)\s+to\s+([a-z]+ing)\b/gi;
   let match: RegExpExecArray | null;
   while ((match = TO_INFINITIVE.exec(text)) !== null) {
     // "be used to expressing" is correct (adjectival "used to" + gerund),
@@ -5500,8 +5525,11 @@ function addUsageAndFormCandidates(text: string, sentences: Sentence[]): Correct
   // "did not had" -> "did not have": do-support takes the base verb.
   const DO_SUPPORT = /\b(do|does|did|don't|doesn't|didn't)\s+(not\s+)?([a-z]+)\b/gi;
   while ((match = DO_SUPPORT.exec(text)) !== null) {
-    const base = PAST_FORM_TO_BASE[match[3].toLowerCase()];
-    if (!base || base === match[3].toLowerCase()) continue;
+    const pastForm = match[3].toLowerCase();
+    // Irregular pasts come from the curated map; regular -ed pasts
+    // ("did not examined") recover their base when the result is a known verb.
+    const base = PAST_FORM_TO_BASE[pastForm] ?? baseFromPast(pastForm);
+    if (!base || base === pastForm) continue;
     const replacement = `${match[1]} ${match[2] ?? ''}${matchCase(match[3], base)}`;
     candidates.push(
       makeTextCandidate(
@@ -5956,7 +5984,9 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
       let j = subEnd + 1;
       while (
         j < terms.length &&
-        (hasTag(terms[j], 'Adverb') || hasTag(terms[j], 'Determiner'))
+        (hasTag(terms[j], 'Adverb') ||
+          hasTag(terms[j], 'Determiner') ||
+          hasTag(terms[j], 'Adjective'))
       ) {
         j++;
       }
@@ -5967,11 +5997,18 @@ function addTenseFrameCandidates(text: string, sentences: Sentence[]): Correctio
       if (!terms[k] || terms[k].normal !== 'will') continue;
       const verb = terms[k + 1];
       if (!verb || !hasTag(verb, 'Verb') || isGerund(verb) || isPastTense(verb)) continue;
-      const info = presentVerbInfo(verb.text);
-      if (!info || info.agreement !== 'non-third-singular') continue;
       const subjectInfo = findSubject(terms, k);
       if (!subjectInfo || subjectInfo.agreement === 'unknown') continue;
-      const target = agreeVerb(info.base, subjectInfo.agreement, subjectInfo.person);
+      let target: string | undefined;
+      if (verb.normal === 'be') {
+        // "unless appropriate measures will be taken" -> "are taken":
+        // choose the present copula from the subject rather than a base form.
+        target = agreeVerb('be', subjectInfo.agreement, subjectInfo.person);
+      } else {
+        const info = presentVerbInfo(verb.text);
+        if (!info || info.agreement !== 'non-third-singular') continue;
+        target = agreeVerb(info.base, subjectInfo.agreement, subjectInfo.person);
+      }
       if (!target) continue;
       const start = terms[k].start;
       const end = verb.end;

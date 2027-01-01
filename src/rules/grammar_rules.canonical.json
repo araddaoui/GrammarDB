@@ -6479,12 +6479,20 @@
           {
             "input": "The board suggested that he submits the report early.",
             "expected": "The board suggested that he submit the report early."
+          },
+          {
+            "input": "It is therefore necessary that universities develops clear policies.",
+            "expected": "It is therefore necessary that universities develop clear policies."
           }
         ],
         "negative": [
           {
             "input": "The study suggests that exercise reduces cognitive decline.",
             "expected": "The study suggests that exercise reduces cognitive decline."
+          },
+          {
+            "input": "It is therefore necessary that universities develop clear policies.",
+            "expected": "It is therefore necessary that universities develop clear policies."
           }
         ]
       }
@@ -8764,12 +8772,28 @@
           {
             "input": "The steroids renders the effect.",
             "expected": "The steroids render the effect."
+          },
+          {
+            "input": "Others believes that the system is reliable.",
+            "expected": "Others believe that the system is reliable."
+          },
+          {
+            "input": "The study covers situations where ethical considerations plays a role.",
+            "expected": "The study covers situations where ethical considerations play a role."
           }
         ],
         "negative": [
           {
             "input": "The steroids render the effect.",
             "expected": "The steroids render the effect."
+          },
+          {
+            "input": "Others believe that the system is reliable.",
+            "expected": "Others believe that the system is reliable."
+          },
+          {
+            "input": "The study covers situations where ethical considerations play a role.",
+            "expected": "The study covers situations where ethical considerations play a role."
           }
         ]
       }
@@ -10003,6 +10027,10 @@
           {
             "input": "It is difficult for participants to understands the task.",
             "expected": "It is difficult for participants to understand the task."
+          },
+          {
+            "input": "They must work together in order to ensuring progress.",
+            "expected": "They must work together in order to ensure progress."
           }
         ],
         "negative": [
@@ -10017,6 +10045,10 @@
           {
             "input": "I look forward to meeting you.",
             "expected": "I look forward to meeting you."
+          },
+          {
+            "input": "They must work together in order to ensure progress.",
+            "expected": "They must work together in order to ensure progress."
           }
         ]
       }
@@ -12530,7 +12562,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
-      "description": "Use the present tense, not \"will\", in a future time clause after until/when/before/once.",
+      "description": "Use the present tense, not \"will\", in a future time clause after until/when/before/once/unless.",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "future_time_clause"
@@ -12555,12 +12587,20 @@
           {
             "input": "We will wait until it will finish the review.",
             "expected": "We will wait until it finishes the review."
+          },
+          {
+            "input": "Unless appropriate measures will be taken, the benefits might not be shared.",
+            "expected": "Unless appropriate measures are taken, the benefits might not be shared."
           }
         ],
         "negative": [
           {
             "input": "We will wait until it finishes the review.",
             "expected": "We will wait until it finishes the review."
+          },
+          {
+            "input": "Unless appropriate measures are taken, the benefits might not be shared.",
+            "expected": "Unless appropriate measures are taken, the benefits might not be shared."
           }
         ]
       }
@@ -12656,7 +12696,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
-      "description": "Use the base verb after do-support (\"did not had\" -> \"did not have\").",
+      "description": "Use the base verb after do-support (\"did not had\" -> \"did not have\", \"did not examined\" -> \"did not examine\").",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "do_support_base"
@@ -12681,12 +12721,20 @@
           {
             "input": "The team did not had enough time.",
             "expected": "The team did not have enough time."
+          },
+          {
+            "input": "The researchers did not examined the samples.",
+            "expected": "The researchers did not examine the samples."
           }
         ],
         "negative": [
           {
             "input": "The team did not have enough time.",
             "expected": "The team did not have enough time."
+          },
+          {
+            "input": "The researchers did not need more time.",
+            "expected": "The researchers did not need more time."
           }
         ]
       }
@@ -17417,12 +17465,20 @@
           {
             "input": "If he will come tomorrow, we will begin.",
             "expected": "If he comes tomorrow, we will begin."
+          },
+          {
+            "input": "If educational institutions will introduce AI systems, students may benefit.",
+            "expected": "If educational institutions introduce AI systems, students may benefit."
           }
         ],
         "negative": [
           {
             "input": "If he comes tomorrow, we will begin.",
             "expected": "If he comes tomorrow, we will begin."
+          },
+          {
+            "input": "If educational institutions introduce AI systems, students may benefit.",
+            "expected": "If educational institutions introduce AI systems, students may benefit."
           }
         ]
       }
@@ -19980,7 +20036,7 @@
       "status": "candidate",
       "riskLevel": "high",
       "priority": 90,
-      "description": "Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs, and in \"it + adjective\" frames.",
+      "description": "Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs, in \"it + adjective\" frames, and after passive \"be allowed/permitted\".",
       "match": {
         "type": "morphosyntactic_pattern",
         "relation": "infinitive_complement"
@@ -20017,6 +20073,10 @@
           {
             "input": "Students find it difficult concentrating on complex tasks.",
             "expected": "Students find it difficult to concentrate on complex tasks."
+          },
+          {
+            "input": "These technologies should be allowed replacing human judgment.",
+            "expected": "These technologies should be allowed to replace human judgment."
           }
         ],
         "negative": [
@@ -20027,6 +20087,10 @@
           {
             "input": "She manages accounting.",
             "expected": "She manages accounting."
+          },
+          {
+            "input": "The library allows borrowing up to five books.",
+            "expected": "The library allows borrowing up to five books."
           }
         ]
       }

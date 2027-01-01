@@ -159,7 +159,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `AGR-WHOEVER-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:complex agreement: every applied edit is attributed to its intended rule |  |
 | `BC-DET-COUNT-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | pilot-corpus | 1.00/1/0/0 |
 | `BC-SVA-COORD-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | pilot-corpus | 1.00/1/0/0 |
-| `BC-SVA-PLURAL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | pilot-corpus | 1.00/6/0/0 |
+| `BC-SVA-PLURAL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 3/3 | 0 | pilot-corpus | 1.00/6/0/0 |
 | `BC-SVA-SINGULAR-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/3 | 0 | pilot-corpus | 1.00/5/0/0 |
 | `DET-AMOUNT-NUMBER-001` | AGR | stable | yes | tier1-local | regex | 1/1 | 0 |  | 1.00/1/0/0 |
 | `DET-ANOTHER-PLURAL-001` | AGR | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
@@ -236,7 +236,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `COND-AS-IF-WERE-001` | COND | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `COND-FUTURE-PROT-001` | COND | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `COND-FUTURE-PROT-002` | COND | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
-| `COND-IF-WILL-PRESENT-001` | COND | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
+| `COND-IF-WILL-PRESENT-001` | COND | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `COND-IF-WOULD-BASE-001` | COND | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:Wave 1 high-frequency coverage families correct held-out errors |  |
 | `COND-IF-WOULD-HAVE-001` | COND | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
 | `COND-IF-WOULD-INVEST-001` | COND | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
@@ -252,7 +252,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `SUBJ-MAND-ADJ-BE-001` | COND | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `SUBJ-MAND-BE-001` | COND | stable | yes | tier1-local | regex | 2/1 | 0 |  |  |
 | `SUBJ-MAND-MODAL-001` | COND | experimental | yes | tier2-syntax | dependency_pattern | 1/1 | 0 |  |  |
-| `SUBJ-MAND-VERB-001` | COND | candidate | yes | tier2-syntax | dependency_pattern | 1/1 | 0 | pilot-corpus | 1.00/1/0/0 |
+| `SUBJ-MAND-VERB-001` | COND | candidate | yes | tier2-syntax | dependency_pattern | 2/2 | 0 | pilot-corpus | 1.00/1/0/0 |
 | `AUX-BE-PROG-001` | MODAL | experimental | yes | tier2-syntax | dependency_pattern | 2/2 | 0 |  |  |
 | `AUX-DO-CONSIDER-001` | MODAL | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `AUX-DO-DECIDE-001` | MODAL | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
@@ -522,7 +522,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `VAL-SUGGEST-TO-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
 | `VAL-TELL-OBJECT-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:L1 transfer: every applied edit is attributed to its intended rule |  |
 | `VAL-TELL-TO-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
-| `VAL-TO-INF-GERUND-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 4/2 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
+| `VAL-TO-INF-GERUND-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 5/3 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
 | `VAL-TOO-TO-INF-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
 | `VAL-WORTH-GERUND-001` | SYN | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:adversarial passage: remaining coverage gaps are corrected |  |
 | `AGR-SINCE-PAST-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:broadened coverage families correct held-out sentences |  |
@@ -532,9 +532,9 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `TNS-AUX-DOUBLE-BE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:complex agreement: every applied edit is attributed to its intended rule |  |
 | `TNS-AUX-OF-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:complex agreement: every applied edit is attributed to its intended rule |  |
 | `TNS-AUX-PARTICIPLE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:verb-passive-wrote |  |
-| `TNS-DO-SUPPORT-BASE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
+| `TNS-DO-SUPPORT-BASE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
 | `TNS-FUTURE-PERFECT-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:Wave 1 high-frequency coverage families correct held-out errors |  |
-| `TNS-FUTURE-TIME-CLAUSE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
+| `TNS-FUTURE-TIME-CLAUSE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 2/2 | 0 | regression:grammar adversarial corpus resolves every gold issue with no regressions |  |
 | `TNS-HARMONY-001` | TNS | experimental | no | tier3-discourse | dependency_pattern | 1/1 | 0 |  |  |
 | `TNS-HAVING-PARTICIPLE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:committee budget: 19 attributed corrections and zero suggestions |  |
 | `TNS-IRREG-OVERREG-001` | TNS | candidate | yes | tier1-local | token_pattern | 2/2 | 0 | regression:committee budget: 19 attributed corrections and zero suggestions |  |
@@ -560,7 +560,7 @@ Per-rule example evidence lives in [`docs/RULE_EVIDENCE.md`](./RULE_EVIDENCE.md)
 | `TNS-STATIVE-HAVE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:complex agreement: every applied edit is attributed to its intended rule |  |
 | `TNS-STATIVE-PROGRESSIVE-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/1 | 0 | regression:Wave 1 high-frequency coverage families correct held-out errors |  |
 | `TNS-TEMPORAL-WOULD-PAST-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 1/2 | 0 | regression:Wave 2 valency and structural families correct held-out errors |  |
-| `TNS-TO-INF-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 3/3 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
+| `TNS-TO-INF-001` | TNS | candidate | yes | tier2-syntax | morphosyntactic_pattern | 4/4 | 0 | regression:phase 1 families correct a mixed-error paragraph without fragments |  |
 | `USAGE-COMPRISE-001` | USAGE | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `USAGE-IRREGARDLESS-001` | USAGE | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |
 | `USAGE-SUPPOSED-TO-001` | USAGE | stable | yes | tier1-local | regex | 1/1 | 0 |  |  |

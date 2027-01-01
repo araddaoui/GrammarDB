@@ -354,6 +354,32 @@ export function baseFromIrregular(word: string): string | null {
   return PARTICIPLE_TO_BASE.get(word.toLowerCase()) ?? null;
 }
 
+/**
+ * Base form for a regular past-tense / past-participle form ("examined" ->
+ * "examine", "studied" -> "study"). Returns null for base verbs that merely
+ * end in "-ed" ("need", "feed") and for words not recognised as verbs.
+ */
+export function baseFromPast(word: string): string | null {
+  const lower = word.toLowerCase();
+  const irregular = baseFromIrregular(lower);
+  if (irregular) return irregular;
+  if (BASE_ED_VERBS.has(lower)) return null;
+  if (/ied$/.test(lower)) {
+    const candidate = `${lower.slice(0, -3)}y`;
+    return isKnownWord(candidate) ? candidate : null;
+  }
+  if (!/ed$/.test(lower) || lower.length < 4) return null;
+  const stem = lower.slice(0, -2);
+  if (/([b-df-hj-np-tv-z])\1$/.test(stem)) {
+    const collapsed = stem.slice(0, -1);
+    if (collapsed.length >= 3 && isKnownWord(collapsed)) return collapsed;
+  }
+  const withE = `${stem}e`;
+  if (isKnownWord(withE)) return withE;
+  if (isKnownWord(stem)) return stem;
+  return null;
+}
+
 /** True when a word is a past participle of a known irregular verb. */
 export function isIrregularParticiple(word: string): boolean {
   const lower = word.toLowerCase();

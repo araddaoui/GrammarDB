@@ -134,11 +134,19 @@ export const SYNTAX_HARMONY_RULES: Rule[] = [
           input: 'The board suggested that he submits the report early.',
           expected: 'The board suggested that he submit the report early.',
         },
+        {
+          input: 'It is therefore necessary that universities develops clear policies.',
+          expected: 'It is therefore necessary that universities develop clear policies.',
+        },
       ],
       negative: [
         {
           input: 'The study suggests that exercise reduces cognitive decline.',
           expected: 'The study suggests that exercise reduces cognitive decline.',
+        },
+        {
+          input: 'It is therefore necessary that universities develop clear policies.',
+          expected: 'It is therefore necessary that universities develop clear policies.',
         },
       ],
     },
@@ -691,7 +699,7 @@ function extractMandativeSubjunctiveCandidates(
   // Pattern B: Mandative governor + that + singular subject + 3sg -s verb -> bare base verb
   // e.g., "The board suggested that he submits the report early." -> "...that he submit..."
   const mandVerbRegex =
-    /\b(recommended|recommend|recommends|suggested|suggest|suggests|demanded|demand|demands|insisted|insist|insists|required|require|requires|requested|request|requests|urged|urge|urges|ordered|order|orders|proposed|propose|proposes|mandated|mandate|mandates|stipulated|stipulate|stipulates|decreed|decree|decrees|asked|asks|ask|advised|advises|advise|directed|directs|direct|warned|warns|warn)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|every\s+[a-z-]+|all\s+[a-z-]+|(?:[A-Za-z][A-Za-z-]*(?:al|ic|ive|ous|ful|less|ary|ory|ent|ant|ing|ed)\s+){1,2}[A-Za-z][A-Za-z-]*s|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2})\s+(is|[a-z]+s)\b/gi;
+    /\b(recommended|recommend|recommends|suggested|suggest|suggests|demanded|demand|demands|insisted|insist|insists|required|require|requires|requested|request|requests|urged|urge|urges|ordered|order|orders|proposed|propose|proposes|mandated|mandate|mandates|stipulated|stipulate|stipulates|decreed|decree|decrees|asked|asks|ask|advised|advises|advise|directed|directs|direct|warned|warns|warn)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|every\s+[a-z-]+|all\s+[a-z-]+|(?:[A-Za-z][A-Za-z-]*(?:al|ic|ive|ous|ful|less|ary|ory|ent|ant|ing|ed)\s+){1,2}[A-Za-z][A-Za-z-]*s|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2}|[A-Za-z][A-Za-z-]*(?:ies|es|s))\s+(is|[a-z]+s)\b/gi;
 
   while ((m = mandVerbRegex.exec(sentenceText)) !== null) {
     const govVerb = m[1];
@@ -741,7 +749,7 @@ function extractMandativeSubjunctiveCandidates(
   // overcorrection (e.g., "He reminded us that it was important that every
   // participant submits their report before Friday.").
   const mandAdjVerbRegex =
-    /\b(?:is|remains?|becomes?|seems?)\s+(?:(?:therefore|also|still|clearly|obviously|certainly|indeed|always|usually|often|generally)\s+)?(?:very\s+|absolutely\s+|critically\s+)?(essential|vital|crucial|imperative|important|necessary|mandatory|obligatory|advisable|urgent|critical|desirable|preferable|required|recommended)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|every\s+[a-z-]+|all\s+[a-z-]+|(?:[A-Za-z][A-Za-z-]*(?:al|ic|ive|ous|ful|less|ary|ory|ent|ant|ing|ed)\s+){1,2}[A-Za-z][A-Za-z-]*s|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2})\s+(is|[a-z]+s)\b/gi;
+    /\b(?:is|remains?|becomes?|seems?)\s+(?:(?:therefore|also|still|clearly|obviously|certainly|indeed|always|usually|often|generally)\s+)?(?:very\s+|absolutely\s+|critically\s+)?(essential|vital|crucial|imperative|important|necessary|mandatory|obligatory|advisable|urgent|critical|desirable|preferable|required|recommended)\s+that\s+(he|she|it|everyone|everybody|anyone|anybody|someone|somebody|each\s+[a-z-]+|every\s+[a-z-]+|all\s+[a-z-]+|(?:[A-Za-z][A-Za-z-]*(?:al|ic|ive|ous|ful|less|ary|ory|ent|ant|ing|ed)\s+){1,2}[A-Za-z][A-Za-z-]*s|(?:the|a|an|this|that|our|their|your|my|his|her)\s+[A-Za-z0-9'-]+(?:\s+[A-Za-z0-9'-]+){0,2}|[A-Za-z][A-Za-z-]*(?:ies|es|s))\s+(is|[a-z]+s)\b/gi;
 
   while ((m = mandAdjVerbRegex.exec(sentenceText)) !== null) {
     const adjective = m[1];

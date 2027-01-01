@@ -114,8 +114,28 @@ export const BROAD_COVERAGE_RULES: Rule[] = [
     requires: ['pos_tagger', 'morphology'],
     guards: ['ignore_protected_spans'],
     examples: {
-      positive: [{ input: 'The steroids renders the effect.', expected: 'The steroids render the effect.' }],
-      negative: [{ input: 'The steroids render the effect.', expected: 'The steroids render the effect.' }],
+      positive: [
+        { input: 'The steroids renders the effect.', expected: 'The steroids render the effect.' },
+        {
+          input: 'Others believes that the system is reliable.',
+          expected: 'Others believe that the system is reliable.',
+        },
+        {
+          input: 'The study covers situations where ethical considerations plays a role.',
+          expected: 'The study covers situations where ethical considerations play a role.',
+        },
+      ],
+      negative: [
+        { input: 'The steroids render the effect.', expected: 'The steroids render the effect.' },
+        {
+          input: 'Others believe that the system is reliable.',
+          expected: 'Others believe that the system is reliable.',
+        },
+        {
+          input: 'The study covers situations where ethical considerations play a role.',
+          expected: 'The study covers situations where ethical considerations play a role.',
+        },
+      ],
     },
     provenance: 'POS analyser: plural subject -> base-form present-tense verb.',
     enabled: true,
@@ -747,6 +767,8 @@ function buildPhaseOneRules(): Rule[] {
         'The instructions are easy to follow.',
         'It is difficult for participants to understands the task.',
         'It is difficult for participants to understand the task.',
+        'They must work together in order to ensuring progress.',
+        'They must work together in order to ensure progress.',
       ],
       negative: [
         'They have to express it clearly.',
@@ -755,6 +777,8 @@ function buildPhaseOneRules(): Rule[] {
         'Participants are encouraged to ask questions.',
         'I look forward to meeting you.',
         'I look forward to meeting you.',
+        'They must work together in order to ensure progress.',
+        'They must work together in order to ensure progress.',
       ],
     },
     {
@@ -1574,17 +1598,21 @@ function buildPhaseOneRules(): Rule[] {
     {
       id: 'TNS-FUTURE-TIME-CLAUSE-001',
       category: 'TNS',
-      description: 'Use the present tense, not "will", in a future time clause after until/when/before/once.',
+      description: 'Use the present tense, not "will", in a future time clause after until/when/before/once/unless.',
       relation: 'future_time_clause',
       confidence: 0.98,
       autoApply: true,
       positive: [
         'We will wait until it will finish the review.',
         'We will wait until it finishes the review.',
+        'Unless appropriate measures will be taken, the benefits might not be shared.',
+        'Unless appropriate measures are taken, the benefits might not be shared.',
       ],
       negative: [
         'We will wait until it finishes the review.',
         'We will wait until it finishes the review.',
+        'Unless appropriate measures are taken, the benefits might not be shared.',
+        'Unless appropriate measures are taken, the benefits might not be shared.',
       ],
     },
     {
@@ -1622,17 +1650,21 @@ function buildPhaseOneRules(): Rule[] {
     {
       id: 'TNS-DO-SUPPORT-BASE-001',
       category: 'TNS',
-      description: 'Use the base verb after do-support ("did not had" -> "did not have").',
+      description: 'Use the base verb after do-support ("did not had" -> "did not have", "did not examined" -> "did not examine").',
       relation: 'do_support_base',
       confidence: 0.98,
       autoApply: true,
       positive: [
         'The team did not had enough time.',
         'The team did not have enough time.',
+        'The researchers did not examined the samples.',
+        'The researchers did not examine the samples.',
       ],
       negative: [
         'The team did not have enough time.',
         'The team did not have enough time.',
+        'The researchers did not need more time.',
+        'The researchers did not need more time.',
       ],
     },
     {
@@ -2172,8 +2204,18 @@ function buildCoverageGapRules(): Rule[] {
       relation: 'conditional_protasis',
       confidence: 0.98,
       autoApply: true,
-      positive: ['If he will come tomorrow, we will begin.', 'If he comes tomorrow, we will begin.'],
-      negative: ['If he comes tomorrow, we will begin.', 'If he comes tomorrow, we will begin.'],
+      positive: [
+        'If he will come tomorrow, we will begin.',
+        'If he comes tomorrow, we will begin.',
+        'If educational institutions will introduce AI systems, students may benefit.',
+        'If educational institutions introduce AI systems, students may benefit.',
+      ],
+      negative: [
+        'If he comes tomorrow, we will begin.',
+        'If he comes tomorrow, we will begin.',
+        'If educational institutions introduce AI systems, students may benefit.',
+        'If educational institutions introduce AI systems, students may benefit.',
+      ],
     },
     {
       id: 'AGR-THERE-IS-QUANT-PLURAL-001',
@@ -2859,7 +2901,7 @@ function buildCoverageGapRules(): Rule[] {
     {
       id: 'VAL-TO-INF-GERUND-001',
       category: 'SYN',
-      description: 'Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs, and in "it + adjective" frames.',
+      description: 'Use a to-infinitive, not a gerund, after manage/decide/refuse and similar verbs, in "it + adjective" frames, and after passive "be allowed/permitted".',
       relation: 'infinitive_complement',
       confidence: 0.98,
       autoApply: true,
@@ -2872,12 +2914,16 @@ function buildCoverageGapRules(): Rule[] {
         'She decided to change the dates.',
         'Students find it difficult concentrating on complex tasks.',
         'Students find it difficult to concentrate on complex tasks.',
+        'These technologies should be allowed replacing human judgment.',
+        'These technologies should be allowed to replace human judgment.',
       ],
       negative: [
         'They managed to complete the task.',
         'They managed to complete the task.',
         'She manages accounting.',
         'She manages accounting.',
+        'The library allows borrowing up to five books.',
+        'The library allows borrowing up to five books.',
       ],
     },
     {

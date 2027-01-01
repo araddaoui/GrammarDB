@@ -19,6 +19,8 @@ const CASES: Array<[string, string]> = [
   ['The team agreed postponing the meeting.', 'The team agreed to postpone the meeting.'],
   ['He failed submitting the report on time.', 'He failed to submit the report on time.'],
   ['Students often find it difficult concentrating on complex tasks.', 'Students often find it difficult to concentrate on complex tasks.'],
+  ['These technologies should be allowed replacing human judgment.', 'These technologies should be allowed to replace human judgment.'],
+  ['Visitors are not permitted parking here.', 'Visitors are not permitted to park here.'],
   // VAL-OBJ-TO-INF-001
   ['The professor encouraged them not giving up.', 'The professor encouraged them not to give up.'],
   ['The teacher urged us writing more carefully.', 'The teacher urged us to write more carefully.'],
@@ -78,6 +80,8 @@ const UNCHANGED: string[] = [
   'This shirt needs washing.',
   'I stopped smoking.',
   'He hopes reading helps.',
+  'The library allows borrowing up to five books.',
+  'These technologies should be allowed to replace human judgment.',
   // VAL-OBJ-TO-INF-001 controls
   'The professor encouraged them not to give up.',
   'The manager asked everyone to express their opinions freely.',

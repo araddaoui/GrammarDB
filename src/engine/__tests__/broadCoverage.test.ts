@@ -99,6 +99,24 @@ test('mass nouns reject false plurals', () => {
 test('plural subjects take plural verbs', () => {
   assert.deepEqual(replacements('Steroids renders the effect.', 'BC-SVA-PLURAL-001'), ['renders->render']);
   assert.deepEqual(replacements('Steroids render the effect.', 'BC-SVA-PLURAL-001'), []);
+  assert.deepEqual(replacements('Others believes that the system is reliable.', 'BC-SVA-PLURAL-001'), [
+    'believes->believe',
+  ]);
+  assert.deepEqual(replacements('Others believe that the system is reliable.', 'BC-SVA-PLURAL-001'), []);
+  assert.deepEqual(
+    replacements(
+      'The study covers situations where ethical considerations plays a role.',
+      'BC-SVA-PLURAL-001'
+    ),
+    ['plays->play']
+  );
+  assert.deepEqual(
+    replacements(
+      'The study covers situations where ethical considerations play a role.',
+      'BC-SVA-PLURAL-001'
+    ),
+    []
+  );
 });
 
 test('coordinated relative-clause predicates agree with the relative subject', () => {
@@ -253,6 +271,17 @@ test('infinitival to takes the base verb, prepositional to takes the gerund', ()
     replacements('It is difficult for participants to understands the task.', 'TNS-TO-INF-001'),
     ['understands->understand']
   );
+  assert.deepEqual(
+    replacements(
+      'They must work together in order to ensuring progress.',
+      'TNS-TO-INF-001'
+    ),
+    ['order to ensuring->order to ensure']
+  );
+  assert.deepEqual(
+    replacements('They must work together in order to ensure progress.', 'TNS-TO-INF-001'),
+    []
+  );
   assert.deepEqual(replacements('The teacher gave the books to students.', 'TNS-TO-INF-001'), []);
   assert.deepEqual(replacements('I am not used to waking up early.', 'TNS-TO-INF-001'), []);
   assert.deepEqual(replacements("She isn't used to driving in the dark.", 'TNS-TO-INF-001'), []);
@@ -267,6 +296,39 @@ test('auxiliaries take the base verb', () => {
     'do not supports->do not support',
   ]);
   assert.deepEqual(replacements('These results do not support the theory.', 'TNS-AUX-BASE-001'), []);
+});
+
+test('do-support takes the base verb, including regular past forms', () => {
+  assert.deepEqual(
+    replacements(
+      'The researchers did not examined the samples.',
+      'TNS-DO-SUPPORT-BASE-001'
+    ),
+    ['did not examined->did not examine']
+  );
+  assert.deepEqual(
+    replacements('The researchers did not examine the samples.', 'TNS-DO-SUPPORT-BASE-001'),
+    []
+  );
+  assert.deepEqual(replacements('They did not need more time.', 'TNS-DO-SUPPORT-BASE-001'), []);
+  assert.deepEqual(replacements('They did not feed the animals.', 'TNS-DO-SUPPORT-BASE-001'), []);
+});
+
+test('future time clauses take the present tense, including the copula', () => {
+  assert.deepEqual(
+    replacements(
+      'Unless appropriate measures will be taken, the benefits might not be shared.',
+      'TNS-FUTURE-TIME-CLAUSE-001'
+    ),
+    ['will be->are']
+  );
+  assert.deepEqual(
+    replacements(
+      'Unless appropriate measures are taken, the benefits might not be shared.',
+      'TNS-FUTURE-TIME-CLAUSE-001'
+    ),
+    []
+  );
 });
 
 test('hypothetical conditionals use past simple and would', () => {
